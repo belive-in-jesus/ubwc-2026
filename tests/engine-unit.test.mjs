@@ -29,7 +29,8 @@ const fixtures = [
     teamResults:[
       {teamId:"a",teamName:"Team A",placement:1,score:100},
       {teamId:"b",teamName:"Team B",placement:2,score:80},
-      {teamId:"c",teamName:"Team C",placement:3,score:60}
+      {teamId:"c",teamName:"Team C",placement:3,score:60},
+      {teamId:"d",teamName:"Team D",placement:1,score:110}
     ],
     scores:[
       {account:"Alice",name:"Alice",teamId:"a",score:60},
@@ -51,7 +52,6 @@ const fixtures = [
   {
     id:"p3", stage:"qualifier-1",
     teamResults:[
-      {teamId:"a",teamName:"Team A",placement:2,score:100},
       {teamId:"b",teamName:"Team B",placement:1,score:80},
       {teamId:"c",teamName:"Team C",placement:3,score:60}
     ],
@@ -68,13 +68,17 @@ for (const battle of fixtures) {
 }
 
 const rows = engine.stageTeams("qualifier-1");
-assert.equal(rows.map(row => row.teamId).join(","), "a,b,c");
-assert.equal(rows[0].averagePlacement, 4/3);
-assert.equal(rows[0].score, 300);
-assert.equal(rows.every(row => row.complete), true);
+assert.equal(rows.map(row => row.teamId).join(","), "a,d,b,c");
+assert.equal(rows[0].averagePlacement, 1);
+assert.equal(rows[0].score, 200);
+assert.equal(rows.find(row => row.teamId === "a").battles, 2);
+assert.equal(rows.find(row => row.teamId === "a").complete, false);
+assert.equal(rows.find(row => row.teamId === "d").battles, 1);
+assert.equal(rows.find(row => row.teamId === "d").complete, false);
 
 const qualified = engine.qualification("qualifier-1");
-assert.equal(qualified.filter(row => row.qualified).map(row => row.teamId).join(","), "a,b");
+assert.equal(qualified.filter(row => row.qualified).map(row => row.teamId).join(","), "a,d");
+assert.equal(qualified.find(row => row.teamId === "d").qualified, true);
 
 const alice = engine.individualTotals().find(row => row.account === "alice");
 assert.ok(alice);
@@ -100,6 +104,6 @@ assert.ok(engine.validateBattle(invalidPlacement).some(error => error.includes("
 
 console.log("PASS: battle validation");
 console.log("PASS: team standings sorted by average placement, then team score");
-console.log("PASS: qualification cutoff");
+console.log("PASS: qualification cutoff with teams participating in only one or two Battles");
 console.log("PASS: case-insensitive account aggregation and team switching");
 console.log("PASS: duplicate-account and invalid-placement rejection");
