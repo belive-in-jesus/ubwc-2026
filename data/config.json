@@ -2,32 +2,32 @@
   "event": {
     "name": "UBWC 2026",
     "fullName": "UltraBullet World Championship",
-    "status": "preparation",
-    "statusLabel": "Preparation Phase",
-    "description": "UBWC 2026 is being prepared for the 2026/27 Christmas and New Year break. The current proposed event window is 26 December 2026 to 2 January 2027; dates remain subject to organizer confirmation."
+    "status": "scheduled",
+    "statusLabel": "Tournament Schedule Published",
+    "description": "The UBWC takes place from 25 December 2026 to 1 January 2027. All 21 Lichess tournament links are published. The event crowns both a Team Champion and an Individual Champion."
   },
   "visibility": {
     "registrationOpen": false,
-    "schedulePublished": false,
-    "qualifiersPublished": false,
+    "schedulePublished": true,
+    "qualifiersPublished": true,
     "playersPublished": false,
     "standingsVisible": false,
     "resultsVisible": false,
-    "finalPublished": false,
+    "finalPublished": true,
     "countdownEnabled": false
   },
   "links": {
     "registration": "",
-    "lichess": "",
-    "contact": ""
+    "lichess": "https://lichess.org/team/ubwc",
+    "contact": "https://lichess.org/@/nathanael01"
   },
   "messages": {
-    "registration": "The target registration period is 11–20 December 2026. Registration is not open; the period will be confirmed by the organizers.",
-    "schedule": "A proposed schedule for 26 December 2026 to 2 January 2027 is available. Final dates are subject to organizer confirmation.",
-    "qualifiers": "The open qualifier is provisionally planned for 26 December 2026. Tournament links will be published after confirmation.",
-    "players": "The participant list will be published after registration opens.",
-    "standings": "Standings will be activated when official tournament results are available.",
-    "results": "Official results will be published during the competition.",
-    "final": "The three-day final is provisionally planned for 29–30 December 2026 and 2 January 2027."
+    "registration": "There is currently no online registration form. Check the official UBWC Lichess team page for participation information.",
+    "schedule": "The full tournament schedule and all 21 Lichess links are now published.",
+    "qualifiers": "The 1st Qualifier is on 25 December and the 2nd Qualifier is on 27 December 2026. The top 10 teams from each round qualify; teams qualified in the first round do not enter the second.",
+    "players": "The participant list and individual ranking will be published when official tournament results are available.",
+    "standings": "Team standings will be published after official tournament results are imported.",
+    "results": "Official results will be published during and after the competition.",
+    "final": "The 10 finalists compete on 30 and 31 December 2026 and 1 January 2027. The highest combined team score over all three final days wins the UBWC Team Championship."
   }
 }
