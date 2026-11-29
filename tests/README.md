@@ -11,7 +11,7 @@ node tests/engine-unit.test.mjs
 ```
 
 This checks validation, average-placement standings, team-score tie ordering,
-qualification cutoffs, case-insensitive player-account aggregation, team switching,
+qualification cutoffs including teams with only 1 or 2 played Battles, case-insensitive player-account aggregation, team switching,
 and rejection of duplicate accounts / invalid placements using controlled sample
 data.
 
