@@ -101,7 +101,7 @@ window.UBWCEngine = (() => {
       }
     }
 
-    const rows = [...aggregate.values()].map(item => ({
+    let rows = [...aggregate.values()].map(item => ({
       ...item,
       averagePlacement: item.placements.length
         ? item.placements.reduce((sum, value) => sum + value, 0) / item.placements.length
@@ -109,6 +109,13 @@ window.UBWCEngine = (() => {
       expectedBattles: schedule.parts?.length || 3,
       complete: item.battles === (schedule.parts?.length || 3)
     }));
+
+    // Teams already qualified in qualifier 1 are not eligible in qualifier 2.
+    if (stageId === "qualifier-2") {
+      const excluded = new Set(qualification("qualifier-1")
+        .filter(row => row.qualified).map(row => row.teamId));
+      rows = rows.filter(row => !excluded.has(row.teamId));
+    }
 
     rows.sort((a, b) =>
       a.averagePlacement - b.averagePlacement ||
