@@ -150,12 +150,12 @@ window.UBWCEngine = (() => {
       boundary.averagePlacement === next.averagePlacement &&
       boundary.score === next.score;
     return rows.map(row => {
-      const tieAtCutoff = tiedAtBoundary &&
+      const tieAtCutoff = tiedAtBoundary && boundary &&
         row.averagePlacement === boundary.averagePlacement &&
         row.score === boundary.score;
       return {
         ...row,
-        qualified: row.complete && row.rank < limit && !tieAtCutoff,
+        qualified: row.complete && row.rank <= limit && !tieAtCutoff,
         tieAtCutoff
       };
     });
