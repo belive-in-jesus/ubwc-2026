@@ -12,20 +12,20 @@ import fs from "node:fs/promises";
 import vm from "node:vm";
 
 const fixtures = [
-  { id: "0WhJt0EZ", label: "Best Ultra League 553rd Team Battle" },
-  { id: "WpHmULYT", label: "1st ULTRA Knockout Arena Team Battle" },
-  { id: "086csWSG", label: "668th ULTRAbullet Team Battle" },
-  { id: "aGYNkhu8", label: "667th ULTRAbullet Team Battle" }
+  { id: "0WhJt0EZ" },
+  { id: "WpHmULYT" },
+  { id: "086csWSG" },
+  { id: "aGYNkhu8" }
 ];
 
 async function fetchJson(url) {
-  const response = await fetch(url, { headers: { Accept: "application/json" } });
+  const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "UBWC-2026 test runner (https://github.com/belive-in-jesus/ubwc-2026)" } });
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
   return response.json();
 }
 
 async function fetchNdjson(url) {
-  const response = await fetch(url, { headers: { Accept: "application/x-ndjson" } });
+  const response = await fetch(url, { headers: { Accept: "application/x-ndjson", "User-Agent": "UBWC-2026 test runner (https://github.com/belive-in-jesus/ubwc-2026)" } });
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
   const body = await response.text();
   return body.split(/\r?\n/).filter(Boolean).map((line, index) => {
@@ -44,6 +44,12 @@ async function importFixture(fixture) {
   const teamPayload = await fetchJson(`${base}/teams`);
   const teamRows = Array.isArray(teamPayload.teams) ? teamPayload.teams : [];
   if (!teamRows.length) throw new Error(`No team standings returned for ${fixture.id}`);
+  for (const team of teamRows) {
+    if (!team.id || !Number.isInteger(Number(team.rank)) || Number(team.rank) < 1 ||
+        !Number.isFinite(Number(team.score)) || Number(team.score) < 0) {
+      throw new Error(`Unexpected team row schema in ${fixture.id}`);
+    }
+  }
 
   const knownIds = new Map(teamRows.map(team => [String(team.id).toLowerCase(), String(team.id)]));
   const playerRows = await fetchNdjson(`${base}/results`);
@@ -102,7 +108,6 @@ async function main() {
     if (!result.ok) throw new Error(`${fixture.id}: ${result.errors.join(" ")}`);
     imported.push({
       id: fixture.id,
-      label: fixture.label,
       teams: battle.teamResults.length,
       players: battle.scores.length
     });
@@ -114,7 +119,7 @@ async function main() {
 
   console.log("UBWC TEST FIXTURES — NOT PRODUCTION DATA");
   for (const item of imported) {
-    console.log(`✓ ${item.id} | ${item.teams} teams | ${item.players} players | ${item.label}`);
+    console.log(`✓ ${item.id} | ${item.teams} teams | ${item.players} player results`);
   }
   console.log(`Aggregated teams: ${teamStandings.length}`);
   console.log(`Unique player accounts: ${individualStandings.length}`);
