@@ -113,11 +113,15 @@ window.UBWCEngine = (() => {
     rows.sort((a, b) =>
       a.averagePlacement - b.averagePlacement ||
       b.score - a.score ||
-      a.bestPlacement - b.bestPlacement ||
       a.team.localeCompare(b.team)
     );
+    let rank = 0;
     rows.forEach((row, index) => {
-      row.rank = index + 1;
+      const previous = rows[index - 1];
+      if (!previous ||
+          previous.averagePlacement !== row.averagePlacement ||
+          previous.score !== row.score) rank = index + 1;
+      row.rank = rank;
       row.tieAtCutoff = false;
     });
     return rows;
@@ -132,13 +136,17 @@ window.UBWCEngine = (() => {
     const next = rows[limit];
     const tiedAtBoundary = !!boundary && !!next &&
       boundary.averagePlacement === next.averagePlacement &&
-      boundary.score === next.score &&
-      boundary.bestPlacement === next.bestPlacement;
-    return rows.map(row => ({
-      ...row,
-      qualified: row.rank <= limit,
-      tieAtCutoff: tiedAtBoundary && row.rank >= limit
-    }));
+      boundary.score === next.score;
+    return rows.map(row => {
+      const tieAtCutoff = tiedAtBoundary &&
+        row.averagePlacement === boundary.averagePlacement &&
+        row.score === boundary.score;
+      return {
+        ...row,
+        qualified: row.rank < limit || (row.rank <= limit && !tieAtCutoff),
+        tieAtCutoff
+      };
+    });
   }
 
   function finalTeams() {
