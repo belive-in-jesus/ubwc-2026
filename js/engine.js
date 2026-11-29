@@ -155,7 +155,7 @@ window.UBWCEngine = (() => {
         row.score === boundary.score;
       return {
         ...row,
-        qualified: row.complete && row.rank <= limit && !tieAtCutoff,
+        qualified: row.rank <= limit && !tieAtCutoff,
         tieAtCutoff
       };
     });
