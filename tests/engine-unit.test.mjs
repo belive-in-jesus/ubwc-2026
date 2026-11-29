@@ -63,18 +63,18 @@ const fixtures = [
 ];
 
 for (const battle of fixtures) {
-  assert.deepEqual(engine.validateBattle(battle), [], `Validation failed for ${battle.id}`);
+  assert.equal(engine.validateBattle(battle).length, 0, `Validation failed for ${battle.id}`);
   assert.equal(engine.saveImportedBattle(battle).ok, true);
 }
 
 const rows = engine.stageTeams("qualifier-1");
-assert.deepEqual(rows.map(row => row.teamId), ["a","b","c"]);
+assert.equal(rows.map(row => row.teamId).join(","), "a,b,c");
 assert.equal(rows[0].averagePlacement, 4/3);
 assert.equal(rows[0].score, 300);
 assert.equal(rows.every(row => row.complete), true);
 
 const qualified = engine.qualification("qualifier-1");
-assert.deepEqual(qualified.filter(row => row.qualified).map(row => row.teamId), ["a","b"]);
+assert.equal(qualified.filter(row => row.qualified).map(row => row.teamId).join(","), "a,b");
 
 const alice = engine.individualTotals().find(row => row.account === "alice");
 assert.ok(alice);
