@@ -111,7 +111,6 @@ async function main() {
   const teamStandings = engine.stageTeams("qualifier-1");
   const individualStandings = engine.individualTotals();
   const switchingAccounts = individualStandings.filter(row => row.teamIds.length > 1).length;
-  const totalTeamPoints = imported.reduce((sum, item) => sum + 0, 0);
 
   console.log("UBWC TEST FIXTURES — NOT PRODUCTION DATA");
   for (const item of imported) {
