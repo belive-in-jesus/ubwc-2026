@@ -1,6 +1,92 @@
 {
   "season": 2026,
   "timezone": "Europe/Berlin",
-  "schedulePublished": false,
-  "schedule": []
+  "schedulePublished": true,
+  "eventStart": "2026-12-25",
+  "eventEnd": "2027-01-01",
+  "lichessTeam": "https://lichess.org/team/ubwc",
+  "format": {
+    "partsPerStage": 3,
+    "battleDurationMinutes": 90,
+    "breakMinutes": "5-10",
+    "individualChampionIncludesQualifiers": true,
+    "teamChampionStages": ["Finals Day 1", "Finals Day 2", "Finals Day 3"]
+  },
+  "schedule": [
+    {
+      "id": "qualifier-1",
+      "name": "1st UBWC Qualifier",
+      "date": "2026-12-25",
+      "advance": 10,
+      "excludeQualifiedTeamsFromNextQualifier": true,
+      "parts": [
+        {"name": "Part 1", "id": "rxkv3IfU", "url": "https://lichess.org/tournament/rxkv3IfU"},
+        {"name": "Part 2", "id": "MPhUPBIJ", "url": "https://lichess.org/tournament/MPhUPBIJ"},
+        {"name": "Part 3", "id": "yiEJzhgN", "url": "https://lichess.org/tournament/yiEJzhgN"}
+      ]
+    },
+    {
+      "id": "qualifier-2",
+      "name": "2nd UBWC Qualifier",
+      "date": "2026-12-27",
+      "advance": 10,
+      "parts": [
+        {"name": "Part 1", "id": "XAUPCnwz", "url": "https://lichess.org/tournament/XAUPCnwz"},
+        {"name": "Part 2", "id": "PLtCiRCL", "url": "https://lichess.org/tournament/PLtCiRCL"},
+        {"name": "Part 3", "id": "IXZos4Vf", "url": "https://lichess.org/tournament/IXZos4Vf"}
+      ]
+    },
+    {
+      "id": "quarterfinals",
+      "name": "UBWC Quarterfinals",
+      "date": "2026-12-28",
+      "advance": 15,
+      "parts": [
+        {"name": "Part 1", "id": "CMqXL3rZ", "url": "https://lichess.org/tournament/CMqXL3rZ"},
+        {"name": "Part 2", "id": "lGBX", "url": "https://lichess.org/tournament/lGBX"},
+        {"name": "Part 3", "id": "3qEVeH0S", "url": "https://lichess.org/tournament/3qEVeH0S"}
+      ]
+    },
+    {
+      "id": "semifinals",
+      "name": "UBWC Semifinals",
+      "date": "2026-12-29",
+      "advance": 10,
+      "parts": [
+        {"name": "Part 1", "id": "RRBTT7eI", "url": "https://lichess.org/tournament/RRBTT7eI"},
+        {"name": "Part 2", "id": "k7JlEBQi", "url": "https://lichess.org/tournament/k7JlEBQi"},
+        {"name": "Part 3", "id": "jud0icfm", "url": "https://lichess.org/tournament/jud0icfm"}
+      ]
+    },
+    {
+      "id": "finals-day-1",
+      "name": "UBWC Finals Day 1",
+      "date": "2026-12-30",
+      "parts": [
+        {"name": "Part 1", "id": "6I8ajpaT", "url": "https://lichess.org/tournament/6I8ajpaT"},
+        {"name": "Part 2", "id": "JgKPrP", "url": "https://lichess.org/tournament/JgKPrP"},
+        {"name": "Part 3", "id": "bQLBHJp5", "url": "https://lichess.org/tournament/bQLBHJp5"}
+      ]
+    },
+    {
+      "id": "finals-day-2",
+      "name": "UBWC Finals Day 2",
+      "date": "2026-12-31",
+      "parts": [
+        {"name": "Part 1", "id": "oqHk4HzB", "url": "https://lichess.org/tournament/oqHk4HzB"},
+        {"name": "Part 2", "id": "WLzWjhld", "url": "https://lichess.org/tournament/WLzWjhld"},
+        {"name": "Part 3", "id": "jetAzugl", "url": "https://lichess.org/tournament/jetAzugl"}
+      ]
+    },
+    {
+      "id": "finals-day-3",
+      "name": "UBWC Finals Day 3",
+      "date": "2027-01-01",
+      "parts": [
+        {"name": "Part 1", "id": "JzL3cztu", "url": "https://lichess.org/tournament/JzL3cztu"},
+        {"name": "Part 2", "id": "UrGza2dg", "url": "https://lichess.org/tournament/UrGza2dg"},
+        {"name": "Part 3", "id": "zkuJ0MHw", "url": "https://lichess.org/tournament/zkuJ0MHw"}
+      ]
+    }
+  ]
 }
