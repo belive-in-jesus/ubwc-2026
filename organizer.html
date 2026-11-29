@@ -1,16 +1,107 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Organizer Tools — UBWC 2026</title><link rel="stylesheet" href="./css/style.css"></head>
-<body><header class="site-header"><div class="container nav-wrap"><a class="brand" href="./index.html"><span>UBWC</span><small>2026</small></a><button class="nav-toggle">☰</button><nav><a href="./index.html">Home</a><a href="./schedule.html">Schedule</a><a href="./standings.html">Standings</a><a href="./players.html">Players</a><a href="./rules.html">Rules</a></nav></div></header>
-<main><section class="page-hero"><div class="container"><p class="eyebrow">ORGANIZER TOOLS · V2</p><h1>Tournament engine.</h1><p>Technical overview of the data currently loaded by the public site.</p></div></section>
-<section class="section"><div class="container card-grid" id="stats"></div></section>
-<section class="section dark-section"><div class="container"><div class="section-heading"><div><p class="eyebrow">DATA PIPELINE</p><h2>Ready for Lichess imports.</h2></div></div><div class="notice"><strong>Next step</strong><span>Replace the example JSON input with a secure Lichess import service. Never store API tokens in this public repository.</span></div><pre id="debug" class="debug"></pre></div></section></main>
-<footer><div class="container footer-wrap"><div><strong>UBWC 2026</strong><span>Organizer area — V2</span></div><span>Not an authentication system yet.</span></div>  <div class="container site-credit">Website made via Vibecoding</div>
-</footer>
-<script src="./js/app.js"></script><script src="./js/engine.js"></script><script>
-loadUBWCData().then(()=>{const d=window.UBWC_DATA,c=window.UBWC_CONFIG;
-document.getElementById("stats").innerHTML=[
-["TEAMS",d.teams.length,"Loaded team records"],["PLAYERS",d.players.length,"Loaded player records"],
-["BATTLES",d.results.battles.length,"Imported battle results"],["ROSTER LIMIT",c.maxPlayersPerTeam,"Players per team"]
-].map(x=>`<article class="team-card"><div class="rank">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p></article>`).join("");
-document.getElementById("debug").textContent=JSON.stringify({config:c,teams:d.teams,players:d.players,importedBattles:d.results.battles.length},null,2);});
+<body>
+<header class="site-header"><div class="container nav-wrap"><a class="brand" href="./index.html"><span>UBWC</span><small>2026</small></a><button class="nav-toggle" aria-expanded="false" aria-label="Toggle navigation">☰</button><nav id="main-nav"><a href="./index.html">Home</a><a href="./schedule.html">Schedule</a><a href="./standings.html">Standings</a><a href="./players.html">Players</a><a href="./rules.html">Rules</a></nav></div></header>
+<main>
+<section class="page-hero"><div class="container"><p class="eyebrow">ORGANIZER TOOLS · V3</p><h1>Results import.</h1><p>Prepare a verified results.json file after each Lichess Battle. This page does not publish changes by itself.</p></div></section>
+<section class="section"><div class="container">
+<div class="notice"><strong>Manual import workflow</strong><span>Paste one Battle result object below. The tool checks its structure, replaces an existing import with the same tournament ID or adds a new one, then lets you download the updated results.json file. Upload that file to the repository at data/results.json to publish the new standings.</span></div>
+<div class="card-grid" id="stats"></div>
+<h2>1. Paste one Battle</h2>
+<p class="muted">Use the official Lichess team results and player results. Team placement and score must be the official values shown by Lichess.</p>
+<textarea id="battle-json" rows="16" spellcheck="false" placeholder='{
+  "id": "rxkv3IfU",
+  "stage": "qualifier-1",
+  "teamResults": [
+    { "teamId": "team-id", "teamName": "Team name", "placement": 1, "score": 12345 }
+  ],
+  "scores": [
+    { "account": "lichess-username", "name": "Player", "teamId": "team-id", "score": 1234 }
+  ]
+}'></textarea>
+<div class="hero-actions"><button class="button primary" id="validate-import" type="button">Validate and add Battle</button><button class="button" id="download-results" type="button" disabled>Download results.json</button></div>
+<p id="import-feedback" class="notice" role="status" aria-live="polite">No new Battle added yet.</p>
+<h2>2. Imported Battles</h2>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Battle</th><th>Import status</th></tr></thead><tbody id="imports-body"><tr><td colspan="3">Loading…</td></tr></tbody></table></div>
+<h2>3. Data format</h2>
+<p>Each Battle object needs an <code>id</code> matching one of the published Lichess tournament IDs, a <code>stage</code> matching its schedule ID, a <code>teamResults</code> array and a <code>scores</code> array. Player accounts are matched case-insensitively; different usernames remain separate players.</p>
+<p class="muted">The organizer page is not password-protected. Do not put API tokens, passwords or private credentials here. It only creates a local download; publishing still requires an authorized GitHub commit.</p>
+</div></section>
+</main>
+<footer><div class="container footer-wrap"><div><strong>UBWC 2026</strong><span>Organizer tools — V3</span></div><span>Manual results preparation</span></div><div class="container site-credit">Website made via Vibecoding</div></footer>
+<script src="./js/app.js"></script><script src="./js/engine.js"></script>
+<script>
+(async function() {
+  const feedback = document.getElementById("import-feedback");
+  const input = document.getElementById("battle-json");
+  const download = document.getElementById("download-results");
+  const tbody = document.getElementById("imports-body");
+  const addButton = document.getElementById("validate-import");
+  let output = null;
+  let engine = null;
+  try {
+    await loadUBWCData();
+    engine = window.UBWCEngine;
+    const data = window.UBWC_DATA;
+    const battles = engine.battleStatus().flatMap(stage => stage.battles.map(b => ({
+      stage: stage.stageName, id: b.id, imported: b.imported
+    })));
+    document.getElementById("stats").innerHTML = [
+      ["IMPORTED", battles.filter(b => b.imported).length, "Battles with results"],
+      ["TOTAL", battles.length, "Scheduled Lichess Battles"],
+      ["TEAMS", data.teams.length, "Team records"]
+    ].map(item => '<article class="team-card"><div class="rank">'+item[0]+'</div><h3>'+item[1]+'</h3><p>'+item[2]+'</p></article>').join("");
+    renderImports();
+  } catch (error) {
+    feedback.textContent = "Could not load the current results data. Check the website files and try again.";
+    addButton.disabled = true;
+    return;
+  }
+
+  function renderImports() {
+    const schedule = window.UBWC_DATA.tournaments.schedule || [];
+    tbody.innerHTML = schedule.flatMap(stage => (stage.parts || []).map(part =>
+      '<tr><td>'+escapeHtml(stage.name)+'</td><td>'+escapeHtml(part.name)+' · '+escapeHtml(part.id)+'</td><td>'+
+      (window.UBWC_DATA.results.battles.some(b => b.id === part.id) ? "Imported" : "Waiting")+'</td></tr>'
+    )).join("");
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
+
+  addButton.addEventListener("click", () => {
+    try {
+      const battle = JSON.parse(input.value);
+      const schedule = window.UBWC_DATA.tournaments.schedule || [];
+      const stage = schedule.find(s => s.id === battle.stage);
+      if (!stage || !(stage.parts || []).some(part => part.id === battle.id)) {
+        throw new Error("The Battle ID does not belong to the selected stage. Check the tournament ID and stage.");
+      }
+      const result = engine.saveImportedBattle(battle);
+      if (!result.ok) throw new Error(result.errors.join(" "));
+      output = { schemaVersion: 3, battles: window.UBWC_DATA.results.battles };
+      download.disabled = false;
+      feedback.textContent = "Valid. Battle "+battle.id+" has been added to the export. Download results.json and commit it to data/results.json.";
+      renderImports();
+    } catch (error) {
+      feedback.textContent = "Import not accepted: " + error.message;
+      output = null;
+      download.disabled = true;
+    }
+  });
+
+  download.addEventListener("click", () => {
+    if (!output) return;
+    const blob = new Blob([JSON.stringify(output, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "results.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+})();
 </script></body></html>
