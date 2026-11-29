@@ -1,15 +1,40 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Organizer Tools — UBWC 2026</title><link rel="stylesheet" href="./css/style.css"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organizer Tools — UBWC 2026</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
 <body>
 <header class="site-header"><div class="container nav-wrap"><a class="brand" href="./index.html"><span>UBWC</span><small>2026</small></a><button class="nav-toggle" aria-expanded="false" aria-label="Toggle navigation">☰</button><nav id="main-nav"><a href="./index.html">Home</a><a href="./schedule.html">Schedule</a><a href="./standings.html">Standings</a><a href="./players.html">Players</a><a href="./rules.html">Rules</a></nav></div></header>
 <main>
-<section class="page-hero"><div class="container"><p class="eyebrow">ORGANIZER TOOLS · V3</p><h1>Results import.</h1><p>Prepare a verified results.json file after each Lichess Battle. This page does not publish changes by itself.</p></div></section>
+<section class="page-hero"><div class="container"><p class="eyebrow">ORGANIZER TOOLS · V4</p><h1>Daily results import.</h1><p>Import the three official Lichess Battles of a stage, review the results and prepare an updated results.json file.</p></div></section>
 <section class="section"><div class="container">
-<div class="notice"><strong>Manual import workflow</strong><span>Paste one Battle result object below. The tool checks its structure, replaces an existing import with the same tournament ID or adds a new one, then lets you download the updated results.json file. Upload that file to the repository at data/results.json to publish the new standings.</span></div>
+<div class="notice"><strong>Daily closeout workflow</strong><span>Select the stage and provide its three Lichess tournament links. The importer fetches official team standings and player results, validates all three Battles and shows a preview. Nothing is published automatically: download the reviewed results.json and commit it to the repository.</span></div>
 <div class="card-grid" id="stats"></div>
-<h2>1. Paste one Battle</h2>
-<p class="muted">Use the official Lichess team results and player results. Team placement and score must be the official values shown by Lichess.</p>
-<textarea id="battle-json" rows="16" spellcheck="false" placeholder='{
+
+<h2>1. Import a complete stage</h2>
+<p class="muted">Choose the stage. Its scheduled Lichess links are filled in automatically; you can replace them if a tournament link has changed.</p>
+<div class="form-group">
+  <label for="stage-select">Stage</label>
+  <select id="stage-select"></select>
+</div>
+<div id="battle-links" class="form-group"></div>
+<div class="hero-actions">
+  <button class="button primary" id="fetch-stage" type="button">Fetch and validate all 3 Battles</button>
+  <button class="button" id="download-results" type="button" disabled>Download results.json</button>
+</div>
+<p id="import-feedback" class="notice" role="status" aria-live="polite">Select a stage to begin.</p>
+<div id="preview" class="table-wrap" aria-live="polite"></div>
+
+<h2>2. Imported Battles</h2>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Battle</th><th>Import status</th></tr></thead><tbody id="imports-body"><tr><td colspan="3">Loading…</td></tr></tbody></table></div>
+
+<details class="section-details">
+  <summary><strong>Manual fallback: import one Battle as JSON</strong></summary>
+  <p class="muted">Use this only if the automatic Lichess fetch is unavailable. The JSON structure must match the format described below.</p>
+  <textarea id="battle-json" rows="12" spellcheck="false" placeholder='{
   "id": "rxkv3IfU",
   "stage": "qualifier-1",
   "teamResults": [
@@ -19,43 +44,76 @@
     { "account": "lichess-username", "name": "Player", "teamId": "team-id", "score": 1234 }
   ]
 }'></textarea>
-<div class="hero-actions"><button class="button primary" id="validate-import" type="button">Validate and add Battle</button><button class="button" id="download-results" type="button" disabled>Download results.json</button></div>
-<p id="import-feedback" class="notice" role="status" aria-live="polite">No new Battle added yet.</p>
-<h2>2. Imported Battles</h2>
-<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Battle</th><th>Import status</th></tr></thead><tbody id="imports-body"><tr><td colspan="3">Loading…</td></tr></tbody></table></div>
-<h2>3. Data format</h2>
-<p>Each Battle object needs an <code>id</code> matching one of the published Lichess tournament IDs, a <code>stage</code> matching its schedule ID, a <code>teamResults</code> array and a <code>scores</code> array. Player accounts are matched case-insensitively; different usernames remain separate players.</p>
-<p class="muted">The organizer page is not password-protected. Do not put API tokens, passwords or private credentials here. It only creates a local download; publishing still requires an authorized GitHub commit.</p>
+  <div class="hero-actions"><button class="button" id="validate-manual" type="button">Validate and add this Battle</button></div>
+</details>
+
+<h2>3. Scoring and publishing notes</h2>
+<ul>
+  <li>Qualification placement average uses only Battles in which a team has an official team result.</li>
+  <li>A team that does not play a Battle receives 0 team points for that Battle; missing Battles add no placement to the average.</li>
+  <li>Official team scores are summed across the stage. Player scores are summed by Lichess account.</li>
+  <li>After review, download the file and replace <code>data/results.json</code> in the GitHub repository. The public standings update after the site deploys.</li>
+</ul>
+<p class="muted">This page does not require or store a Lichess password or API token. It only reads public tournament results. The organizer page is not password-protected; publishing still requires access to the GitHub repository.</p>
 </div></section>
 </main>
-<footer><div class="container footer-wrap"><div><strong>UBWC 2026</strong><span>Organizer tools — V3</span></div><span>Manual results preparation</span></div><div class="container site-credit">Website made via Vibecoding</div></footer>
+<footer><div class="container footer-wrap"><div><strong>UBWC 2026</strong><span>Organizer tools — V4</span></div><span>Daily results preparation</span></div><div class="container site-credit">Website made via Vibecoding</div></footer>
 <script src="./js/app.js"></script><script src="./js/engine.js"></script>
 <script>
 (async function() {
   const feedback = document.getElementById("import-feedback");
-  const input = document.getElementById("battle-json");
   const download = document.getElementById("download-results");
   const tbody = document.getElementById("imports-body");
-  const addButton = document.getElementById("validate-import");
+  const fetchButton = document.getElementById("fetch-stage");
+  const stageSelect = document.getElementById("stage-select");
+  const linksContainer = document.getElementById("battle-links");
+  const preview = document.getElementById("preview");
+  const manualInput = document.getElementById("battle-json");
+  let engine;
   let output = null;
-  let engine = null;
+  let candidateBattles = [];
+
   try {
     await loadUBWCData();
     engine = window.UBWCEngine;
     const data = window.UBWC_DATA;
-    const battles = engine.battleStatus().flatMap(stage => stage.battles.map(b => ({
-      stage: stage.stageName, id: b.id, imported: b.imported
-    })));
+    const stages = data.tournaments.schedule || [];
     document.getElementById("stats").innerHTML = [
-      ["IMPORTED", battles.filter(b => b.imported).length, "Battles with results"],
-      ["TOTAL", battles.length, "Scheduled Lichess Battles"],
+      ["IMPORTED", data.results.battles.length, "Battles with saved results"],
+      ["TOTAL", stages.reduce((sum, stage) => sum + (stage.parts || []).length, 0), "Scheduled Lichess Battles"],
       ["TEAMS", data.teams.length, "Team records"]
     ].map(item => '<article class="team-card"><div class="rank">'+item[0]+'</div><h3>'+item[1]+'</h3><p>'+item[2]+'</p></article>').join("");
+
+    stageSelect.innerHTML = stages.map(stage =>
+      '<option value="'+escapeHtml(stage.id)+'">'+escapeHtml(stage.name)+'</option>'
+    ).join("");
+    stageSelect.addEventListener("change", renderStageLinks);
+    renderStageLinks();
     renderImports();
   } catch (error) {
-    feedback.textContent = "Could not load the current results data. Check the website files and try again.";
-    addButton.disabled = true;
+    feedback.textContent = "Could not load the current UBWC data. Check the website files and try again.";
+    fetchButton.disabled = true;
     return;
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
+
+  function renderStageLinks() {
+    const stage = (window.UBWC_DATA.tournaments.schedule || []).find(item => item.id === stageSelect.value);
+    const parts = stage?.parts || [];
+    linksContainer.innerHTML = parts.map((part, index) =>
+      '<div style="margin:0 0 12px"><label for="battle-link-'+index+'">'+escapeHtml(part.name)+' · '+escapeHtml(part.id)+'</label>'+
+      '<input id="battle-link-'+index+'" type="url" value="'+escapeHtml(part.url || ('https://lichess.org/tournament/'+part.id))+'" placeholder="https://lichess.org/tournament/…"></div>'
+    ).join("");
+    preview.innerHTML = "";
+    candidateBattles = [];
+    output = null;
+    download.disabled = true;
+    feedback.textContent = "Links are ready. Fetch all scheduled Battles for this stage.";
   }
 
   function renderImports() {
@@ -66,28 +124,157 @@
     )).join("");
   }
 
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[char]));
+  function tournamentIdFromUrl(value) {
+    let url;
+    try { url = new URL(value.trim()); } catch { throw new Error("Please enter a valid Lichess tournament URL."); }
+    if (url.hostname !== "lichess.org" && url.hostname !== "www.lichess.org")
+      throw new Error("Only links from lichess.org are accepted.");
+    const match = url.pathname.match(/^\/tournament\/([A-Za-z0-9]+)\/?$/);
+    if (!match) throw new Error("The link must look like https://lichess.org/tournament/TOURNAMENT_ID.");
+    return match[1];
   }
 
-  addButton.addEventListener("click", () => {
+  async function fetchJson(url) {
+    const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+    if (!response.ok) throw new Error("Lichess returned HTTP "+response.status+" for "+url);
+    return response.json();
+  }
+
+  async function fetchNdjson(url) {
+    const response = await fetch(url, { headers: { Accept: "application/x-ndjson" }, cache: "no-store" });
+    if (!response.ok) throw new Error("Lichess returned HTTP "+response.status+" for "+url);
+    const body = await response.text();
+    return body.split(/\r?\n/).filter(Boolean).map((line, index) => {
+      try { return JSON.parse(line); }
+      catch { throw new Error("Invalid player-results data at line "+(index + 1)+"."); }
+    });
+  }
+
+  function normalizeTeamId(value, aliases) {
+    const key = String(value || "").trim().toLowerCase();
+    return aliases.get(key) || "";
+  }
+
+  async function fetchBattle(part, stageId, suppliedUrl) {
+    const id = tournamentIdFromUrl(suppliedUrl);
+    if (id !== part.id) throw new Error(part.name+": link ID "+id+" does not match scheduled ID "+part.id+".");
+    const base = "https://lichess.org/api/tournament/"+id;
+    const teamPayload = await fetchJson(base+"/teams");
+    const teamRows = Array.isArray(teamPayload.teams) ? teamPayload.teams : [];
+    if (!teamRows.length) throw new Error(part.name+": Lichess returned no team standings. The tournament may not be finished yet.");
+
+    const aliases = new Map();
+    for (const team of teamRows) {
+      if (!team.id || !Number.isInteger(Number(team.rank)) || Number(team.rank) < 1 ||
+          !Number.isFinite(Number(team.score)) || Number(team.score) < 0)
+        throw new Error(part.name+": unexpected team standings data from Lichess.");
+      aliases.set(String(team.id).trim().toLowerCase(), String(team.id));
+      if (team.name) aliases.set(String(team.name).trim().toLowerCase(), String(team.id));
+    }
+
+    const playerRows = await fetchNdjson(base+"/results");
+    if (!playerRows.length) throw new Error(part.name+": Lichess returned no player results. Check that the tournament has ended.");
+    const battle = {
+      id,
+      stage: stageId,
+      teamResults: teamRows.map(team => ({
+        teamId: String(team.id),
+        teamName: String(team.name || team.id),
+        placement: Number(team.rank),
+        score: Number(team.score)
+      })),
+      scores: playerRows.map(player => ({
+        account: String(player.username || ""),
+        name: String(player.username || ""),
+        teamId: normalizeTeamId(player.team, aliases),
+        score: Number(player.score)
+      })).filter(player => player.account)
+    };
+    const errors = engine.validateBattle(battle);
+    if (errors.length) throw new Error(part.name+": "+errors.join(" "));
+    return battle;
+  }
+
+  function showPreview(battles) {
+    const teamCount = battles.reduce((sum, battle) => sum + battle.teamResults.length, 0);
+    const playerCount = battles.reduce((sum, battle) => sum + battle.scores.length, 0);
+    const rows = battles.map(battle =>
+      '<tr><td>'+escapeHtml(battle.id)+'</td><td>'+battle.teamResults.length+'</td><td>'+battle.scores.length+'</td><td>Valid</td></tr>'
+    ).join("");
+    preview.innerHTML = '<h3>Import preview</h3><p>'+battles.length+' Battles · '+teamCount+' team-result rows · '+playerCount+' player-result rows. Existing imports with the same IDs will be replaced.</p>'+
+      '<table><thead><tr><th>Tournament ID</th><th>Teams</th><th>Players</th><th>Check</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<p><strong>Review:</strong> Confirm that all three Battles are finished and the team/player counts look plausible. Download only after checking this preview.</p>';
+  }
+
+  fetchButton.addEventListener("click", async () => {
+    const stage = (window.UBWC_DATA.tournaments.schedule || []).find(item => item.id === stageSelect.value);
+    const parts = stage?.parts || [];
+    if (parts.length !== 3) {
+      feedback.textContent = "This stage does not contain exactly three scheduled Battles. Import is stopped.";
+      return;
+    }
+    fetchButton.disabled = true;
+    download.disabled = true;
+    output = null;
+    candidateBattles = [];
+    preview.innerHTML = "";
     try {
-      const battle = JSON.parse(input.value);
-      const schedule = window.UBWC_DATA.tournaments.schedule || [];
-      const stage = schedule.find(s => s.id === battle.stage);
-      if (!stage || !(stage.parts || []).some(part => part.id === battle.id)) {
-        throw new Error("The Battle ID does not belong to the selected stage. Check the tournament ID and stage.");
+      const fetched = [];
+      for (let index = 0; index < parts.length; index++) {
+        feedback.textContent = "Fetching "+parts[index].name+" ("+(index + 1)+"/3)…";
+        const input = document.getElementById("battle-link-"+index);
+        fetched.push(await fetchBattle(parts[index], stage.id, input.value));
       }
+      candidateBattles = fetched;
+      showPreview(fetched);
+      feedback.textContent = "All three Battles were fetched and passed structural validation. Review the preview, then prepare the export.";
+      const confirm = document.createElement("button");
+      confirm.type = "button";
+      confirm.className = "button primary";
+      confirm.textContent = "Approve preview and prepare results.json";
+      confirm.addEventListener("click", () => {
+        try {
+          for (const battle of candidateBattles) {
+            const result = engine.saveImportedBattle(battle);
+            if (!result.ok) throw new Error(result.errors.join(" "));
+          }
+          output = { schemaVersion: 3, battles: window.UBWC_DATA.results.battles };
+          download.disabled = false;
+          renderImports();
+          feedback.textContent = "Preview approved. Download results.json and replace data/results.json in GitHub to publish.";
+          confirm.disabled = true;
+        } catch (error) {
+          output = null;
+          download.disabled = true;
+          feedback.textContent = "Could not prepare export: "+error.message;
+        }
+      });
+      preview.appendChild(confirm);
+    } catch (error) {
+      candidateBattles = [];
+      output = null;
+      feedback.textContent = "Import stopped: "+error.message+" No new data was added. Check the links and try again.";
+    } finally {
+      fetchButton.disabled = false;
+    }
+  });
+
+  document.getElementById("validate-manual").addEventListener("click", () => {
+    try {
+      const battle = JSON.parse(manualInput.value);
+      const stage = (window.UBWC_DATA.tournaments.schedule || []).find(item => item.id === battle.stage);
+      if (!stage || !(stage.parts || []).some(part => part.id === battle.id))
+        throw new Error("The Battle ID does not belong to the selected stage.");
+      const errors = engine.validateBattle(battle);
+      if (errors.length) throw new Error(errors.join(" "));
       const result = engine.saveImportedBattle(battle);
       if (!result.ok) throw new Error(result.errors.join(" "));
       output = { schemaVersion: 3, battles: window.UBWC_DATA.results.battles };
       download.disabled = false;
-      feedback.textContent = "Valid. Battle "+battle.id+" has been added to the export. Download results.json and commit it to data/results.json.";
       renderImports();
+      feedback.textContent = "Manual Battle validated and added to the export. Download results.json to publish.";
     } catch (error) {
-      feedback.textContent = "Import not accepted: " + error.message;
+      feedback.textContent = "Manual import not accepted: "+error.message;
       output = null;
       download.disabled = true;
     }
@@ -95,7 +282,7 @@
 
   download.addEventListener("click", () => {
     if (!output) return;
-    const blob = new Blob([JSON.stringify(output, null, 2) + "\n"], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(output, null, 2)+"\n"], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -104,4 +291,6 @@
     URL.revokeObjectURL(url);
   });
 })();
-</script></body></html>
+</script>
+</body>
+</html>
