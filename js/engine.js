@@ -1,103 +1,221 @@
 /*
- UBWC Tournament Engine V2
- Input: data/results.json, data/teams.json, data/players.json
- Individual score = official final Lichess score.
- Team ranking = placement first, Lichess score second.
+ UBWC Standing Engine V3
+ Canonical input: data/results.json
+ Each battle stores official Lichess team results and player results separately.
+ Team stages: average official placement (primary), summed official team score (secondary).
+ Finals: summed official team score across all 9 final battles.
+ Individual: summed official player score across all imported UBWC battles.
 */
 window.UBWCEngine = (() => {
-  const cfg = window.UBWC_CONFIG, state = window.UBWC_DATA;
-  const teamMap = Object.fromEntries(state.teams.map(t => [t.id,t]));
-  const playerMap = Object.fromEntries(state.players.map(p => [p.id,p]));
+  const cfg = window.UBWC_CONFIG || {};
+  const data = window.UBWC_DATA || {};
+  const teams = data.teams || [];
+  const players = data.players || [];
+  const results = data.results || { battles: [] };
+  const tournamentData = data.tournaments || { schedule: [] };
+  const teamMap = Object.fromEntries(teams.map(t => [String(t.id), t]));
+  const playerMap = Object.fromEntries(players.map(p => [String(p.id), p]));
+  const schedules = tournamentData.schedule || [];
+
+  const num = value => Number.isFinite(Number(value)) ? Number(value) : 0;
+  const accountKey = value => String(value || "").trim().replace(/^@/, "").toLowerCase();
+  const stageFor = id => schedules.find(s => s.id === id) || null;
+
+  function battleById(id) {
+    return (results.battles || []).find(b => b.id === id) || null;
+  }
+
+  function getBattleTeamResults(battle) {
+    return (battle?.teamResults || []).map(row => ({
+      ...row,
+      teamId: String(row.teamId || ""),
+      team: teamMap[String(row.teamId)]?.name || row.teamName || String(row.teamId || "Unknown team"),
+      placement: Math.max(0, Math.floor(num(row.placement))),
+      score: num(row.score)
+    })).filter(row => row.teamId);
+  }
 
   function getBattlePlayerScores(battle) {
-    return (battle?.scores || []).map(s => ({
-      ...s, player: playerMap[s.playerId] || null,
-      team: teamMap[s.teamId] || null, score: Number(s.score) || 0
+    return (battle?.scores || []).map(row => ({
+      ...row,
+      playerId: String(row.playerId || ""),
+      account: accountKey(row.account || row.username || row.playerId),
+      player: playerMap[String(row.playerId)] || null,
+      name: row.name || playerMap[String(row.playerId)]?.name || row.account || row.username || row.playerId,
+      teamId: String(row.teamId || ""),
+      score: num(row.score)
+    })).filter(row => row.account);
+  }
+
+  function validateBattle(battle) {
+    const errors = [];
+    if (!battle || typeof battle !== "object") return ["Battle must be an object."];
+    if (!battle.id) errors.push("Missing battle id.");
+    if (!battle.stage) errors.push("Missing stage id.");
+    if (!stageFor(battle.stage)) errors.push("Unknown stage id: " + battle.stage);
+    if (!Array.isArray(battle.teamResults)) errors.push("teamResults must be an array.");
+    if (!Array.isArray(battle.scores)) errors.push("scores must be an array.");
+    const teamIds = new Set();
+    for (const row of battle.teamResults || []) {
+      if (!row.teamId) errors.push("A team result is missing teamId.");
+      if (teamIds.has(String(row.teamId))) errors.push("Duplicate team result: " + row.teamId);
+      teamIds.add(String(row.teamId));
+      if (!(num(row.placement) > 0)) errors.push("Invalid placement for team " + row.teamId + ".");
+    }
+    const accounts = new Set();
+    for (const row of battle.scores || []) {
+      if (!(row.account || row.username || row.playerId)) errors.push("A player result is missing account/username/playerId.");
+      const key = accountKey(row.account || row.username || row.playerId);
+      if (accounts.has(key)) errors.push("Duplicate player account in battle: " + key);
+      accounts.add(key);
+    }
+    return errors;
+  }
+
+  function saveImportedBattle(battle) {
+    const errors = validateBattle(battle);
+    if (errors.length) return { ok: false, errors };
+    const index = results.battles.findIndex(row => row.id === battle.id);
+    if (index >= 0) results.battles[index] = battle;
+    else results.battles.push(battle);
+    return { ok: true, errors: [] };
+  }
+
+  function stageTeams(stageId) {
+    const schedule = stageFor(stageId);
+    if (!schedule) return [];
+    const battles = (results.battles || []).filter(b => b.stage === stageId);
+    const aggregate = new Map();
+
+    for (const battle of battles) {
+      for (const row of getBattleTeamResults(battle)) {
+        if (!aggregate.has(row.teamId)) aggregate.set(row.teamId, {
+          teamId: row.teamId, team: row.team, score: 0, battles: 0,
+          placements: [], bestPlacement: Infinity
+        });
+        const item = aggregate.get(row.teamId);
+        item.score += row.score;
+        item.battles += 1;
+        item.placements.push(row.placement);
+        item.bestPlacement = Math.min(item.bestPlacement, row.placement);
+      }
+    }
+
+    const rows = [...aggregate.values()].map(item => ({
+      ...item,
+      averagePlacement: item.placements.length
+        ? item.placements.reduce((sum, value) => sum + value, 0) / item.placements.length
+        : null,
+      expectedBattles: schedule.parts?.length || 3,
+      complete: item.battles === (schedule.parts?.length || 3)
+    }));
+
+    rows.sort((a, b) =>
+      a.averagePlacement - b.averagePlacement ||
+      b.score - a.score ||
+      a.bestPlacement - b.bestPlacement ||
+      a.team.localeCompare(b.team)
+    );
+    rows.forEach((row, index) => {
+      row.rank = index + 1;
+      row.tieAtCutoff = false;
+    });
+    return rows;
+  }
+
+  function qualification(stageId) {
+    const schedule = stageFor(stageId);
+    const limit = schedule?.advance;
+    const rows = stageTeams(stageId);
+    if (!Number.isInteger(limit)) return rows.map(row => ({ ...row, qualified: false }));
+    const boundary = rows[limit - 1];
+    const next = rows[limit];
+    const tiedAtBoundary = !!boundary && !!next &&
+      boundary.averagePlacement === next.averagePlacement &&
+      boundary.score === next.score &&
+      boundary.bestPlacement === next.bestPlacement;
+    return rows.map(row => ({
+      ...row,
+      qualified: row.rank <= limit,
+      tieAtCutoff: tiedAtBoundary && row.rank >= limit
     }));
   }
 
+  function finalTeams() {
+    const finalStages = schedules.filter(s => /^finals-day-/.test(s.id));
+    const aggregate = new Map();
+    for (const stage of finalStages) {
+      for (const battle of (results.battles || []).filter(b => b.stage === stage.id)) {
+        for (const row of getBattleTeamResults(battle)) {
+          if (!aggregate.has(row.teamId)) aggregate.set(row.teamId, {
+            teamId: row.teamId, team: row.team, score: 0, battles: 0, stages: {}
+          });
+          const item = aggregate.get(row.teamId);
+          item.score += row.score;
+          item.battles += 1;
+          item.stages[stage.id] = (item.stages[stage.id] || 0) + row.score;
+        }
+      }
+    }
+    return [...aggregate.values()].sort((a, b) => b.score - a.score || a.team.localeCompare(b.team))
+      .map((row, index) => ({ ...row, rank: index + 1 }));
+  }
+
   function individualTotals() {
-    const totals = {};
-    for (const battle of state.results.battles) {
-      for (const s of getBattlePlayerScores(battle)) {
-        const key = s.account || s.playerId;
-        if (!key) continue;
-        if (!totals[key]) totals[key] = {
-          account:key, playerId:s.playerId, name:s.player?.name || s.account,
-          teamIds:new Set(), score:0
-        };
-        totals[key].score += s.score;
-        if (s.teamId) totals[key].teamIds.add(s.teamId);
+    const totals = new Map();
+    for (const battle of (results.battles || [])) {
+      for (const row of getBattlePlayerScores(battle)) {
+        if (!totals.has(row.account)) totals.set(row.account, {
+          account: row.account, name: row.name, teamIds: new Set(), score: 0, battles: 0
+        });
+        const item = totals.get(row.account);
+        item.score += row.score;
+        item.battles += 1;
+        if (row.teamId) item.teamIds.add(row.teamId);
       }
     }
-    return Object.values(totals).map(x => ({...x,teamIds:[...x.teamIds]}))
-      .sort((a,b)=>b.score-a.score);
+    return [...totals.values()].map(row => ({
+      ...row,
+      teamIds: [...row.teamIds],
+      teams: [...row.teamIds].map(id => teamMap[id]?.name || id)
+    })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
+      .map((row, index) => ({ ...row, rank: index + 1 }));
   }
 
-  function teamScoresForBattle(battle) {
-    const grouped = {};
-    for (const s of getBattlePlayerScores(battle)) {
-      if (!s.teamId) continue;
-      (grouped[s.teamId] ||= []).push(s);
-    }
-    const rows = Object.entries(grouped).map(([teamId,scores]) => {
-      const team = teamMap[teamId];
-      const roster = new Set((team?.players || []).map(String));
-      const eligible = roster.size
-        ? scores.filter(s => roster.has(String(s.playerId)) || roster.has(String(s.account)))
-        : scores;
-      const selected = eligible.sort((a,b)=>b.score-a.score).slice(0,cfg.maxPlayersPerTeam);
-      return {
-        teamId, team:team?.name || teamId,
-        score:selected.reduce((sum,s)=>sum+s.score,0),
-        playerCount:selected.length, players:selected
-      };
-    });
-    rows.sort((a,b)=>b.score-a.score);
-    rows.forEach((r,i)=>r.placement=i+1);
-    return rows;
+  function battleStatus() {
+    return schedules.map(stage => ({
+      stageId: stage.id,
+      stageName: stage.name,
+      battles: (stage.parts || []).map(part => ({
+        id: part.id,
+        name: part.name,
+        imported: !!battleById(part.id)
+      }))
+    }));
   }
 
-  function stageTeams(stage) {
-    const battles = state.results.battles.filter(b=>b.stage===stage);
-    const aggregate = {};
-    for (const battle of battles) {
-      for (const row of teamScoresForBattle(battle)) {
-        aggregate[row.teamId] ||= {teamId:row.teamId,team:row.team,score:0,battles:0,placements:[]};
-        aggregate[row.teamId].score += row.score;
-        aggregate[row.teamId].battles++;
-        aggregate[row.teamId].placements.push(row.placement);
-      }
-    }
-    const rows = Object.values(aggregate);
-    rows.sort((a,b)=>{
-      const ap=a.placements.reduce((x,y)=>x+y,0)/Math.max(1,a.placements.length);
-      const bp=b.placements.reduce((x,y)=>x+y,0)/Math.max(1,b.placements.length);
-      return ap-bp || b.score-a.score;
-    });
-    rows.forEach((r,i)=>r.rank=i+1);
-    return rows;
-  }
-
-  function qualification(stage) {
-    const limit = {
-      "First Qualifier":cfg.qualification.firstQualifierAdvances,
-      "Quarterfinals":cfg.qualification.quarterfinalsAdvances,
-      "Semifinals":cfg.qualification.semifinalsAdvances
-    }[stage];
-    return stageTeams(stage).map(r=>({...r,qualified:limit ? r.rank<=limit:false}));
-  }
-
-  return {teamScoresForBattle,stageTeams,qualification,individualTotals};
+  return {
+    validateBattle, saveImportedBattle, battleStatus,
+    getBattleTeamResults, getBattlePlayerScores,
+    teamScoresForBattle: getBattleTeamResults,
+    stageTeams, qualification, finalTeams, individualTotals
+  };
 })();
+
 window.loadUBWCData = async function() {
-  const [config,teams,players,results] = await Promise.all([
-    fetch("./data/config.json").then(r=>r.json()),
-    fetch("./data/teams.json").then(r=>r.json()),
-    fetch("./data/players.json").then(r=>r.json()),
-    fetch("./data/results.json").then(r=>r.json())
+  const [config, teams, players, results, tournaments] = await Promise.all([
+    fetch("./data/config.json", { cache: "no-store" }).then(r => r.json()),
+    fetch("./data/teams.json", { cache: "no-store" }).then(r => r.json()),
+    fetch("./data/players.json", { cache: "no-store" }).then(r => r.json()),
+    fetch("./data/results.json", { cache: "no-store" }).then(r => r.json()),
+    fetch("./data/tournaments.json", { cache: "no-store" }).then(r => r.json())
   ]);
-  window.UBWC_CONFIG=config;
-  window.UBWC_DATA={teams:teams.teams||[],players:players.players||[],results};
+  window.UBWC_CONFIG = config;
+  window.UBWC_DATA = {
+    teams: teams.teams || [],
+    players: players.players || [],
+    results: results || { battles: [] },
+    tournaments
+  };
   return window.UBWCEngine;
 };
