@@ -60,7 +60,10 @@ window.UBWCEngine = (() => {
       if (!row.teamId) errors.push("A team result is missing teamId.");
       if (teamIds.has(String(row.teamId))) errors.push("Duplicate team result: " + row.teamId);
       teamIds.add(String(row.teamId));
-      if (!(num(row.placement) > 0)) errors.push("Invalid placement for team " + row.teamId + ".");
+      if (!Number.isInteger(Number(row.placement)) || Number(row.placement) < 1)
+        errors.push("Invalid placement for team " + row.teamId + ".");
+      if (row.score == null || !Number.isFinite(Number(row.score)) || Number(row.score) < 0)
+        errors.push("Invalid official team score for team " + row.teamId + ".");
     }
     const accounts = new Set();
     for (const row of battle.scores || []) {
@@ -68,6 +71,8 @@ window.UBWCEngine = (() => {
       const key = accountKey(row.account || row.username || row.playerId);
       if (accounts.has(key)) errors.push("Duplicate player account in battle: " + key);
       accounts.add(key);
+      if (row.score == null || !Number.isFinite(Number(row.score)) || Number(row.score) < 0)
+        errors.push("Invalid player score for account " + key + ".");
     }
     return errors;
   }
