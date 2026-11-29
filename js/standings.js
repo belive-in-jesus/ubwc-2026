@@ -3,7 +3,7 @@ loadUBWCData().then(engine => {
   const selector = document.getElementById("stage-selector");
   const status = document.getElementById("import-status");
   const stages = window.UBWC_DATA.tournaments.schedule || [];
-  const options = [...stages.map(s => ({ id: s.id, name: s.name })), { id: "final-overall", name: "Final overall ranking" }];
+  const options = [...stages.filter(s => !/^finals-day-/.test(s.id)).map(s => ({ id: s.id, name: s.name })), { id: "final-overall", name: "Final overall ranking" }];
 
   selector.innerHTML = options.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
 
@@ -31,7 +31,7 @@ loadUBWCData().then(engine => {
       const score = isFinalOverall ? row.score.toLocaleString() : row.score.toLocaleString();
       const state = isFinalOverall
         ? (row.battles === 9 ? "Complete" : `${row.battles}/9 Battles`)
-        : (row.tieAtCutoff ? "Tie needs review" : row.qualified ? "Qualified" : "—");
+        : (row.tieAtCutoff ? "Tie needs review" : !row.complete ? `Incomplete (${row.battles}/${row.expectedBattles})` : row.qualified ? "Qualified" : "—");
       return `<tr class="${row.qualified ? "qualified" : ""}">
         <td>${row.rank}</td><td>${escapeHtml(row.team)}</td><td>${detail || "—"}</td>
         <td>${average}</td><td>${score}</td><td>${state}</td>
