@@ -239,6 +239,8 @@ async function initCountdown(enabled) {
           formatEventDate(next.stage.date, timeZone),
           "Lichess has not supplied an exact start time yet. Open the tournament page for the latest details."
         );
+        // If no exact time is available, check again less frequently.
+        retryAfter = 300000;
         return;
       }
 
@@ -262,6 +264,10 @@ async function initCountdown(enabled) {
       tick();
       if (tickTimer) window.clearInterval(tickTimer);
       tickTimer = window.setInterval(tick, 1000);
+
+      // The visible countdown updates locally. Recheck Lichess at the scheduled
+      // start rather than polling every two minutes while the Battle is days away.
+      retryAfter = Math.max(60000, next.startTimestamp - Date.now() + 15000);
     } catch (error) {
       const now = new Date();
       const today = dateStringInZone(now, timeZone);
