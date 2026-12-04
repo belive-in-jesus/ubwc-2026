@@ -348,7 +348,15 @@ async function init() {
     }
   }
 
-  initCountdown(v.countdownEnabled);
+  initCountdown(v.countdownEnabled).catch(error => {
+    setText("countdown-heading", "SCHEDULE UNAVAILABLE");
+    setText("countdown-name", "The next Battle could not be loaded.");
+    setText("countdown-date", "");
+    const countdown = document.getElementById("event-countdown");
+    if (countdown) countdown.hidden = true;
+    setText("countdown-note", "Please open the Schedule page for the official tournament links.");
+    console.warn("UBWC countdown:", error);
+  });
 }
 
 init();
