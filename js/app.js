@@ -60,6 +60,17 @@ function dateStringInZone(date, timeZone) {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
+function formatEventDate(dateString, timeZone) {
+  const date = new Date(`${dateString}T12:00:00Z`);
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(date);
+}
+
 function formatBattleStart(timestamp, timeZone) {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone,
@@ -141,6 +152,11 @@ async function initCountdown(enabled) {
   let refreshing = false;
 
   function showMessage(heading, name, date, note, hideLink = false) {
+    targetTimestamp = null;
+    if (tickTimer) {
+      window.clearInterval(tickTimer);
+      tickTimer = null;
+    }
     setText("countdown-heading", heading);
     setText("countdown-name", name);
     setText("countdown-date", date);
@@ -174,7 +190,8 @@ async function initCountdown(enabled) {
   async function refreshCountdown() {
     if (refreshing) return;
     refreshing = true;
-    let retryAfter = 60000;
+    let retryAfter = 120000;
+    let scheduleAnotherCheck = true;
 
     try {
       const now = new Date();
@@ -204,6 +221,7 @@ async function initCountdown(enabled) {
           "Thank you for following the UBWC.",
           true
         );
+        scheduleAnotherCheck = false;
         return;
       }
 
@@ -216,7 +234,7 @@ async function initCountdown(enabled) {
         showMessage(
           "NEXT LICHESS BATTLE",
           partName,
-          formatBattleStart(Date.parse(`${next.stage.date}T12:00:00Z`), timeZone).split(", ").slice(1).join(", "),
+          formatEventDate(next.stage.date, timeZone),
           "Lichess has not supplied an exact start time yet. Open the tournament page for the latest details."
         );
         return;
@@ -255,7 +273,7 @@ async function initCountdown(enabled) {
         showMessage(
           "NEXT LICHESS BATTLE",
           partName,
-          formatBattleStart(Date.parse(`${fallback.stage.date}T12:00:00Z`), timeZone).split(", ").slice(1).join(", "),
+          formatEventDate(fallback.stage.date, timeZone),
           error.status === 429
             ? "Lichess is temporarily limiting requests. The exact start time will be checked again shortly."
             : "The exact start time is temporarily unavailable. Open Lichess for the latest tournament details."
@@ -268,12 +286,12 @@ async function initCountdown(enabled) {
           "Please open the Schedule page for the official tournament links."
         );
       }
-      retryAfter = error.status === 429 ? 61000 : 60000;
+      retryAfter = error.status === 429 ? 65000 : 120000;
       console.warn("UBWC countdown:", error);
     } finally {
       refreshing = false;
       if (refreshTimer) window.clearTimeout(refreshTimer);
-      refreshTimer = window.setTimeout(refreshCountdown, retryAfter);
+      if (scheduleAnotherCheck) refreshTimer = window.setTimeout(refreshCountdown, retryAfter);
     }
   }
 
