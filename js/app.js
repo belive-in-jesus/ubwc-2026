@@ -192,6 +192,7 @@ async function initCountdown(enabled) {
     refreshing = true;
     let retryAfter = 120000;
     let scheduleAnotherCheck = true;
+    let lastCandidateChecked = null;
 
     try {
       const now = new Date();
@@ -204,7 +205,8 @@ async function initCountdown(enabled) {
 
       let next = null;
       for (const candidate of candidates) {
-        // Check sequentially, and only inspect today's Battles before moving to a future day.
+        // Check sequentially, moving past completed Battles in schedule order.
+        lastCandidateChecked = candidate;
         const info = await fetchTournamentInfo(candidate.part.id);
         if (info.isFinished === true) continue;
 
@@ -263,7 +265,7 @@ async function initCountdown(enabled) {
     } catch (error) {
       const now = new Date();
       const today = dateStringInZone(now, timeZone);
-      const fallback = firstScheduledBattle(stages, today);
+      const fallback = lastCandidateChecked || firstScheduledBattle(stages, today);
       targetTimestamp = null;
 
       if (fallback) {
