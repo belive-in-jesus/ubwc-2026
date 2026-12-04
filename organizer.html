@@ -52,6 +52,7 @@
   <li>Qualification placement average uses only Battles in which a team has an official team result.</li>
   <li>A team that does not play a Battle receives 0 team points for that Battle; missing Battles add no placement to the average.</li>
   <li>Official team scores are summed across the stage. Player scores are summed by Lichess account.</li>
+  <li>Player team labels are matched from Lichess team rosters when available; unmatched or conflicting rows are flagged in the preview and are not assigned to a team.</li>
   <li>After review, download the file and replace <code>data/results.json</code> in the GitHub repository. The public standings update after the site deploys.</li>
 </ul>
 <p class="muted">This page does not require or store a Lichess password or API token. It only reads public tournament results. The organizer page is not password-protected; publishing still requires access to the GitHub repository.</p>
@@ -155,6 +156,10 @@
     return aliases.get(key) || "";
   }
 
+  function normalizeAccount(value) {
+    return String(value || "").trim().replace(/^@/, "").toLowerCase();
+  }
+
   async function fetchBattle(part, stageId, suppliedUrl) {
     const id = tournamentIdFromUrl(suppliedUrl);
     if (id !== part.id) throw new Error(part.name+": link ID "+id+" does not match scheduled ID "+part.id+".");
@@ -164,12 +169,23 @@
     if (!teamRows.length) throw new Error(part.name+": Lichess returned no team standings. The tournament may not be finished yet.");
 
     const aliases = new Map();
+    const teamMembers = new Map();
     for (const team of teamRows) {
       if (!team.id || !Number.isInteger(Number(team.rank)) || Number(team.rank) < 1 ||
           !Number.isFinite(Number(team.score)) || Number(team.score) < 0)
         throw new Error(part.name+": unexpected team standings data from Lichess.");
       aliases.set(String(team.id).trim().toLowerCase(), String(team.id));
       if (team.name) aliases.set(String(team.name).trim().toLowerCase(), String(team.id));
+
+      // The team standings endpoint also lists the users counted for each team.
+      // Use this roster as a fallback because the player-results "team" field is optional.
+      for (const member of (Array.isArray(team.players) ? team.players : [])) {
+        const user = member?.user || {};
+        const account = normalizeAccount(user.id || user.name);
+        if (!account) continue;
+        if (!teamMembers.has(account)) teamMembers.set(account, String(team.id));
+        else if (teamMembers.get(account) !== String(team.id)) teamMembers.set(account, null);
+      }
     }
 
     const playerRows = await fetchNdjson(base+"/results");
@@ -183,12 +199,21 @@
         placement: Number(team.rank),
         score: Number(team.score)
       })),
-      scores: playerRows.map(player => ({
-        account: String(player.username || ""),
-        name: String(player.username || ""),
-        teamId: normalizeTeamId(player.team, aliases),
-        score: Number(player.score)
-      })).filter(player => player.account)
+      scores: playerRows.map(player => {
+        const account = String(player.username || "");
+        const resultTeamId = normalizeTeamId(player.team, aliases);
+        const rosterTeamId = teamMembers.get(normalizeAccount(account)) || "";
+        // A conflict is left blank for manual review instead of assigning the wrong team.
+        const teamId = resultTeamId && rosterTeamId && resultTeamId !== rosterTeamId
+          ? ""
+          : (rosterTeamId || resultTeamId);
+        return {
+          account,
+          name: account,
+          teamId,
+          score: Number(player.score)
+        };
+      })
     };
     const errors = engine.validateBattle(battle);
     if (errors.length) throw new Error(part.name+": "+errors.join(" "));
@@ -198,11 +223,19 @@
   function showPreview(battles) {
     const teamCount = battles.reduce((sum, battle) => sum + battle.teamResults.length, 0);
     const playerCount = battles.reduce((sum, battle) => sum + battle.scores.length, 0);
+    const mappedPlayers = battles.reduce((sum, battle) =>
+      sum + battle.scores.filter(player => player.teamId).length, 0);
+    const unmappedPlayers = playerCount - mappedPlayers;
     const rows = battles.map(battle =>
-      '<tr><td>'+escapeHtml(battle.id)+'</td><td>'+battle.teamResults.length+'</td><td>'+battle.scores.length+'</td><td>Valid</td></tr>'
+      '<tr><td>'+escapeHtml(battle.id)+'</td><td>'+battle.teamResults.length+'</td><td>'+battle.scores.length+'</td><td>'+
+      battle.scores.filter(player => player.teamId).length+'/'+battle.scores.length+'</td><td>Valid</td></tr>'
     ).join("");
+    const mappingNote = unmappedPlayers
+      ? '<p class="notice"><strong>Team match review:</strong> '+unmappedPlayers+' player result row(s) have no unambiguous team match. Their individual scores are retained, but their team label will be blank. Check these rows before approving the export.</p>'
+      : '<p><strong>Team match review:</strong> All player result rows have a team match.</p>';
     preview.innerHTML = '<h3>Import preview</h3><p>'+battles.length+' Battles · '+teamCount+' team-result rows · '+playerCount+' player-result rows. Existing imports with the same IDs will be replaced.</p>'+
-      '<table><thead><tr><th>Tournament ID</th><th>Teams</th><th>Players</th><th>Check</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<table><thead><tr><th>Tournament ID</th><th>Teams</th><th>Players</th><th>Team matches</th><th>Check</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      mappingNote+
       '<p><strong>Review:</strong> Confirm that all three Battles are finished and the team/player counts look plausible. Download only after checking this preview.</p>';
   }
 
