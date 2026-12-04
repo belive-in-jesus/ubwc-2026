@@ -60,108 +60,246 @@ function dateStringInZone(date, timeZone) {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
-function dateAtZoneMidnight(dateString, timeZone) {
-  const [year, month, day] = dateString.split("-").map(Number);
-  const utcGuess = Date.UTC(year, month - 1, day, 0, 0, 0);
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23"
-  }).formatToParts(new Date(utcGuess));
-  const values = Object.fromEntries(parts.filter(part => part.type !== "literal").map(part => [part.type, part.value]));
-  const localAsUtc = Date.UTC(
-    Number(values.year), Number(values.month) - 1, Number(values.day),
-    Number(values.hour), Number(values.minute), Number(values.second)
-  );
-  return new Date(utcGuess - (localAsUtc - utcGuess));
-}
-
 function formatEventDate(dateString, timeZone) {
   const date = new Date(`${dateString}T12:00:00Z`);
   return new Intl.DateTimeFormat("en-GB", {
     timeZone,
+    weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric"
   }).format(date);
 }
 
+function formatBattleStart(timestamp, timeZone) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZoneName: "short"
+  }).format(new Date(timestamp));
+}
+
+function parseStartTimestamp(info) {
+  const value = info?.startsAt;
+  if (value !== undefined && value !== null && value !== "") {
+    const numeric = Number(value);
+    if (Number.isFinite(numeric) && numeric > 0) {
+      // Lichess returns startsAt as a Unix timestamp in milliseconds.
+      return numeric < 100000000000 ? numeric * 1000 : numeric;
+    }
+    const parsed = Date.parse(String(value));
+    if (Number.isFinite(parsed)) return parsed;
+  }
+
+  const secondsToStart = Number(info?.secondsToStart);
+  if (Number.isFinite(secondsToStart) && secondsToStart > 0) {
+    return Date.now() + secondsToStart * 1000;
+  }
+  return null;
+}
+
+function firstScheduledBattle(stages, today) {
+  for (const stage of stages) {
+    if (stage.date < today) continue;
+    const part = (stage.parts || []).find(item => item.id);
+    if (part) return { stage, part };
+  }
+  return null;
+}
+
+async function fetchTournamentInfo(tournamentId) {
+  const url = `https://lichess.org/api/tournament/${encodeURIComponent(tournamentId)}`;
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    cache: "no-store"
+  });
+  if (!response.ok) {
+    const error = new Error(`Lichess returned HTTP ${response.status}.`);
+    error.status = response.status;
+    throw error;
+  }
+  return response.json();
+}
+
+function setCountdownLink(part) {
+  const link = document.getElementById("next-battle-link");
+  if (!link || !part) return;
+  link.href = part.url || `https://lichess.org/tournament/${encodeURIComponent(part.id)}`;
+  link.hidden = false;
+}
+
 async function initCountdown(enabled) {
   const countdown = document.getElementById("event-countdown");
+  const link = document.getElementById("next-battle-link");
   if (!countdown || !enabled) return;
 
-  try {
-    const response = await fetch("./data/tournaments.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("Tournament schedule unavailable");
-    const tournamentData = await response.json();
-    const timeZone = tournamentData.timezone || "Europe/Berlin";
-    const stages = (tournamentData.schedule || [])
-      .filter(stage => /^\d{4}-\d{2}-\d{2}$/.test(stage.date || ""))
-      .sort((a, b) => a.date.localeCompare(b.date));
+  const scheduleResponse = await fetch("./data/tournaments.json", { cache: "no-store" });
+  if (!scheduleResponse.ok) throw new Error("Tournament schedule unavailable");
+  const tournamentData = await scheduleResponse.json();
+  const timeZone = tournamentData.timezone || "Europe/Berlin";
+  const stages = (tournamentData.schedule || [])
+    .filter(stage => /^\d{4}-\d{2}-\d{2}$/.test(stage.date || ""))
+    .sort((a, b) => a.date.localeCompare(b.date));
 
-    const now = new Date();
-    const today = dateStringInZone(now, timeZone);
-    const nextStage = stages.find(stage => stage.date >= today);
+  let targetTimestamp = null;
+  let refreshTimer = null;
+  let tickTimer = null;
+  let refreshing = false;
 
-    if (!nextStage) {
-      setText("countdown-heading", "TOURNAMENT COMPLETE");
-      setText("countdown-name", "All scheduled tournament days have taken place.");
-      setText("countdown-date", "");
-      countdown.hidden = true;
-      setText("countdown-note", "Thank you for following the UBWC.");
-      return;
+  function showMessage(heading, name, date, note, hideLink = false) {
+    targetTimestamp = null;
+    if (tickTimer) {
+      window.clearInterval(tickTimer);
+      tickTimer = null;
     }
-
-    setText("countdown-name", nextStage.name);
-    setText("countdown-date", formatEventDate(nextStage.date, timeZone));
-
-    if (nextStage.date === today) {
-      setText("countdown-heading", "TODAY'S TOURNAMENT DAY");
-      countdown.hidden = true;
-      setText("countdown-note", "The tournament day is today. Check the Schedule page for the three Lichess Battle links and their exact start times.");
-      return;
-    }
-
-    setText("countdown-heading", "NEXT TOURNAMENT DAY");
-    countdown.hidden = false;
-    const target = dateAtZoneMidnight(nextStage.date, timeZone);
-
-    function updateCountdown() {
-      const remaining = Math.max(0, target.getTime() - Date.now());
-      const totalSeconds = Math.floor(remaining / 1000);
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
-
-      setText("countdown-days", String(days).padStart(2, "0"));
-      setText("countdown-hours", String(hours).padStart(2, "0"));
-      setText("countdown-minutes", String(minutes).padStart(2, "0"));
-      setText("countdown-seconds", String(seconds).padStart(2, "0"));
-
-      if (remaining <= 0 || dateStringInZone(new Date(), timeZone) === nextStage.date) {
-        setText("countdown-heading", "TODAY'S TOURNAMENT DAY");
-        countdown.hidden = true;
-        setText("countdown-note", "The tournament day is today. Check the Schedule page for the three Lichess Battle links and their exact start times.");
-        window.clearInterval(timer);
-      }
-    }
-
-    updateCountdown();
-    const timer = window.setInterval(updateCountdown, 1000);
-  } catch (error) {
-    setText("countdown-name", "Schedule currently unavailable");
-    setText("countdown-date", "");
+    setText("countdown-heading", heading);
+    setText("countdown-name", name);
+    setText("countdown-date", date);
+    setText("countdown-note", note);
     countdown.hidden = true;
-    setText("countdown-note", "Please open the Schedule page for the latest information.");
-    console.error("UBWC countdown:", error);
+    if (link) link.hidden = hideLink;
   }
+
+  function tick() {
+    if (!targetTimestamp) return;
+    const remaining = targetTimestamp - Date.now();
+    if (remaining <= 0) {
+      targetTimestamp = null;
+      showMessage(
+        "SCHEDULED START REACHED",
+        document.getElementById("countdown-name")?.textContent || "Next UBWC Battle",
+        document.getElementById("countdown-date")?.textContent || "",
+        "The scheduled start time has arrived. Checking the live tournament status…"
+      );
+      refreshCountdown();
+      return;
+    }
+
+    const totalSeconds = Math.floor(remaining / 1000);
+    setText("countdown-days", String(Math.floor(totalSeconds / 86400)).padStart(2, "0"));
+    setText("countdown-hours", String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, "0"));
+    setText("countdown-minutes", String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0"));
+    setText("countdown-seconds", String(totalSeconds % 60).padStart(2, "0"));
+  }
+
+  async function refreshCountdown() {
+    if (refreshing) return;
+    refreshing = true;
+    let retryAfter = 120000;
+    let scheduleAnotherCheck = true;
+    let lastCandidateChecked = null;
+
+    try {
+      const now = new Date();
+      const today = dateStringInZone(now, timeZone);
+      const candidates = stages
+        .filter(stage => stage.date >= today)
+        .flatMap(stage => (stage.parts || [])
+          .filter(part => part.id)
+          .map(part => ({ stage, part })));
+
+      let next = null;
+      for (const candidate of candidates) {
+        // Check sequentially, moving past completed Battles in schedule order.
+        lastCandidateChecked = candidate;
+        const info = await fetchTournamentInfo(candidate.part.id);
+        if (info.isFinished === true) continue;
+
+        next = { ...candidate, info, startTimestamp: parseStartTimestamp(info) };
+        break;
+      }
+
+      if (!next) {
+        targetTimestamp = null;
+        showMessage(
+          "TOURNAMENT COMPLETE",
+          "All scheduled UBWC Battles have finished.",
+          "",
+          "Thank you for following the UBWC.",
+          true
+        );
+        scheduleAnotherCheck = false;
+        return;
+      }
+
+      const partName = `${next.stage.name} · ${next.part.name || "Battle"}`;
+      const battleUrl = next.part.url || `https://lichess.org/tournament/${encodeURIComponent(next.part.id)}`;
+      setText("countdown-name", partName);
+      setCountdownLink({ ...next.part, url: battleUrl });
+
+      if (!next.startTimestamp) {
+        showMessage(
+          "NEXT LICHESS BATTLE",
+          partName,
+          formatEventDate(next.stage.date, timeZone),
+          "Lichess has not supplied an exact start time yet. Open the tournament page for the latest details."
+        );
+        return;
+      }
+
+      const startLabel = formatBattleStart(next.startTimestamp, timeZone);
+      setText("countdown-date", startLabel);
+
+      if (next.startTimestamp <= Date.now()) {
+        targetTimestamp = null;
+        showMessage(
+          "BATTLE LIVE NOW",
+          partName,
+          startLabel,
+          "This Battle has reached its scheduled start. Open Lichess to follow it live."
+        );
+        return;
+      }
+
+      setText("countdown-heading", "NEXT LICHESS BATTLE");
+      countdown.hidden = false;
+      targetTimestamp = next.startTimestamp;
+      tick();
+      if (tickTimer) window.clearInterval(tickTimer);
+      tickTimer = window.setInterval(tick, 1000);
+    } catch (error) {
+      const now = new Date();
+      const today = dateStringInZone(now, timeZone);
+      const fallback = lastCandidateChecked || firstScheduledBattle(stages, today);
+      targetTimestamp = null;
+
+      if (fallback) {
+        const partName = `${fallback.stage.name} · ${fallback.part.name || "Battle"}`;
+        const url = fallback.part.url || `https://lichess.org/tournament/${encodeURIComponent(fallback.part.id)}`;
+        setCountdownLink({ ...fallback.part, url });
+        showMessage(
+          "NEXT LICHESS BATTLE",
+          partName,
+          formatEventDate(fallback.stage.date, timeZone),
+          error.status === 429
+            ? "Lichess is temporarily limiting requests. The exact start time will be checked again shortly."
+            : "The exact start time is temporarily unavailable. Open Lichess for the latest tournament details."
+        );
+      } else {
+        showMessage(
+          "SCHEDULE UNAVAILABLE",
+          "The next Battle could not be determined.",
+          "",
+          "Please open the Schedule page for the official tournament links."
+        );
+      }
+      retryAfter = error.status === 429 ? 65000 : 120000;
+      console.warn("UBWC countdown:", error);
+    } finally {
+      refreshing = false;
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      if (scheduleAnotherCheck) refreshTimer = window.setTimeout(refreshCountdown, retryAfter);
+    }
+  }
+
+  await refreshCountdown();
 }
+
 
 async function init() {
   const config = await loadConfig();
@@ -212,7 +350,15 @@ async function init() {
     }
   }
 
-  initCountdown(v.countdownEnabled);
+  initCountdown(v.countdownEnabled).catch(error => {
+    setText("countdown-heading", "SCHEDULE UNAVAILABLE");
+    setText("countdown-name", "The next Battle could not be loaded.");
+    setText("countdown-date", "");
+    const countdown = document.getElementById("event-countdown");
+    if (countdown) countdown.hidden = true;
+    setText("countdown-note", "Please open the Schedule page for the official tournament links.");
+    console.warn("UBWC countdown:", error);
+  });
 }
 
 init();

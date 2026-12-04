@@ -98,3 +98,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
   .schedule-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .schedule-parts .button{text-align:center;padding:9px 5px;font-size:.76rem}
 }
+
+
+/* Next-Battle countdown action */
+.countdown-link{align-self:flex-start;margin-top:16px;padding:10px 14px;font-size:.82rem}
+.countdown-link[hidden]{display:none}
