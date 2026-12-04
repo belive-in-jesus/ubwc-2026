@@ -14,7 +14,7 @@
     "standingsVisible": false,
     "resultsVisible": false,
     "finalPublished": true,
-    "countdownEnabled": false
+    "countdownEnabled": true
   },
   "links": {
     "registration": "",
