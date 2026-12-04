@@ -187,10 +187,13 @@ async function init() {
 
   const menuButton = document.querySelector(".nav-toggle, .menu-toggle");
   const nav = document.getElementById("main-nav") || document.getElementById("nav-links") || document.querySelector(".nav-wrap nav");
+  const navWrap = menuButton?.closest(".nav-wrap");
   if (menuButton && nav && !menuButton.dataset.bound) {
     menuButton.dataset.bound = "true";
     menuButton.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
+      // The responsive CSS opens the menu from the wrapper, not from the nav itself.
+      const target = navWrap || nav;
+      const open = target.classList.toggle("open");
       menuButton.setAttribute("aria-expanded", String(open));
     });
   }
