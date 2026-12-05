@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="UBWC 2026 — the international UltraBullet World Championship for teams and individual players, 25 December 2026 to 1 January 2027.">
-  <title>UBWC 2026 — UltraBullet World Championship</title>
+  <meta name="description" content="One international UltraBullet Championship, two titles: Individual Champion and Team Champion. 25 December 2026 to 1 January 2027.">
+  <title>UBWC 2026 — One Championship. Two Titles.</title>
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
@@ -14,27 +14,25 @@
     <button class="nav-toggle" aria-expanded="false" aria-label="Toggle navigation">☰</button>
     <nav id="main-nav">
       <a class="active" href="./index.html">Home</a>
-      <a href="./rules.html">Rules & format</a>
+      <a href="./players.html">Individual</a>
+      <a href="./teams.html">Teams</a>
       <a href="./schedule.html">Schedule</a>
-      <a href="./players.html">Players</a>
-      <a href="./standings.html">Standings</a>
+      <a href="./standings.html">Team standings</a>
     </nav>
   </div>
 </header>
-
 <main id="top">
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <p class="eyebrow">OFFICIAL UBWC EVENT · 2026/27</p>
-        <h1>UltraBullet<br><span>World Championship</span></h1>
-        <p class="hero-copy">One event, two titles. Teams compete for the UBWC Team Champion title, while every player can also compete for the Individual Champion title.</p>
+        <p class="eyebrow">THE INTERNATIONAL ULTRABULLET CHAMPIONSHIP · 2026/27</p>
+        <h1>One Championship.<br><span>Two Titles.</span></h1>
+        <p class="hero-copy">Play for yourself. Fight for your team. Every UBWC Battle gives players a chance to climb the Individual ranking while teams compete for the Team Champion title.</p>
         <div class="hero-actions">
-          <a class="button primary" href="./schedule.html">View schedule</a>
-          <a class="button ghost" href="./standings.html">View standings</a>
+          <a class="button primary" href="./players.html">Individual Championship</a>
+          <a class="button ghost" href="./teams.html">Team Championship</a>
         </div>
       </div>
-
       <aside class="hero-card countdown-card" aria-labelledby="countdown-heading">
         <span class="card-label" id="countdown-heading">NEXT LICHESS BATTLE</span>
         <div class="countdown-event" id="countdown-name">Loading next Battle…</div>
@@ -51,89 +49,73 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="competitions">
     <div class="container">
       <div class="section-heading">
-        <h2>About the UBWC</h2>
-        <span class="eyebrow">THE EVENT</span>
+        <h2>Two ways to become a champion</h2>
+        <span class="eyebrow">THE 2-IN-1 CHAMPIONSHIP</span>
+      </div>
+      <div class="competition-grid">
+        <article class="competition-card individual-card">
+          <p class="eyebrow">INDIVIDUAL TITLE</p>
+          <h3>Become the<br>Individual Champion.</h3>
+          <p>Your own score is tracked across all 21 UBWC Battles. Your team's progress does not decide whether you can keep competing for the individual title.</p>
+          <a class="button primary" href="./players.html">Explore Individual Championship →</a>
+        </article>
+        <article class="competition-card team-card-hero">
+          <p class="eyebrow">TEAM TITLE</p>
+          <h3>Lead your team<br>to the world title.</h3>
+          <p>Teams qualify through the stages and the 10 finalists compete across the final three days for the UBWC Team Champion title.</p>
+          <a class="button primary" href="./teams.html">Explore Team Championship →</a>
+        </article>
+      </div>
+      <p class="competition-note">The same Lichess Team Battles count for both championships. Every player's points count towards their personal total and the selected team's Battle result.</p>
+    </div>
+  </section>
+
+  <section class="section dark-section">
+    <div class="container">
+      <div class="section-heading">
+        <h2>One event. Seven days.</h2>
+        <span class="eyebrow">25 DEC 2026 – 1 JAN 2027</span>
       </div>
       <div class="two-col">
-        <p>The UltraBullet World Championship is an international event that brings teams and individual players together for seven tournament days. The team competition and individual competition run side by side.</p>
+        <p>The UBWC brings together UltraBullet players and teams from around the world. Each stage day consists of three separate Lichess Team Battles. The results are combined for the team stage ranking, while individual scores build each player's overall total.</p>
         <div class="event-facts">
-          <div><strong>25 Dec 2026 – 1 Jan 2027</strong><span>Event period</span></div>
-          <div><strong>7 tournament days · 21 Battles</strong><span>Three Lichess Battles per stage day</span></div>
+          <div><strong>21 Lichess Battles</strong><span>Three Battles per stage day</span></div>
+          <div><strong>15 players per team</strong><span>Maximum number counted in the team score</span></div>
+          <div><strong>Two championship titles</strong><span>One individual winner and one team winner</span></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section dark-section">
-    <div class="container">
-      <div class="section-heading">
-        <h2>Competition format</h2>
-        <span class="eyebrow">THREE STAGES</span>
-      </div>
-      <div class="stage-grid stage-grid-compact">
-        <article class="stage">
-          <span>01</span>
-          <h3>Qualifiers</h3>
-          <p>Two separate qualification days. The top 10 teams from each qualifier advance. Teams qualified in the first qualifier do not enter the second.</p>
-          <b>25 & 27 DEC 2026</b>
-        </article>
-        <article class="stage">
-          <span>02</span>
-          <h3>Quarterfinal & semifinal</h3>
-          <p>20 qualified teams are reduced to 15, then to the 10 finalists. Each stage combines its three Battle results.</p>
-          <b>28–29 DEC 2026</b>
-        </article>
-        <article class="stage final">
-          <span>03</span>
-          <h3>Championship final</h3>
-          <p>Ten teams compete over three days. Their combined score decides the UBWC Team Champion.</p>
-          <b>30 DEC 2026 – 01 JAN 2027</b>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <section class="section">
     <div class="container">
       <div class="section-heading">
-        <h2>Two titles</h2>
-        <span class="eyebrow">WHAT YOU CAN WIN</span>
+        <h2>Follow the competition</h2>
+        <span class="eyebrow">SCHEDULE & RESULTS</span>
       </div>
-      <div class="title-cards title-cards-simple">
+      <div class="title-cards">
         <article class="title-card">
-          <span>TEAM CHAMPIONSHIP</span>
-          <h3>UBWC Team Champion</h3>
-          <p>Teams qualify through the competition stages. The 10 finalists compete across all nine Final Battles.</p>
+          <span>ALL BATTLES</span>
+          <h3>Official schedule</h3>
+          <p>Find all 21 Lichess tournament links and the schedule for every stage.</p>
+          <a class="text-link" href="./schedule.html">View schedule →</a>
         </article>
         <article class="title-card">
-          <span>INDIVIDUAL CHAMPIONSHIP</span>
-          <h3>Individual Champion</h3>
-          <p>Every player's official results count across all 21 Battles. You can compete for the individual title without representing a team.</p>
+          <span>TEAM RESULTS</span>
+          <h3>Team standings</h3>
+          <p>Follow the team rankings as official results are imported.</p>
+          <a class="text-link" href="./standings.html">View team standings →</a>
         </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section dark-section">
-    <div class="container">
-      <div class="section-heading">
-        <h2>Need the details?</h2>
-        <span class="eyebrow">UBWC INFORMATION</span>
-      </div>
-      <div class="two-col">
-        <p class="muted">Check the full schedule for the 21 Lichess tournament links, or read the rules for details about team participation, qualification and scoring.</p>
-        <p><a class="text-link" href="./schedule.html">Open the schedule →</a><br><a class="text-link" href="./rules.html">Read rules & format →</a></p>
       </div>
     </div>
   </section>
 </main>
-
 <footer>
   <div class="container footer-wrap">
-    <div><strong>UBWC 2026</strong><span>UltraBullet World Championship</span></div>
+    <div><strong>UBWC 2026</strong><span>One Championship. Two Titles.</span></div>
     <span>25 December 2026 – 1 January 2027</span>
   </div>
   <div class="container site-credit">Website made via Vibecoding</div>
