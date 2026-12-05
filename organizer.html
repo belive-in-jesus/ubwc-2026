@@ -49,8 +49,10 @@
 
 <h2>3. Scoring and publishing notes</h2>
 <ul>
-  <li>Qualification placement average uses only Battles in which a team has an official team result.</li>
-  <li>A team that does not play a Battle receives 0 team points for that Battle; missing Battles add no placement to the average.</li>
+  <li>For the two Qualifiers, the Played average uses only Battles in which a team has an official team result.</li>
+  <li>Until all three Battle results are imported, qualification rankings remain provisional and no missing-Battle placement penalty is applied.</li>
+  <li>Once all three results are imported, a missed Battle contributes 0 official team score and receives an adjusted placement one place below the last officially ranked team in that Battle. Missing a Battle does not automatically disqualify a team.</li>
+  <li>The Adjusted average, including any missing-Battle penalties, is used for the final qualifier ranking; total official team score is the tie-breaker.</li>
   <li>Official team scores are summed across the stage. Player scores are summed by Lichess account.</li>
   <li>Player team labels are matched from Lichess team rosters when available; unmatched or conflicting rows are flagged in the preview and are not assigned to a team.</li>
   <li>After review, download the file and replace <code>data/results.json</code> in the GitHub repository. The public standings update after the site deploys.</li>
