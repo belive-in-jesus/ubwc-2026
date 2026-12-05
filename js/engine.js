@@ -1,5 +1,5 @@
 /*
- UBWC Standing Engine V3
+ UBWC Standing Engine V4
  Canonical input: data/results.json
  Each battle stores official Lichess team results and player results separately.
  Team stages: average official placement (primary), summed official team score (secondary).
