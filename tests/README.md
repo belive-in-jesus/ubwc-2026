@@ -10,7 +10,7 @@ Run:
 node tests/engine-unit.test.mjs
 ```
 
-This checks battle validation, provisional rankings while result imports are incomplete, missing-Battle penalties once all stage results are imported, qualification cutoffs, team-score tie ordering, case-insensitive player-account aggregation, team switching, and rejection of duplicate accounts / invalid placements using controlled sample data.
+This checks battle validation, provisional rankings while result imports are incomplete, missing-Battle penalties once all stage results are imported, qualification cutoffs, exclusion of first-qualifier teams from the second qualifier, team-score tie ordering, case-insensitive player-account aggregation, team switching, and rejection of duplicate accounts / invalid placements using controlled sample data.
 
 ## 2. Live Lichess fixture checks
 
