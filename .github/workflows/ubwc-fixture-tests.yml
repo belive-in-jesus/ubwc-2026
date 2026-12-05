@@ -1,6 +1,12 @@
 name: UBWC standings fixture tests
 
 on:
+  pull_request:
+    paths:
+      - "tests/**"
+      - "js/engine.js"
+      - "data/tournaments.json"
+      - ".github/workflows/ubwc-fixture-tests.yml"
   push:
     branches: [main]
     paths:
