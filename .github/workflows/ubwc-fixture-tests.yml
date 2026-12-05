@@ -24,6 +24,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check official schedule integrity
+        run: node tests/schedule-integrity.test.mjs
       - name: Run deterministic engine tests
         run: node tests/engine-unit.test.mjs
       - name: Run isolated Lichess fixture tests
