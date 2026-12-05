@@ -6,7 +6,7 @@ Official website for the **UltraBullet World Championship 2026/27**.
 
 **One Championship. Two Titles.**
 
-- **Individual Championship:** each player's official Lichess points are added across all official UBWC Battles. A player uses the same Lichess account so their results can be combined.
+- **Individual Championship:** each player's official Lichess points earned in the UBWC Battles they play are added to their personal total. A player uses the same Lichess account so their results can be combined.
 - **Team Championship:** teams compete through two qualifiers, quarterfinals, semifinals and a three-day final.
 - The same Lichess Team Battles count for both titles. Each Battle requires a player to select one eligible participating team. Players may represent different teams in different Battles.
 - There is no separate Individual Competitors team.
