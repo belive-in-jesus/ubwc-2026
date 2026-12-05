@@ -103,3 +103,21 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* Next-Battle countdown action */
 .countdown-link{align-self:flex-start;margin-top:16px;padding:10px 14px;font-size:.82rem}
 .countdown-link[hidden]{display:none}
+
+
+/* UBWC 2-in-1 Championship landing sections */
+.competition-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.competition-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:15px;min-height:290px;padding:30px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.competition-card h2,.competition-card h3{margin:0;font-size:clamp(1.7rem,3vw,2.6rem);line-height:1.08;letter-spacing:-.04em}
+.competition-card p:not(.eyebrow){margin:0;color:var(--muted);max-width:62ch}
+.competition-card .eyebrow{margin-bottom:0}
+.individual-card{background:linear-gradient(145deg,#171d27,#11161e);border-color:rgba(242,193,78,.4)}
+.team-card-hero{background:linear-gradient(145deg,#1b1b16,#11161e);border-color:rgba(242,193,78,.4)}
+.competition-card .button{margin-top:auto}
+.competition-note{margin:18px 0 0;color:var(--muted);font-size:.9rem}
+.individual-detail-grid .competition-card{min-height:245px}
+.individual-notice{margin-top:24px}
+.individual-how{margin-top:42px}
+.individual-how h2{font-size:1.5rem;margin-bottom:12px}
+.individual-how p{margin-top:0}
+@media(max-width:850px){.competition-grid{grid-template-columns:1fr}.competition-card{min-height:235px}}
