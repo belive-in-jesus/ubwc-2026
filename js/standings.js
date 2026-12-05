@@ -20,14 +20,15 @@ loadUBWCData().then(engine => {
 
     const currentStage = stages.find(stage => stage.id === stageId);
     const stageImports = battleStatus.find(stage => stage.stageId === stageId)?.battles || [];
-    const stageComplete = stageImports.length > 0 && stageImports.every(battle => battle.imported);
+    const stageComplete = rows.length > 0 && rows.every(row => row.stageResultsComplete);
     const advance = currentStage?.advance;
 
     const headings = document.querySelectorAll("#standings-table thead th");
     headings[2].textContent = isFinalOverall ? "Final day scores" : "Battle placements";
-    headings[3].textContent = isFinalOverall ? "Battles recorded" : "Average placement";
-    headings[4].textContent = isFinalOverall ? "Total team score" : "Total Lichess score";
-    headings[5].textContent = isFinalOverall ? "Progress" : "Current outlook";
+    headings[3].textContent = isFinalOverall ? "Battles recorded" : "Played average";
+    headings[4].textContent = isFinalOverall ? "—" : (stageComplete ? "Adjusted average" : "Provisional average");
+    headings[5].textContent = isFinalOverall ? "Total team score" : "Total Lichess score";
+    headings[6].textContent = isFinalOverall ? "Progress" : "Current outlook";
 
     body.innerHTML = rows.length ? rows.map(row => {
       const detail = isFinalOverall
@@ -35,7 +36,7 @@ loadUBWCData().then(engine => {
             const stage = stages.find(item => item.id === id);
             return `${escapeHtml(stage?.name || id)}: ${Number(score).toLocaleString()}`;
           }).join("<br>")
-        : row.placements.join(", ");
+        : (row.battlePlacements || row.placements).map(value => value == null ? "—" : value).join(", ");
 
       let outlook = "";
       let outlookClass = "";
@@ -67,10 +68,11 @@ loadUBWCData().then(engine => {
         <td>${escapeHtml(row.team)}</td>
         <td>${detail || "—"}</td>
         <td>${isFinalOverall ? row.battles : row.averagePlacement.toFixed(2)}</td>
+        <td>${isFinalOverall ? "—" : row.adjustedAveragePlacement.toFixed(2)}</td>
         <td>${Number(row.score).toLocaleString()}</td>
         <td><span class="outlook-pill ${outlookClass}">${escapeHtml(outlook)}</span><small class="outlook-progress">${escapeHtml(progress)}</small></td>
       </tr>`;
-    }).join("") : `<tr><td colspan="6">No results imported for this stage yet.</td></tr>`;
+    }).join("") : `<tr><td colspan="7">No results imported for this stage yet.</td></tr>`;
   }
 
   function escapeHtml(value) {
@@ -83,6 +85,6 @@ loadUBWCData().then(engine => {
   render(options[0]?.id || "final-overall");
 }).catch(error => {
   const body = document.getElementById("standings-body");
-  if (body) body.innerHTML = '<tr><td colspan="6">Standings could not be loaded. Please try again later.</td></tr>';
+  if (body) body.innerHTML = '<tr><td colspan="7">Standings could not be loaded. Please try again later.</td></tr>';
   console.error(error);
 });
