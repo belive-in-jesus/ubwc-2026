@@ -1,8 +1,96 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Players — UBWC 2026</title><link rel="stylesheet" href="./css/style.css"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Individual Championship — UBWC 2026</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
 <body>
-<header class="site-header"><div class="container nav-wrap"><a class="brand" href="./index.html"><span>UBWC</span><small>2026</small></a><button class="nav-toggle" aria-expanded="false" aria-label="Toggle navigation">☰</button><nav id="main-nav"><a href="./index.html">Home</a><a href="./rules.html">Rules & format</a><a href="./schedule.html">Schedule</a><a class="active" href="./players.html">Players</a><a href="./standings.html">Standings</a></nav></div></header>
-<main><section class="page-hero"><div class="container"><p class="eyebrow">INDIVIDUAL CHAMPIONSHIP</p><h1>Players.</h1><p>Every player can compete for Individual Champion — even without representing a team. Individual scores are added across all UBWC Battles, including both Qualifiers.</p></div></section>
-<section class="section"><div class="container"><div class="notice"><strong>Individual ranking</strong><span>Only one Lichess account per player is counted. Different accounts are treated as different players and their results are not combined. Rankings will appear when official tournament results are imported.</span></div><div class="table-wrap" role="region" aria-label="Individual player standings table" tabindex="0"><table><thead><tr><th>#</th><th>Player</th><th>Team(s)</th><th>Total Lichess Score</th></tr></thead><tbody id="players-body"></tbody></table></div><p class="table-scroll-hint">Swipe horizontally to see all player ranking columns.</p></div></section></main>
-<footer><div class="container footer-wrap"><div><strong>UBWC 2026</strong><span>Official UltraBullet World Championship</span></div><span>One account per player · All UBWC Battles count</span></div><div class="container site-credit">Website made via Vibecoding</div></footer>
-<script src="./js/app.js"></script><script src="./js/engine.js"></script><script src="./js/players.js"></script></body></html>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="./index.html" aria-label="UBWC home"><span>UBWC</span><small>2026</small></a>
+    <button class="nav-toggle" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+    <nav id="main-nav">
+      <a href="./index.html">Home</a>
+      <a class="active" href="./players.html">Individual</a>
+      <a href="./teams.html">Teams</a>
+      <a href="./schedule.html">Schedule</a>
+      <a href="./standings.html">Team standings</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">INDIVIDUAL CHAMPIONSHIP</p>
+      <h1>Your own race<br>for the title.</h1>
+      <p>Every UBWC Battle is a chance to improve your personal total. Your Individual Championship continues even if your team does not reach the next stage.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="https://lichess.org/tournament/rxkv3IfU" target="_blank" rel="noopener">Open 1st Qualifier on Lichess ↗</a>
+        <a class="button ghost" href="./schedule.html">See all Battles</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="competition-grid individual-detail-grid">
+        <article class="competition-card individual-card">
+          <p class="eyebrow">YOUR PERSONAL SCORE</p>
+          <h2>All 21 Battles count.</h2>
+          <p>Your official Lichess points are added across the Qualifiers, Quarterfinals, Semifinals and Finals. The player with the highest total becomes Individual Champion.</p>
+        </article>
+        <article class="competition-card team-card-hero">
+          <p class="eyebrow">NO PERMANENT TEAM REQUIRED</p>
+          <h2>Choose your team for each Battle.</h2>
+          <p>Team Battles require you to enter with an eligible participating team. You can represent different teams in different Battles, but you select only one team for each Battle.</p>
+        </article>
+      </div>
+      <div class="notice individual-notice">
+        <strong>How the two titles work together</strong>
+        <span>Your personal result is tracked under your Lichess account. Your games also count towards the selected team's official Lichess Battle result. There is no separate Individual Competitors team.</span>
+      </div>
+      <div class="two-col individual-how">
+        <div>
+          <h2>Keep playing for your own title</h2>
+          <p class="muted">Your individual campaign is not tied to your team's qualification. Even when a team is eliminated from the Team Championship, the player's already-earned individual points remain in the overall ranking, and the player can continue to add points in any later Battles they are eligible to join.</p>
+        </div>
+        <div>
+          <h2>Use one Lichess account</h2>
+          <p class="muted">Use the same Lichess account throughout the Championship so your results can be combined correctly. Results from different accounts are not combined into one player total.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section dark-section" id="individual-ranking">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Individual ranking</h2>
+        <span class="eyebrow">OFFICIAL PLAYER RESULTS</span>
+      </div>
+      <div class="notice">
+        <strong>Ranking status</strong>
+        <span>The individual ranking will appear when official tournament results are imported. Only results from official UBWC Battles count.</span>
+      </div>
+      <div class="table-wrap" role="region" aria-label="Individual player standings table" tabindex="0">
+        <table>
+          <thead><tr><th>#</th><th>Player</th><th>Team(s)</th><th>Total Lichess Score</th></tr></thead>
+          <tbody id="players-body"></tbody>
+        </table>
+      </div>
+      <p class="table-scroll-hint">Swipe horizontally to see all player ranking columns.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="container footer-wrap">
+    <div><strong>UBWC 2026</strong><span>One Championship. Two Titles.</span></div>
+    <span>25 December 2026 – 1 January 2027</span>
+  </div>
+  <div class="container site-credit">Website made via Vibecoding</div>
+</footer>
+<script src="./js/app.js"></script>
+<script src="./js/engine.js"></script>
+<script src="./js/players.js"></script>
+</body>
+</html>
