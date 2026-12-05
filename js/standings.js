@@ -26,7 +26,10 @@ loadUBWCData().then(engine => {
     const headings = document.querySelectorAll("#standings-table thead th");
     headings[2].textContent = isFinalOverall ? "Final day scores" : "Battle placements";
     headings[3].textContent = isFinalOverall ? "Battles recorded" : "Played average";
-    headings[4].textContent = stageComplete ? "Adjusted average" : "Provisional average";
+    const usesMissingBattlePenalty = currentStage?.missingBattlePolicy === "zero-score-last-place-plus-one";
+    headings[4].textContent = !stageComplete
+      ? "Provisional average"
+      : (usesMissingBattlePenalty ? "Adjusted average" : "Average placement");
     headings[4].hidden = isFinalOverall;
     headings[5].textContent = isFinalOverall ? "Total team score" : "Total Lichess score";
     headings[6].textContent = isFinalOverall ? "Progress" : "Current outlook";
