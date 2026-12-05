@@ -26,7 +26,8 @@ loadUBWCData().then(engine => {
     const headings = document.querySelectorAll("#standings-table thead th");
     headings[2].textContent = isFinalOverall ? "Final day scores" : "Battle placements";
     headings[3].textContent = isFinalOverall ? "Battles recorded" : "Played average";
-    headings[4].textContent = isFinalOverall ? "—" : (stageComplete ? "Adjusted average" : "Provisional average");
+    headings[4].textContent = stageComplete ? "Adjusted average" : "Provisional average";
+    headings[4].hidden = isFinalOverall;
     headings[5].textContent = isFinalOverall ? "Total team score" : "Total Lichess score";
     headings[6].textContent = isFinalOverall ? "Progress" : "Current outlook";
 
@@ -37,6 +38,10 @@ loadUBWCData().then(engine => {
             return `${escapeHtml(stage?.name || id)}: ${Number(score).toLocaleString()}`;
           }).join("<br>")
         : (row.battlePlacements || row.placements).map(value => value == null ? "—" : value).join(", ");
+
+      const adjustedAverageCell = isFinalOverall
+        ? ""
+        : `<td>${row.adjustedAveragePlacement.toFixed(2)}</td>`;
 
       let outlook = "";
       let outlookClass = "";
@@ -68,11 +73,11 @@ loadUBWCData().then(engine => {
         <td>${escapeHtml(row.team)}</td>
         <td>${detail || "—"}</td>
         <td>${isFinalOverall ? row.battles : row.averagePlacement.toFixed(2)}</td>
-        <td>${isFinalOverall ? "—" : row.adjustedAveragePlacement.toFixed(2)}</td>
+        ${adjustedAverageCell}
         <td>${Number(row.score).toLocaleString()}</td>
         <td><span class="outlook-pill ${outlookClass}">${escapeHtml(outlook)}</span><small class="outlook-progress">${escapeHtml(progress)}</small></td>
       </tr>`;
-    }).join("") : `<tr><td colspan="7">No results imported for this stage yet.</td></tr>`;
+    }).join("") : `<tr><td colspan="${isFinalOverall ? 6 : 7}">No results imported for this stage yet.</td></tr>`;
   }
 
   function escapeHtml(value) {
