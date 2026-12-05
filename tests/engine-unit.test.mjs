@@ -122,7 +122,12 @@ const invalidPlacement = {
 };
 assert.ok(engine.validateBattle(invalidPlacement).some(error => error.includes("Invalid placement")));
 
-console.log("PASS: battle validation");
+const invalidScheduledBattle = {
+  id:"not-scheduled", stage:"qualifier-1", teamResults:[], scores:[]
+};
+assert.ok(engine.validateBattle(invalidScheduledBattle).some(error => error.includes("not scheduled")));
+
+console.log("PASS: battle validation and scheduled tournament ID checks");
 console.log("PASS: provisional standings do not penalize results not imported yet");
 console.log("PASS: completed qualifier uses last-place-plus-one penalty for missed Battles");
 console.log("PASS: teams with one or two Battles remain eligible but do not get a missing-Battle advantage");
