@@ -1,55 +1,81 @@
-# UBWC 2026 — Website V3
+# UBWC 2026 — Website V4
 
-Preparation-phase website for the **UltraBullet World Championship**.
+Official website for the **UltraBullet World Championship 2026/27**.
 
-## Current state
+## Championship concept
 
-The public website deliberately contains **no fixed tournament dates**. The event is presented as being in preparation.
+**One Championship. Two Titles.**
 
-All later publication switches live in:
+- **Individual Championship:** each player's official Lichess points are added across all official UBWC Battles. A player uses the same Lichess account so their results can be combined.
+- **Team Championship:** teams compete through two qualifiers, quarterfinals, semifinals and a three-day final.
+- The same Lichess Team Battles count for both titles. Each Battle requires a player to select one eligible participating team. Players may represent different teams in different Battles.
+- There is no separate Individual Competitors team.
 
-`data/config.json`
+## Main pages
 
-### Main switches
+- `index.html` — shared 2-in-1 landing page
+- `players.html` — Individual Championship information and player ranking
+- `teams.html` — Team Championship information for teams and team leaders
+- `rules.html` — official rules and scoring format
+- `schedule.html` — all scheduled Lichess Battles
+- `standings.html` — team rankings and qualification outlook
 
-- `registrationOpen`
-- `schedulePublished`
-- `qualifiersPublished`
-- `playersPublished`
-- `standingsVisible`
-- `resultsVisible`
-- `finalPublished`
-- `countdownEnabled`
+## Schedule and data
+
+The official schedule and Lichess tournament IDs are stored in:
+
+`data/tournaments.json`
+
+The site loads the configuration and published schedule dynamically. The event timezone is Europe/Berlin.
+
+## Results and standings
+
+Canonical result input:
+
+`data/results.json`
+
+The standings engine is:
+
+`js/engine.js`
+
+Manual import and organizer controls are kept separate from public result views. Test fixtures never write to production result data.
+
+### Qualifier scoring
+
+For both qualifiers, a team may participate in one, two or all three Battles.
+
+- Before all three result files are imported, the displayed ranking is provisional and does not apply missing-Battle penalties.
+- Once all three results are imported, a missed Battle contributes zero team score.
+- For the adjusted placement average, a missed Battle is assigned one place below the last officially ranked team in that Battle.
+- Qualification is ranked by adjusted average placement, then total official team score.
+- Missing a Battle does not automatically disqualify a team.
+
+### Final scoring
+
+The Team Champion is decided by the combined official Lichess team score across all nine Final Battles.
+
+The Individual Champion is decided by each player's combined official Lichess score across all imported official UBWC Battles.
+
+## Tests
+
+Run deterministic engine checks:
+
+```bash
+node tests/engine-unit.test.mjs
+```
+
+Run the isolated live Lichess fixture checks:
+
+```bash
+node tests/lichess-fixtures.test.mjs
+```
+
+Live fixtures are temporary test data only and are never published as UBWC results.
 
 ## GitHub Pages
 
-1. Upload the contents of this folder to the GitHub repository.
-2. Keep `index.html` in the repository root.
-3. Keep `styles.css`, `app.js`, and the `data/` folder beside it.
-4. In GitHub: **Settings → Pages → Deploy from a branch**.
-5. Select the branch containing these files and the `/ (root)` folder.
+The repository is configured for GitHub Pages. Keep `index.html` in the repository root and preserve the relative `css/`, `js/` and `data/` folders.
 
-## Publishing the event later
+## Credits
 
-When the schedule is officially decided, edit only `data/config.json` first.
-
-Example:
-
-```json
-"visibility": {
-  "registrationOpen": true,
-  "schedulePublished": true,
-  "qualifiersPublished": true,
-  "playersPublished": true,
-  "standingsVisible": true,
-  "resultsVisible": true,
-  "finalPublished": true,
-  "countdownEnabled": true
-}
-```
-
-Then add the real links and event data.
-
-## Important
-
-Do not put provisional dates into the public site. The preparation version is intentionally date-free until the organizers officially confirm the schedule.
+Website made via Vibecoding.
