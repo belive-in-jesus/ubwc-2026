@@ -52,7 +52,10 @@ window.UBWCEngine = (() => {
     if (!battle || typeof battle !== "object") return ["Battle must be an object."];
     if (!battle.id) errors.push("Missing battle id.");
     if (!battle.stage) errors.push("Missing stage id.");
-    if (!stageFor(battle.stage)) errors.push("Unknown stage id: " + battle.stage);
+    const schedule = stageFor(battle.stage);
+    if (!schedule) errors.push("Unknown stage id: " + battle.stage);
+    else if (!(schedule.parts || []).some(part => part.id === battle.id))
+      errors.push("Battle ID is not scheduled for stage " + battle.stage + ".");
     if (!Array.isArray(battle.teamResults)) errors.push("teamResults must be an array.");
     if (!Array.isArray(battle.scores)) errors.push("scores must be an array.");
     const teamIds = new Set();
