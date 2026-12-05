@@ -7,7 +7,14 @@ const schedule = {
     id: "qualifier-1",
     name: "Test qualifier",
     advance: 2,
+    missingBattlePolicy: "zero-score-last-place-plus-one",
     parts: [{id:"p1"},{id:"p2"},{id:"p3"}]
+  },{
+    id: "qualifier-2",
+    name: "Test second qualifier",
+    advance: 2,
+    missingBattlePolicy: "zero-score-last-place-plus-one",
+    parts: [{id:"q1"},{id:"q2"},{id:"q3"}]
   }]
 };
 const window = {
@@ -62,23 +69,62 @@ const fixtures = [
   }
 ];
 
-for (const battle of fixtures) {
+// Before the third import, missing Battles are not yet treated as absences.
+for (const battle of fixtures.slice(0, 2)) {
   assert.equal(engine.validateBattle(battle).length, 0, `Validation failed for ${battle.id}`);
   assert.equal(engine.saveImportedBattle(battle).ok, true);
 }
+const provisional = engine.stageTeams("qualifier-1");
+assert.equal(provisional.every(row => row.stageResultsComplete === false), true);
+assert.equal(provisional.find(row => row.teamId === "d").averagePlacement, 1);
+assert.equal(provisional.find(row => row.teamId === "d").adjustedAveragePlacement, 1);
+assert.equal(engine.qualification("qualifier-1").find(row => row.teamId === "d").qualified, true);
+
+// Once all three results are imported, unplayed Battles count as zero team
+// score and one place below the last ranked team in that Battle.
+const third = fixtures[2];
+assert.equal(engine.validateBattle(third).length, 0);
+assert.equal(engine.saveImportedBattle(third).ok, true);
 
 const rows = engine.stageTeams("qualifier-1");
-assert.equal(rows.map(row => row.teamId).join(","), "a,d,b,c");
-assert.equal(rows[0].averagePlacement, 1);
-assert.equal(rows[0].score, 200);
+assert.equal(rows.every(row => row.stageResultsComplete === true), true);
+assert.equal(rows.map(row => row.teamId).join(","), "b,a,c,d");
+assert.ok(Math.abs(rows[0].adjustedAveragePlacement - (5 / 3)) < 1e-10);
+assert.equal(rows[1].averagePlacement, 1);
+assert.equal(rows[1].adjustedAveragePlacement, 2);
+assert.equal(rows.find(row => row.teamId === "a").score, 200);
 assert.equal(rows.find(row => row.teamId === "a").battles, 2);
-assert.equal(rows.find(row => row.teamId === "a").complete, false);
-assert.equal(rows.find(row => row.teamId === "d").battles, 1);
-assert.equal(rows.find(row => row.teamId === "d").complete, false);
+assert.equal(rows.find(row => row.teamId === "a").missingBattles, 1);
+assert.equal(rows.find(row => row.teamId === "a").battlePlacements.join(","), "1,1,");
+assert.equal(rows.find(row => row.teamId === "d").averagePlacement, 1);
+assert.equal(rows.find(row => row.teamId === "d").adjustedAveragePlacement, 3);
+assert.equal(rows.find(row => row.teamId === "d").score, 110);
+assert.equal(rows.find(row => row.teamId === "d").missingBattles, 2);
 
 const qualified = engine.qualification("qualifier-1");
-assert.equal(qualified.filter(row => row.qualified).map(row => row.teamId).join(","), "a,d");
-assert.equal(qualified.find(row => row.teamId === "d").qualified, true);
+assert.equal(qualified.filter(row => row.qualified).map(row => row.teamId).join(","), "b,a");
+assert.equal(qualified.find(row => row.teamId === "d").qualified, false);
+assert.equal(qualified.find(row => row.teamId === "a").qualified, true);
+
+// Teams that qualified in the first qualifier must not appear in the second.
+for (const id of ["q1","q2","q3"]) {
+  const battle = {
+    id,
+    stage:"qualifier-2",
+    teamResults:[
+      {teamId:"a",teamName:"Team A",placement:1,score:100},
+      {teamId:"b",teamName:"Team B",placement:2,score:80},
+      {teamId:"c",teamName:"Team C",placement:3,score:60},
+      {teamId:"d",teamName:"Team D",placement:4,score:40}
+    ],
+    scores:[]
+  };
+  assert.equal(engine.validateBattle(battle).length, 0);
+  assert.equal(engine.saveImportedBattle(battle).ok, true);
+}
+const secondQualifierRows = engine.stageTeams("qualifier-2");
+assert.equal(secondQualifierRows.map(row => row.teamId).join(","), "c,d");
+assert.ok(!secondQualifierRows.some(row => row.teamId === "a" || row.teamId === "b"));
 
 const alice = engine.individualTotals().find(row => row.account === "alice");
 assert.ok(alice);
@@ -102,8 +148,15 @@ const invalidPlacement = {
 };
 assert.ok(engine.validateBattle(invalidPlacement).some(error => error.includes("Invalid placement")));
 
-console.log("PASS: battle validation");
-console.log("PASS: team standings sorted by average placement, then team score");
-console.log("PASS: qualification cutoff with teams participating in only one or two Battles");
-console.log("PASS: case-insensitive account aggregation and team switching");
+const invalidScheduledBattle = {
+  id:"not-scheduled", stage:"qualifier-1", teamResults:[], scores:[]
+};
+assert.ok(engine.validateBattle(invalidScheduledBattle).some(error => error.includes("not scheduled")));
+
+console.log("PASS: battle validation and scheduled tournament ID checks");
+console.log("PASS: provisional standings do not penalize results not imported yet");
+console.log("PASS: completed qualifier uses last-place-plus-one penalty for missed Battles");
+console.log("PASS: teams with one or two Battles remain eligible but do not get a missing-Battle advantage");
+console.log("PASS: first-qualifier teams are excluded from the second qualifier");
+console.log("PASS: tie ordering, player-account aggregation and team switching");
 console.log("PASS: duplicate-account and invalid-placement rejection");

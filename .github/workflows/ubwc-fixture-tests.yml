@@ -1,6 +1,12 @@
 name: UBWC standings fixture tests
 
 on:
+  pull_request:
+    paths:
+      - "tests/**"
+      - "js/engine.js"
+      - "data/tournaments.json"
+      - ".github/workflows/ubwc-fixture-tests.yml"
   push:
     branches: [main]
     paths:
@@ -24,6 +30,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check official schedule integrity
+        run: node tests/schedule-integrity.test.mjs
       - name: Run deterministic engine tests
         run: node tests/engine-unit.test.mjs
       - name: Run isolated Lichess fixture tests

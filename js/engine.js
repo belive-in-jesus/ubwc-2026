@@ -1,5 +1,5 @@
 /*
- UBWC Standing Engine V3
+ UBWC Standing Engine V4
  Canonical input: data/results.json
  Each battle stores official Lichess team results and player results separately.
  Team stages: average official placement (primary), summed official team score (secondary).
@@ -52,7 +52,10 @@ window.UBWCEngine = (() => {
     if (!battle || typeof battle !== "object") return ["Battle must be an object."];
     if (!battle.id) errors.push("Missing battle id.");
     if (!battle.stage) errors.push("Missing stage id.");
-    if (!stageFor(battle.stage)) errors.push("Unknown stage id: " + battle.stage);
+    const schedule = stageFor(battle.stage);
+    if (!schedule) errors.push("Unknown stage id: " + battle.stage);
+    else if (!(schedule.parts || []).some(part => part.id === battle.id))
+      errors.push("Battle ID is not scheduled for stage " + battle.stage + ".");
     if (!Array.isArray(battle.teamResults)) errors.push("teamResults must be an array.");
     if (!Array.isArray(battle.scores)) errors.push("scores must be an array.");
     const teamIds = new Set();
@@ -89,31 +92,88 @@ window.UBWCEngine = (() => {
   function stageTeams(stageId) {
     const schedule = stageFor(stageId);
     if (!schedule) return [];
-    const battles = (results.battles || []).filter(b => b.stage === stageId);
-    const aggregate = new Map();
 
+    const expectedParts = schedule.parts || [];
+    const expectedBattles = expectedParts.length || 3;
+    const battles = (results.battles || []).filter(battle => battle.stage === stageId);
+    const battleById = new Map(battles.map(battle => [battle.id, battle]));
+
+    // A missing Battle is penalized only after every scheduled result has been
+    // imported. This keeps live standings provisional while imports are pending.
+    const allBattleResultsImported = expectedParts.length > 0 &&
+      expectedParts.every(part => {
+        const battle = battleById.get(part.id);
+        return !!battle && getBattleTeamResults(battle).length > 0;
+      });
+
+    const partStats = expectedParts.map(part => {
+      const battle = battleById.get(part.id);
+      const teamResults = battle ? getBattleTeamResults(battle) : [];
+      const lastPlacement = teamResults.reduce(
+        (maximum, row) => Math.max(maximum, row.placement), 0
+      );
+      return {
+        id: part.id,
+        teamResults: new Map(teamResults.map(row => [row.teamId, row])),
+        // There is no placement 0. For the adjusted placement average, a
+        // missed Battle is therefore ranked one place below the last team.
+        missingPlacement: lastPlacement + 1
+      };
+    });
+
+    const aggregate = new Map();
     for (const battle of battles) {
       for (const row of getBattleTeamResults(battle)) {
         if (!aggregate.has(row.teamId)) aggregate.set(row.teamId, {
-          teamId: row.teamId, team: row.team, score: 0, battles: 0,
-          placements: [], bestPlacement: Infinity
+          teamId: row.teamId,
+          team: row.team,
+          score: 0,
+          battles: 0,
+          placements: [],
+          bestPlacement: Infinity
         });
         const item = aggregate.get(row.teamId);
-        item.score += row.score;
+        item.score += row.score; // A missed Battle contributes zero team score.
         item.battles += 1;
         item.placements.push(row.placement);
         item.bestPlacement = Math.min(item.bestPlacement, row.placement);
       }
     }
 
-    let rows = [...aggregate.values()].map(item => ({
-      ...item,
-      averagePlacement: item.placements.length
-        ? item.placements.reduce((sum, value) => sum + value, 0) / item.placements.length
-        : null,
-      expectedBattles: schedule.parts?.length || 3,
-      complete: item.battles === (schedule.parts?.length || 3)
-    }));
+    let rows = [...aggregate.values()].map(item => {
+      const battlePlacements = partStats.map(part => {
+        const result = part.teamResults.get(item.teamId);
+        return result ? result.placement : null;
+      });
+      const playedPlacements = battlePlacements.filter(Number.isFinite);
+      const averagePlacement = playedPlacements.length
+        ? playedPlacements.reduce((sum, value) => sum + value, 0) / playedPlacements.length
+        : null;
+
+      const applyMissingPenalty =
+        schedule.missingBattlePolicy === "zero-score-last-place-plus-one" &&
+        allBattleResultsImported;
+      const rankingPlacements = partStats.map(part => {
+        const result = part.teamResults.get(item.teamId);
+        if (result) return result.placement;
+        return applyMissingPenalty ? part.missingPlacement : null;
+      }).filter(Number.isFinite);
+      const adjustedAveragePlacement = rankingPlacements.length
+        ? rankingPlacements.reduce((sum, value) => sum + value, 0) / rankingPlacements.length
+        : null;
+
+      return {
+        ...item,
+        placements: item.placements,
+        battlePlacements,
+        averagePlacement,
+        adjustedAveragePlacement,
+        expectedBattles,
+        missingBattles: applyMissingPenalty ? expectedBattles - playedPlacements.length : null,
+        stageResultsComplete: allBattleResultsImported,
+        complete: item.battles === expectedBattles
+      };
+    });
 
     // Teams already qualified in qualifier 1 are not eligible in qualifier 2.
     if (stageId === "qualifier-2") {
@@ -122,8 +182,10 @@ window.UBWCEngine = (() => {
       rows = rows.filter(row => !excluded.has(row.teamId));
     }
 
+    // Use adjusted placement for qualification once all three Battles are
+    // imported. Until then, the played average remains a provisional estimate.
     rows.sort((a, b) =>
-      a.averagePlacement - b.averagePlacement ||
+      a.adjustedAveragePlacement - b.adjustedAveragePlacement ||
       b.score - a.score ||
       a.team.localeCompare(b.team)
     );
@@ -131,7 +193,7 @@ window.UBWCEngine = (() => {
     rows.forEach((row, index) => {
       const previous = rows[index - 1];
       if (!previous ||
-          previous.averagePlacement !== row.averagePlacement ||
+          previous.adjustedAveragePlacement !== row.adjustedAveragePlacement ||
           previous.score !== row.score) rank = index + 1;
       row.rank = rank;
       row.tieAtCutoff = false;
@@ -147,11 +209,11 @@ window.UBWCEngine = (() => {
     const boundary = rows[limit - 1];
     const next = rows[limit];
     const tiedAtBoundary = !!boundary && !!next &&
-      boundary.averagePlacement === next.averagePlacement &&
+      boundary.adjustedAveragePlacement === next.adjustedAveragePlacement &&
       boundary.score === next.score;
     return rows.map(row => {
       const tieAtCutoff = tiedAtBoundary && boundary &&
-        row.averagePlacement === boundary.averagePlacement &&
+        row.adjustedAveragePlacement === boundary.adjustedAveragePlacement &&
         row.score === boundary.score;
       return {
         ...row,
