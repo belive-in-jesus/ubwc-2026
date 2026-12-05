@@ -9,6 +9,12 @@ const schedule = {
     advance: 2,
     missingBattlePolicy: "zero-score-last-place-plus-one",
     parts: [{id:"p1"},{id:"p2"},{id:"p3"}]
+  },{
+    id: "qualifier-2",
+    name: "Test second qualifier",
+    advance: 2,
+    missingBattlePolicy: "zero-score-last-place-plus-one",
+    parts: [{id:"q1"},{id:"q2"},{id:"q3"}]
   }]
 };
 const window = {
@@ -100,6 +106,26 @@ assert.equal(qualified.filter(row => row.qualified).map(row => row.teamId).join(
 assert.equal(qualified.find(row => row.teamId === "d").qualified, false);
 assert.equal(qualified.find(row => row.teamId === "a").qualified, true);
 
+// Teams that qualified in the first qualifier must not appear in the second.
+for (const id of ["q1","q2","q3"]) {
+  const battle = {
+    id,
+    stage:"qualifier-2",
+    teamResults:[
+      {teamId:"a",teamName:"Team A",placement:1,score:100},
+      {teamId:"b",teamName:"Team B",placement:2,score:80},
+      {teamId:"c",teamName:"Team C",placement:3,score:60},
+      {teamId:"d",teamName:"Team D",placement:4,score:40}
+    ],
+    scores:[]
+  };
+  assert.equal(engine.validateBattle(battle).length, 0);
+  assert.equal(engine.saveImportedBattle(battle).ok, true);
+}
+const secondQualifierRows = engine.stageTeams("qualifier-2");
+assert.equal(secondQualifierRows.map(row => row.teamId).join(","), "c,d");
+assert.ok(!secondQualifierRows.some(row => row.teamId === "a" || row.teamId === "b"));
+
 const alice = engine.individualTotals().find(row => row.account === "alice");
 assert.ok(alice);
 assert.equal(alice.score, 135);
@@ -131,5 +157,6 @@ console.log("PASS: battle validation and scheduled tournament ID checks");
 console.log("PASS: provisional standings do not penalize results not imported yet");
 console.log("PASS: completed qualifier uses last-place-plus-one penalty for missed Battles");
 console.log("PASS: teams with one or two Battles remain eligible but do not get a missing-Battle advantage");
+console.log("PASS: first-qualifier teams are excluded from the second qualifier");
 console.log("PASS: tie ordering, player-account aggregation and team switching");
 console.log("PASS: duplicate-account and invalid-placement rejection");
