@@ -152,11 +152,12 @@ export function computeQualifierStageSelection(project, stageId) {
       ". Invalid: " + (status.invalid.join(" ") || "none")
     );
   }
-  const rows = project.engine.qualification(stageId);
+  const rows = Array.from(project.engine.qualification(stageId));
   if (rows.some(row => row.tieAtCutoff)) {
     throw new Error("A tie exists at the qualification boundary in " + stageId + ". Manual resolution is required.");
   }
-  const teamIds = rows.filter(row => row.qualified).map(row => String(row.teamId)).sort();
+  const selectedRows = rows.filter(row => row.qualified);
+  const teamIds = selectedRows.map(row => String(row.teamId)).sort();
   if (teamIds.length !== Number(stage.advance) || new Set(teamIds).size !== teamIds.length) {
     throw new Error(
       "Expected exactly " + stage.advance + " qualifying teams from " +
@@ -166,7 +167,7 @@ export function computeQualifierStageSelection(project, stageId) {
   return {
     stageId,
     teamIds,
-    rows: rows.filter(row => row.qualified),
+    rows: selectedRows,
     fingerprint: fingerprintStages(project, [stageId])
   };
 }
