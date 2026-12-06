@@ -4,14 +4,18 @@ import { fileURLToPath } from "node:url";
 import {
   loadProject,
   computeQualifierPool,
+  computeQualifierStageSelection,
+  computeQualifier2EligibleTeamIds,
   computeKnockoutTransition,
   fingerprintStages,
+  fingerprintTeamIds,
   assertOfficialTeamResultsMatch,
   readExistingTeamBattleConfig
 } from "./elimination-lib.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APPLY = process.argv.includes("--apply");
+const INITIALIZE_MASTER = process.argv.includes("--initialize-master-roster");
 const API = (process.env.LICHESS_API_BASE || "https://lichess.org/api").replace(/\/+$/, "");
 const TOKEN = process.env.LICHESS_TOKEN || "";
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -59,6 +63,10 @@ async function tournamentInfo(id) {
   return requestJson(API + "/tournament/" + encodeURIComponent(id));
 }
 
+async function tournamentTeams(id) {
+  return requestJson(API + "/tournament/" + encodeURIComponent(id) + "/teams");
+}
+
 function secondsUntilStart(info) {
   const value = Number(info?.secondsToStart);
   if (Number.isFinite(value)) return value;
@@ -75,6 +83,27 @@ function sameIds(a, b) {
   const left = sortedIds(a);
   const right = sortedIds(b);
   return left.length === right.length && left.every((id, index) => id === right[index]);
+}
+
+function assertStageResultsWithinPool(project, stageId, allowedTeamIds) {
+  const allowed = new Set(allowedTeamIds.map(String));
+  const stage = project.tournaments.schedule.find(item => item.id === stageId);
+  if (!stage) throw new Error("Unknown stage " + stageId + ".");
+  for (const part of stage.parts || []) {
+    const battle = project.results.battles.find(item => item.id === part.id);
+    if (!battle || !Array.isArray(battle.teamResults)) {
+      throw new Error("Missing imported team results for " + part.id + ".");
+    }
+    const unexpected = battle.teamResults
+      .map(row => String(row.teamId || ""))
+      .filter(id => !allowed.has(id));
+    if (unexpected.length) {
+      throw new Error(
+        "Ineligible team result(s) in " + part.id + ": " + sortedIds(unexpected).join(", ") +
+        ". Check the Lichess roster and re-import before continuing."
+      );
+    }
+  }
 }
 
 async function officialStageCheck(project, stageId) {
@@ -184,7 +213,7 @@ async function preflightTargets(project, targetStages, nextIds, allowedCurrentId
           !sameIds(target.currentIds, nextIds)) {
         throw new Error(
           "Unexpected existing team list in " + target.id +
-          ". It matches neither the previous official pool nor the new approved pool."
+          ". It matches neither the expected previous pool nor the new approved pool."
         );
       }
       targets.push(target);
@@ -200,8 +229,6 @@ async function updateOneTarget(target, nextIds) {
   }
   if (!TOKEN) throw new Error("LICHESS_TOKEN is missing; API writes are disabled.");
 
-  // Recheck the target immediately before each write. A prior full preflight
-  // is not enough if a tournament starts or is edited while the batch runs.
   const latestInfo = await tournamentInfo(target.id);
   if (latestInfo.isFinished === true) {
     throw new Error("Target tournament " + target.id + " finished after preflight.");
@@ -253,8 +280,7 @@ async function updateOneTarget(target, nextIds) {
       "Post-update verification could not confirm the existing Team Battle settings for " + target.id + "."
     );
   }
-  const verifiedIds = verifiedTeamBattle.teamIds;
-  if (!sameIds(verifiedIds, nextIds)) {
+  if (!sameIds(verifiedTeamBattle.teamIds, nextIds)) {
     throw new Error(
       "Post-update verification failed for " + target.id +
       ". The current team list does not match the requested list. Re-run after inspection."
@@ -264,7 +290,6 @@ async function updateOneTarget(target, nextIds) {
 }
 
 async function syncTargets(project, targetStages, nextIds, allowedCurrentIds = null) {
-  // Complete preflight for every target before the first destructive Lichess update.
   const targets = await preflightTargets(project, targetStages, nextIds, allowedCurrentIds);
   console.log("Preflight passed for " + targets.length + " future Battles.");
   console.log("Target team IDs (" + nextIds.length + "): " + sortedIds(nextIds).join(", "));
@@ -308,6 +333,76 @@ async function persistStateIfNeeded(state, changed) {
   }
 }
 
+async function verifyMasterRosterApproval(project) {
+  const approval = project.elimination.masterRoster;
+  if (!approval || approval.status !== "pending" || approval.approved !== true) {
+    throw new Error("Master roster has not been explicitly approved in data/elimination.json.");
+  }
+  if (String(approval.sourceTournamentId || "") !== "rxkv3IfU") {
+    throw new Error("Master roster source must remain 1st Qualifier Part 1 (rxkv3IfU).");
+  }
+  if (!String(approval.approvedBy || "").trim() ||
+      !Number.isFinite(Date.parse(approval.approvedAt))) {
+    throw new Error("Master roster approval is missing a valid organizer name or timestamp.");
+  }
+
+  const sourceInfo = await tournamentInfo(approval.sourceTournamentId);
+  const source = readExistingTeamBattleConfig(sourceInfo);
+  if (!source) throw new Error("The master-roster source is not a readable existing Team Battle.");
+  const sourceIds = sortedIds(source.teamIds);
+  if (!Array.isArray(approval.sourceTeamIds) ||
+      !sameIds(approval.sourceTeamIds, sourceIds) ||
+      approval.sourceFingerprint !== fingerprintTeamIds(sourceIds)) {
+    throw new Error("Master-roster source IDs or fingerprint do not match live Lichess data. Re-run the preview.");
+  }
+
+  const excludedIds = Array.isArray(approval.excludedTeamIds)
+    ? approval.excludedTeamIds.map(String)
+    : [];
+  if (new Set(excludedIds).size !== excludedIds.length ||
+      excludedIds.some(id => !sourceIds.includes(id))) {
+    throw new Error("Excluded placeholder team IDs must be unique members of the approved master roster.");
+  }
+  const expectedPool = sourceIds.filter(id => !new Set(excludedIds).has(id));
+  if (!Array.isArray(approval.teamIds) || !sameIds(approval.teamIds, expectedPool)) {
+    throw new Error("Approved master team IDs must equal the source list minus the excluded placeholder teams.");
+  }
+  if (expectedPool.length < 20) throw new Error("The approved master roster is unexpectedly small.");
+  return { sourceIds, excludedIds: sortedIds(excludedIds), teamIds: expectedPool, sourceInfo };
+}
+
+async function initializeMasterRoster(project, state) {
+  if (state.masterRoster?.status === "completed") {
+    console.log("Master roster was already initialized; no initial roster write is repeated.");
+    return false;
+  }
+  const approved = await verifyMasterRosterApproval(project);
+  const result = await syncTargets(project, project.tournaments.schedule, approved.teamIds);
+  if (!result.applied) return false;
+
+  const timestamp = new Date().toISOString();
+  state.masterRoster.status = "completed";
+  state.masterRoster.teamIds = approved.teamIds;
+  state.masterRoster.sourceFingerprint = fingerprintTeamIds(approved.sourceIds);
+  state.masterRoster.completedAt = timestamp;
+  state.masterRoster.synchronizedTournamentIds = result.targets.map(target => target.id);
+  state.currentTeamIds = approved.teamIds;
+  appendAudit(state, {
+    type: "master-roster-initialized",
+    at: timestamp,
+    sourceTournamentId: state.masterRoster.sourceTournamentId,
+    sourceTeamIds: approved.sourceIds,
+    excludedPlaceholderTeamIds: approved.excludedIds,
+    activeTeamIds: approved.teamIds,
+    tournamentIds: result.targets.map(target => target.id)
+  });
+  console.log(
+    "COMPLETED: initialized " + approved.teamIds.length +
+    " eligible teams across all 21 existing Battles."
+  );
+  return true;
+}
+
 async function run() {
   const project = await loadProject(ROOT);
   const state = project.elimination;
@@ -320,35 +415,125 @@ async function run() {
     return;
   }
 
-  if (!state.qualifiers?.approved) {
-    console.log("WAITING: qualifier results remain manually controlled. No automatic team changes are allowed until the qualifier approval gate is completed.");
+  if (!state.masterRoster || state.masterRoster.status !== "completed") {
+    if (!INITIALIZE_MASTER) {
+      console.log("WAITING: the approved 161-team master roster has not yet been initialized. Run the master-roster preview, approve it, then use initialize-master-roster.");
+      return;
+    }
+    if (!APPLY) {
+      console.log("WAITING: master-roster initialization is only allowed with the explicit apply action.");
+      return;
+    }
+    changed = await initializeMasterRoster(project, state);
+    await persistStateIfNeeded(state, changed);
     return;
   }
 
-  const qualifierPool = computeQualifierPool(project);
+  const masterTeamIds = sortedIds(state.masterRoster.teamIds || []);
+  if (!masterTeamIds.length || !sameIds(state.currentTeamIds || [], masterTeamIds) &&
+      state.qualifierPoolSync?.status !== "completed") {
+    throw new Error("The current team pool is inconsistent with the initialized master roster.");
+  }
+
+  // Phase 1: after the first Qualifier, remove its ten approved winners only
+  // from the three Battles of the second Qualifier.
+  const q1Selection = computeQualifierStageSelection(project, "qualifier-1");
+  const q1Approval = state.qualifier1;
+  if (!q1Approval?.approved) {
+    console.log(
+      "WAITING: first-qualifier results are complete, but their top " +
+      q1Selection.teamIds.length +
+      " teams still require manual approval. Run qualifier1-preview."
+    );
+    return;
+  }
+  if (!String(q1Approval.approvedBy || "").trim() ||
+      !Number.isFinite(Date.parse(q1Approval.approvedAt)) ||
+      !Array.isArray(q1Approval.approvedTeamIds) ||
+      !sameIds(q1Approval.approvedTeamIds, q1Selection.teamIds) ||
+      q1Approval.resultsFingerprint !== q1Selection.fingerprint) {
+    throw new Error("First-qualifier approval does not match the current top-10 output. Manual re-approval is required.");
+  }
+
+  const q1Sync = state.qualifier1Sync;
+  if (q1Sync.status === "completed") {
+    if (q1Sync.resultsFingerprint !== q1Selection.fingerprint ||
+        !sameIds(q1Sync.qualifiedTeamIds || [], q1Selection.teamIds)) {
+      throw new Error("First-qualifier results changed after the second-qualifier roster was synchronized.");
+    }
+  } else {
+    const official = await officialStageCheck(project, "qualifier-1");
+    if (!official.ready) {
+      console.log("WAITING: " + official.reason);
+      return;
+    }
+    assertStageResultsWithinPool(project, "qualifier-1", masterTeamIds);
+    const qualifier2Ids = computeQualifier2EligibleTeamIds(masterTeamIds, q1Selection.teamIds);
+    const qualifier2 = project.tournaments.schedule.find(stage => stage.id === "qualifier-2");
+    const result = await syncTargets(project, [qualifier2], qualifier2Ids, masterTeamIds);
+    if (!result.applied) return;
+
+    state.qualifier1Sync.status = "completed";
+    state.qualifier1Sync.completedAt = timestamp;
+    state.qualifier1Sync.resultsFingerprint = q1Selection.fingerprint;
+    state.qualifier1Sync.qualifiedTeamIds = q1Selection.teamIds;
+    state.qualifier1Sync.eligibleQualifier2TeamIds = qualifier2Ids;
+    state.qualifier1Sync.synchronizedTournamentIds = result.targets.map(target => target.id);
+    appendAudit(state, {
+      type: "first-qualifier-exclusion",
+      at: timestamp,
+      qualifiedTeamIds: q1Selection.teamIds,
+      eligibleQualifier2TeamIds: qualifier2Ids,
+      tournamentIds: result.targets.map(target => target.id),
+      resultsFingerprint: q1Selection.fingerprint
+    });
+    changed = true;
+    console.log(
+      "COMPLETED: removed the " + q1Selection.teamIds.length +
+      " first-qualifier winners from all three second-qualifier Battles."
+    );
+  }
+
+  // Phase 2: after both Qualifiers, initialize the combined top-20 pool on
+  // Quarterfinals, Semifinals and all nine Final Battles.
+  const q2EligibleIds = computeQualifier2EligibleTeamIds(masterTeamIds, q1Selection.teamIds);
+  assertStageResultsWithinPool(project, "qualifier-2", q2EligibleIds);
+  let qualifierPool;
+  try {
+    qualifierPool = computeQualifierPool(project);
+  } catch (error) {
+    if (/is not complete|incomplete|Missing:/.test(error.message)) {
+      console.log("WAITING: " + error.message);
+      await persistStateIfNeeded(state, changed);
+      return;
+    }
+    throw error;
+  }
+
+  if (!state.qualifiers?.approved) {
+    console.log("WAITING: both Qualifiers are complete, but the combined top-20 pool still requires manual approval. Run qualifier-preview.");
+    await persistStateIfNeeded(state, changed);
+    return;
+  }
   if (!String(state.qualifiers.approvedBy || "").trim() ||
       !Array.isArray(state.qualifiers.approvedTeamIds) ||
       state.qualifiers.approvedTeamIds.length !== qualifierPool.teamIds.length ||
       new Set(state.qualifiers.approvedTeamIds.map(String)).size !== state.qualifiers.approvedTeamIds.length ||
       !state.qualifiers.resultsFingerprint) {
-    throw new Error("Qualifier approval record is incomplete or contains duplicate team IDs.");
+    throw new Error("Combined Qualifier approval record is incomplete or contains duplicate team IDs.");
   }
   if (!Number.isFinite(Date.parse(state.qualifiers.approvedAt))) {
-    throw new Error("Qualifier approval timestamp is invalid.");
+    throw new Error("Combined Qualifier approval timestamp is invalid.");
   }
   if (!sameIds(state.qualifiers.approvedTeamIds, qualifierPool.teamIds) ||
       state.qualifiers.resultsFingerprint !== qualifierPool.fingerprint) {
-    throw new Error("Qualifier approval does not exactly match the current result-system output. Manual re-approval is required.");
+    throw new Error("Combined Qualifier approval does not exactly match the current result-system output. Manual re-approval is required.");
   }
+
   if (state.qualifierPoolSync.status === "completed" &&
       (state.qualifierPoolSync.resultsFingerprint !== qualifierPool.fingerprint ||
        !sameIds(state.qualifierPoolSync.teamIds || [], qualifierPool.teamIds))) {
     throw new Error("The finalized Qualifier results changed after the initial team-pool synchronization. Stop for organizer review.");
-  }
-
-  if (state.qualifierPoolSync.status !== "completed" &&
-      !sameIds(state.currentTeamIds || [], qualifierPool.teamIds)) {
-    throw new Error("The current team pool differs from the manually approved Qualifier pool.");
   }
 
   if (state.qualifierPoolSync.status !== "completed") {
@@ -356,19 +541,18 @@ async function run() {
       const result = await officialStageCheck(project, stageId);
       if (!result.ready) {
         console.log("WAITING: " + result.reason);
+        await persistStateIfNeeded(state, changed);
         return;
       }
     }
     const targets = targetStagesAfter(project, "qualifier-2");
-    const result = await syncTargets(project, targets, qualifierPool.teamIds);
+    const result = await syncTargets(project, targets, qualifierPool.teamIds, masterTeamIds);
     if (!result.applied) return;
-    state.qualifierPoolSync = {
-      status: "completed",
-      completedAt: timestamp,
-      resultsFingerprint: qualifierPool.fingerprint,
-      teamIds: qualifierPool.teamIds,
-      synchronizedTournamentIds: result.targets.map(target => target.id)
-    };
+    state.qualifierPoolSync.status = "completed";
+    state.qualifierPoolSync.completedAt = timestamp;
+    state.qualifierPoolSync.resultsFingerprint = qualifierPool.fingerprint;
+    state.qualifierPoolSync.teamIds = qualifierPool.teamIds;
+    state.qualifierPoolSync.synchronizedTournamentIds = result.targets.map(target => target.id);
     state.currentTeamIds = qualifierPool.teamIds;
     appendAudit(state, {
       type: "qualifier-pool-initialized",
@@ -378,7 +562,7 @@ async function run() {
       resultsFingerprint: qualifierPool.fingerprint
     });
     changed = true;
-    console.log("COMPLETED: the 20 approved qualifier teams were synchronized to all future Battles.");
+    console.log("COMPLETED: the 20 approved qualifier teams were synchronized to Quarterfinals, Semifinals and all Finals.");
   }
 
   const transitions = [
@@ -439,9 +623,7 @@ async function run() {
   }
 
   await persistStateIfNeeded(state, changed);
-  if (!changed) {
-    console.log("No new completed transition is ready.");
-  }
+  if (!changed) console.log("No new completed transition is ready.");
 }
 
 run().catch(error => {
