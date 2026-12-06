@@ -67,7 +67,11 @@ async function tournamentTeams(id) {
 
 function teamIdsFromInfo(info) {
   const raw = info?.teamBattle?.teams;
-  return Array.isArray(raw) ? raw.map(String).sort() : null;
+  if (Array.isArray(raw)) return raw.map(String).sort();
+  // Lichess tournament detail JSON exposes teamBattle.teams as an object
+  // keyed by team ID (each value contains display metadata).
+  if (raw && typeof raw === "object") return Object.keys(raw).sort();
+  return null;
 }
 
 function secondsUntilStart(info) {
