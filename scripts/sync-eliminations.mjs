@@ -5,7 +5,8 @@ import {
   loadProject,
   computeQualifierPool,
   computeKnockoutTransition,
-  fingerprintStages
+  fingerprintStages,
+  assertOfficialTeamResultsMatch
 } from "./elimination-lib.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -114,25 +115,7 @@ async function officialStageCheck(project, stageId) {
     }
     const officialRows = await tournamentTeams(part.id);
     const imported = project.results.battles.find(item => item.id === part.id);
-    const actualById = new Map(officialRows.map(row => [String(row.id || ""), row]));
-    const importedById = new Map((imported.teamResults || []).map(row => [String(row.teamId || ""), row]));
-    if (actualById.size !== officialRows.length || importedById.size !== (imported.teamResults || []).length) {
-      throw new Error("Duplicate or missing team IDs in official/imported results for " + part.id + ".");
-    }
-    if (actualById.size !== importedById.size) {
-      throw new Error("Imported team count does not match the official Lichess team standings for " + part.id + ".");
-    }
-    for (const [teamId, official] of actualById) {
-      const local = importedById.get(teamId);
-      if (!local ||
-          Number(local.placement) !== Number(official.rank) ||
-          Number(local.score) !== Number(official.score)) {
-        throw new Error(
-          "Team-result mismatch for " + teamId + " in " + part.id +
-          ". No team list will be changed. Re-import the official results."
-        );
-      }
-    }
+    assertOfficialTeamResultsMatch(part.id, imported, officialRows);
   }
   return { ready: true };
 }
@@ -299,13 +282,14 @@ async function run() {
   }
 
   const qualifierPool = computeQualifierPool(project);
-  if (!state.qualifiers.approvedBy || !state.qualifiers.approvedAt ||
+  if (!String(state.qualifiers.approvedBy || "").trim() ||
       !Array.isArray(state.qualifiers.approvedTeamIds) ||
+      state.qualifiers.approvedTeamIds.length !== qualifierPool.teamIds.length ||
+      new Set(state.qualifiers.approvedTeamIds.map(String)).size !== state.qualifiers.approvedTeamIds.length ||
       !state.qualifiers.resultsFingerprint) {
-    throw new Error("Qualifier approval record is incomplete.");
+    throw new Error("Qualifier approval record is incomplete or contains duplicate team IDs.");
   }
-  if (Date.parse(state.qualifiers.approvedAt) === NaN ||
-      !Number.isFinite(Date.parse(state.qualifiers.approvedAt))) {
+  if (!Number.isFinite(Date.parse(state.qualifiers.approvedAt))) {
     throw new Error("Qualifier approval timestamp is invalid.");
   }
   if (!sameIds(state.qualifiers.approvedTeamIds, qualifierPool.teamIds) ||
@@ -316,6 +300,11 @@ async function run() {
       (state.qualifierPoolSync.resultsFingerprint !== qualifierPool.fingerprint ||
        !sameIds(state.qualifierPoolSync.teamIds || [], qualifierPool.teamIds))) {
     throw new Error("The finalized Qualifier results changed after the initial team-pool synchronization. Stop for organizer review.");
+  }
+
+  if (state.qualifierPoolSync.status !== "completed" &&
+      !sameIds(state.currentTeamIds || [], qualifierPool.teamIds)) {
+    throw new Error("The current team pool differs from the manually approved Qualifier pool.");
   }
 
   if (state.qualifierPoolSync.status !== "completed") {
