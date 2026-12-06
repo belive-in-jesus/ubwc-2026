@@ -114,12 +114,20 @@ window.UBWCEngine = (() => {
       imported: 0, missing: [], invalid: ["Unknown stage."]
     };
     const parts = schedule.parts || [];
-    const importedIds = new Set((results.battles || [])
-      .filter(b => b.stage === stageId).map(b => b.id));
+    const stageBattles = (results.battles || []).filter(b => b.stage === stageId);
+    const importedIds = new Set(stageBattles.map(b => b.id));
     const missing = parts.filter(part => !importedIds.has(part.id)).map(part => part.id);
     const invalid = [];
+    if (stageBattles.length !== importedIds.size) {
+      invalid.push("Duplicate battle ID in " + stageId + " results.");
+    }
     for (const part of parts) {
-      const battle = battleById(part.id);
+      const matches = (results.battles || []).filter(b => b.id === part.id);
+      if (matches.length > 1) {
+        invalid.push(part.id + ": duplicate battle result entries.");
+        continue;
+      }
+      const battle = matches[0] || null;
       if (!battle) continue;
       if (battle.stage !== stageId) invalid.push(part.id + ": wrong stage id.");
       if (!Array.isArray(battle.teamResults) || battle.teamResults.length === 0) {
