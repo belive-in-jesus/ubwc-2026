@@ -1,8 +1,34 @@
 import assert from "node:assert/strict";
-import { loadProject, computeQualifierPool, computeKnockoutTransition, fingerprintStages } from "../scripts/elimination-lib.mjs";
+import { loadProject, computeQualifierPool, computeKnockoutTransition, fingerprintStages, assertOfficialTeamResultsMatch } from "../scripts/elimination-lib.mjs";
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs/promises";
+
+const sampleBattle = makeBattle("live-check", "quarterfinals", [["team-a",1,100],["team-b",2,80]]);
+assert.equal(assertOfficialTeamResultsMatch("live-check", sampleBattle, [
+  {id:"team-a",rank:1,score:100},
+  {id:"team-b",rank:2,score:80}
+]), true);
+assert.throws(
+  ()=>assertOfficialTeamResultsMatch("live-check", sampleBattle, [
+    {id:"team-a",rank:1,score:99},
+    {id:"team-b",rank:2,score:80}
+  ]),
+  /Team-result mismatch/
+);
+assert.throws(
+  ()=>assertOfficialTeamResultsMatch("live-check", sampleBattle, [
+    {id:"team-a",rank:1,score:100}
+  ]),
+  /team count does not match/
+);
+assert.throws(
+  ()=>assertOfficialTeamResultsMatch("live-check", sampleBattle, [
+    {id:"team-a",rank:1,score:100},
+    {id:"team-a",rank:2,score:80}
+  ]),
+  /Duplicate or missing team IDs/
+);
 
 const root = await fs.mkdtemp(path.join(os.tmpdir(), "ubwc-elimination-"));
 await fs.mkdir(path.join(root, "data"), { recursive: true });
