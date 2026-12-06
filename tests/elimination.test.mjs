@@ -145,7 +145,7 @@ const project = await loadProject(root);
 const masterPool = [...qualifier1Teams, ...qualifier2Teams].sort();
 const firstQualifierSelection = computeQualifierStageSelection(project,"qualifier-1");
 assert.equal(firstQualifierSelection.teamIds.length,10);
-assert.deepEqual(firstQualifierSelection.teamIds,ids("A",1,10));
+assert.deepEqual([...firstQualifierSelection.teamIds],ids("A",1,10));
 const qualifier2Eligible = computeQualifier2EligibleTeamIds(masterPool,firstQualifierSelection.teamIds);
 assert.equal(qualifier2Eligible.length,20);
 assert.equal(qualifier2Eligible.some(id => ids("A",1,10).includes(id)),false);
