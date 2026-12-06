@@ -1,9 +1,31 @@
 import assert from "node:assert/strict";
-import { loadProject, computeQualifierPool, computeKnockoutTransition, fingerprintStages, assertOfficialTeamResultsMatch } from "../scripts/elimination-lib.mjs";
+import { loadProject, computeQualifierPool, computeKnockoutTransition, fingerprintStages, assertOfficialTeamResultsMatch, readExistingTeamBattleConfig } from "../scripts/elimination-lib.mjs";
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs/promises";
 import { readFile } from "node:fs/promises";
+
+// Lichess's tournament detail JSON exposes teams as an object keyed by IDs.
+assert.deepEqual(
+  readExistingTeamBattleConfig({
+    teamBattle: { teams: { alpha:["Alpha","flair"], beta:["Beta","flair"] }, nbLeaders:5 }
+  }),
+  { teamIds:["alpha","beta"], nbLeaders:5 }
+);
+// Also accept a plain ID array if an API representation returns one.
+assert.deepEqual(
+  readExistingTeamBattleConfig({
+    teamBattle: { teams: ["beta","alpha"], nbLeaders:4 }
+  }),
+  { teamIds:["alpha","beta"], nbLeaders:4 }
+);
+assert.equal(readExistingTeamBattleConfig({isFinished:false}), null);
+assert.equal(readExistingTeamBattleConfig({
+  teamBattle: { teams: {}, nbLeaders:5 }
+}), null);
+assert.equal(readExistingTeamBattleConfig({
+  teamBattle: { teams: { alpha:["Alpha"] }, nbLeaders:0 }
+}), null);
 
 function makeBattle(id, stage, rows) {
   return {
