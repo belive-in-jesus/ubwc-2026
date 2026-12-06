@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import {
   loadProject,
   computeQualifierPool,
-  computeKnockoutTransition
+  computeKnockoutTransition,
+  fingerprintStages
 } from "./elimination-lib.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -299,9 +300,18 @@ async function run() {
       !state.qualifiers.resultsFingerprint) {
     throw new Error("Qualifier approval record is incomplete.");
   }
+  if (Date.parse(state.qualifiers.approvedAt) === NaN ||
+      !Number.isFinite(Date.parse(state.qualifiers.approvedAt))) {
+    throw new Error("Qualifier approval timestamp is invalid.");
+  }
   if (!sameIds(state.qualifiers.approvedTeamIds, qualifierPool.teamIds) ||
       state.qualifiers.resultsFingerprint !== qualifierPool.fingerprint) {
     throw new Error("Qualifier approval does not exactly match the current result-system output. Manual re-approval is required.");
+  }
+  if (state.qualifierPoolSync.status === "completed" &&
+      (state.qualifierPoolSync.resultsFingerprint !== qualifierPool.fingerprint ||
+       !sameIds(state.qualifierPoolSync.teamIds || [], qualifierPool.teamIds))) {
+    throw new Error("The finalized Qualifier results changed after the initial team-pool synchronization. Stop for organizer review.");
   }
 
   if (state.qualifierPoolSync.status !== "completed") {
@@ -343,6 +353,13 @@ async function run() {
     if (record.status === "completed") {
       if (!sameIds(state.currentTeamIds, record.qualifiedTeamIds)) {
         throw new Error("Elimination state is inconsistent after " + item.source + ".");
+      }
+      const currentFingerprint = fingerprintStages(project, [item.source]);
+      if (currentFingerprint !== record.resultsFingerprint) {
+        throw new Error(
+          "Results for " + item.source + " changed after elimination was synchronized. " +
+          "No further team lists will be changed; organizer review is required."
+        );
       }
       continue;
     }
