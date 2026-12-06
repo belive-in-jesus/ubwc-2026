@@ -1,0 +1,73 @@
+name: UBWC automatic team eliminations
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  push:
+    paths:
+      - "data/results.json"
+      - "data/elimination.json"
+      - "data/tournaments.json"
+      - "js/engine.js"
+      - "scripts/**"
+      - ".github/workflows/ubwc-elimination.yml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Choose a safe preview, qualifier approval preview, or explicit live synchronization."
+        required: true
+        type: choice
+        default: dry-run
+        options:
+          - dry-run
+          - qualifier-preview
+          - apply
+
+concurrency:
+  group: ubwc-elimination-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  elimination:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Prepare qualifier approval preview
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'qualifier-preview'
+        run: node scripts/prepare-qualifier-approval.mjs
+
+      - name: Run safe dry-run
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run'
+        run: node scripts/sync-eliminations.mjs
+
+      - name: Apply approved team-list changes
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'apply'
+        env:
+          LICHESS_TOKEN: \${{ secrets.LICHESS_TOKEN }}
+        run: node scripts/sync-eliminations.mjs --apply
+
+      - name: Commit elimination audit state
+        if: success() && (github.event_name != 'workflow_dispatch' || inputs.mode == 'apply')
+        run: |
+          if git diff --quiet -- data/elimination.json; then
+            echo "No elimination-state changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/elimination.json
+          git commit -m "Update UBWC elimination state [skip ci]"
+          git push
