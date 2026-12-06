@@ -30,6 +30,16 @@ for (const id of ["qualifier-1","qualifier-2"]) {
 assert.equal(stages.find(stage => stage.id === "qualifier-1").excludeQualifiedTeamsFromNextQualifier, true,
   "Teams qualified in the first qualifier must be excluded from qualifier two.");
 
+for (const id of ["qualifier-1", "qualifier-2"]) {
+  assert.equal(stages.find(stage => stage.id === id).advancementMetric, "adjustedAveragePlacement",
+    `${id} must use the official adjusted-average placement metric.`);
+}
+for (const id of ["quarterfinals", "semifinals"]) {
+  assert.equal(stages.find(stage => stage.id === id).advancementMetric, "score",
+    `${id} must advance by combined official team score.`);
+}
+
+
 const dates = stages.map(stage => stage.date);
 assert.deepEqual(dates, dates.slice().sort(), "The schedule should be ordered by date.");
 
