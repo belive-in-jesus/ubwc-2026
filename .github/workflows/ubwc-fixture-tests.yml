@@ -34,5 +34,7 @@ jobs:
         run: node tests/schedule-integrity.test.mjs
       - name: Run deterministic engine tests
         run: node tests/engine-unit.test.mjs
+      - name: Run elimination safety tests
+        run: node tests/elimination.test.mjs
       - name: Run isolated Lichess fixture tests
         run: node tests/lichess-fixtures.test.mjs

@@ -56,6 +56,29 @@ The Team Champion is decided by the combined official Lichess team score across 
 
 The Individual Champion is decided by each player's combined official Lichess score across all imported official UBWC Battles.
 
+
+## Team elimination and pre-joining
+
+The elimination workflow is result-driven and deliberately disabled until the organizers manually approve the final results of both Qualifiers.
+
+- `data/elimination.json` starts with `qualifiers.approved: false`. Nothing changes on Lichess while this gate is closed.
+- After all six Qualifier Battles are imported and final, run the GitHub Action **UBWC automatic team eliminations** with mode `qualifier-preview`.
+- Review both top-10 lists. Copy the generated approval object into `data/elimination.json`, replacing the initial `qualifiers` object. Set the real organizer name and approval timestamp. Commit the change.
+- The automatic workflow verifies the approval against the current Team Championship results and checks all six Qualifier Battles against the public Lichess team standings before adding the 20 approved teams to every future Battle.
+- After Quarterfinals Part 3 and Semifinals Part 3 finish, the workflow waits for all three stage results, confirms that imported team placements and scores exactly match Lichess, and applies the configured team advancement rule.
+- Quarterfinals and Semifinals advance by the combined official team score across the three Battles. A tie at the qualification boundary, incomplete result set, unexpected team roster, changed result fingerprint, or started target tournament stops the operation for manual review.
+- Successful transitions remove eliminated teams from every future Battle, not just the next stage. Lichess removes pre-joined players who selected a team that is no longer in the Battle. Players may then rejoin with an eligible team.
+- The workflow checks every five minutes and also runs after relevant result or configuration commits. GitHub scheduled workflows can be delayed; the workflow is not a second-accurate trigger.
+- Use `dry-run` before any live operation. The manual `apply` option is intentionally explicit; scheduled and relevant push runs apply only after all safety gates pass.
+
+### Lichess configuration
+
+Set the repository secret `LICHESS_TOKEN` to an OAuth token with the `tournament:write` scope. The token is used only by GitHub Actions and must never be placed in website files.
+
+The synchronizer preserves each target tournament's `nbLeaders` value. It first reads that value from the Lichess tournament response. If Lichess does not expose it there, set `format.teamBattleNbLeaders` in `data/tournaments.json` or provide `nbLeaders` on each affected Battle entry. The current value is intentionally unset rather than guessed. If it cannot be verified, the synchronizer stops before changing any tournament.
+
+The initial qualifier approval is a manual gate. The generated approval record includes the exact 20 team IDs and a SHA-256 fingerprint of the final Qualifier team results. Any later change to those source results invalidates the approval and requires a new review.
+
 ## Tests
 
 Run deterministic engine checks:
