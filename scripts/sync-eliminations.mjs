@@ -197,6 +197,39 @@ async function updateOneTarget(target, nextIds) {
     return { id: target.id, status: "already-correct" };
   }
   if (!TOKEN) throw new Error("LICHESS_TOKEN is missing; API writes are disabled.");
+
+  // Recheck the target immediately before each write. A prior full preflight
+  // is not enough if a tournament starts or is edited while the batch runs.
+  const latestInfo = await tournamentInfo(target.id);
+  if (latestInfo.isFinished === true) {
+    throw new Error("Target tournament " + target.id + " finished after preflight.");
+  }
+  const latestSeconds = secondsUntilStart(latestInfo);
+  if (!Number.isFinite(latestSeconds) || latestSeconds <= 60) {
+    throw new Error(
+      "Target tournament " + target.id +
+      " is no longer safely in the future (secondsToStart=" +
+      String(latestInfo.secondsToStart) + ")."
+    );
+  }
+  let latestIds = teamIdsFromInfo(latestInfo);
+  if (latestIds === null) {
+    latestIds = (await tournamentTeams(target.id)).map(row => String(row.id || "")).filter(Boolean);
+  }
+  if (!sameIds(latestIds, target.currentIds)) {
+    throw new Error(
+      "Target tournament " + target.id +
+      " team list changed after preflight. Stop for organizer review."
+    );
+  }
+  const latestLeaders = Number(latestInfo?.teamBattle?.nbLeaders ?? target.nbLeaders);
+  if (latestLeaders !== target.nbLeaders) {
+    throw new Error(
+      "nbLeaders changed after preflight for " + target.id +
+      ". Stop rather than overwrite a changed setting."
+    );
+  }
+
   const body = new URLSearchParams({
     teams: sortedIds(nextIds).join(","),
     nbLeaders: String(target.nbLeaders)
