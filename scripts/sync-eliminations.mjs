@@ -437,6 +437,15 @@ async function run() {
 
   // Phase 1: after the first Qualifier, remove its ten approved winners only
   // from the three Battles of the second Qualifier.
+  const q1Status = project.engine.stageResultStatus("qualifier-1");
+  if (!q1Status.complete) {
+    console.log(
+      "WAITING: qualifier-1 is not complete yet. Missing: " +
+      (q1Status.missing.join(", ") || "none") +
+      ". Invalid: " + (q1Status.invalid.join(" ") || "none")
+    );
+    return;
+  }
   const q1Selection = computeQualifierStageSelection(project, "qualifier-1");
   const q1Approval = state.qualifier1;
   if (!q1Approval?.approved) {
@@ -497,7 +506,6 @@ async function run() {
   // Phase 2: after both Qualifiers, initialize the combined top-20 pool on
   // Quarterfinals, Semifinals and all nine Final Battles.
   const q2EligibleIds = computeQualifier2EligibleTeamIds(masterTeamIds, q1Selection.teamIds);
-  assertStageResultsWithinPool(project, "qualifier-2", q2EligibleIds);
   let qualifierPool;
   try {
     qualifierPool = computeQualifierPool(project);
@@ -509,6 +517,8 @@ async function run() {
     }
     throw error;
   }
+
+  assertStageResultsWithinPool(project, "qualifier-2", q2EligibleIds);
 
   if (!state.qualifiers?.approved) {
     console.log("WAITING: both Qualifiers are complete, but the combined top-20 pool still requires manual approval. Run qualifier-preview.");
