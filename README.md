@@ -71,6 +71,12 @@ The elimination workflow is result-driven and deliberately disabled until the or
 - The workflow checks every five minutes and also runs after relevant result or configuration commits. GitHub scheduled workflows can be delayed; the workflow is not a second-accurate trigger.
 - Use `dry-run` before any live operation. The manual `apply` option is intentionally explicit; scheduled and relevant push runs apply only after all safety gates pass.
 
+### Existing Battles only — no tournament creation
+
+The elimination synchronizer is deliberately limited to the 21 Lichess tournament IDs already listed in `data/tournaments.json`. It never calls a tournament-creation endpoint and never generates replacement IDs. The only write operation is the Team Battle update endpoint for one of those existing IDs; it changes the configured eligible team list and preserves the existing `nbLeaders` value. Tournament IDs, start times, duration, and other tournament settings are not recreated or changed.
+
+Before enabling the actual result-driven workflow, organizers can run **UBWC automatic team eliminations → Run workflow → existing-preflight**. This read-only check inspects all 21 already-created Team Battles on Lichess and prints their current team counts and `nbLeaders` values. It sends no write request. If one ID is missing, is not a Team Battle, has already started, or does not expose a safe `nbLeaders` value, the preflight stops.
+
 ### Lichess configuration
 
 Set the repository secret `LICHESS_TOKEN` to an OAuth token with the `tournament:write` scope. The token is used only by GitHub Actions and must never be placed in website files.
