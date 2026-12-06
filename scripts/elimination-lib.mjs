@@ -57,6 +57,42 @@ export function readExistingTeamBattleConfig(info) {
   return { teamIds: teamIds.sort(), nbLeaders };
 }
 
+export function readExistingTeamRoster(info) {
+  const config = readExistingTeamBattleConfig(info);
+  if (!config) return null;
+  const rawTeams = info.teamBattle.teams;
+  const names = new Map();
+
+  if (Array.isArray(rawTeams)) {
+    for (const item of rawTeams) {
+      if (item && typeof item === "object") {
+        const id = String(item.id || item.teamId || "");
+        const name = String(item.name || item.team?.name || item.teamName || "");
+        if (id) names.set(id, name);
+      }
+    }
+  } else {
+    for (const [id, value] of Object.entries(rawTeams)) {
+      let name = "";
+      if (Array.isArray(value)) name = String(value[0] || "");
+      else if (value && typeof value === "object") {
+        name = String(value.name || value.team?.name || value.teamName || "");
+      } else if (typeof value === "string") {
+        name = value;
+      }
+      names.set(id, name);
+    }
+  }
+
+  return config.teamIds.map(id => ({ id, name: names.get(id) || id }));
+}
+
+export function fingerprintTeamIds(teamIds) {
+  return createHash("sha256")
+    .update(JSON.stringify([...new Set((teamIds || []).map(String))].sort()))
+    .digest("hex");
+}
+
 export function assertOfficialTeamResultsMatch(tournamentId, importedBattle, officialRows) {
   if (!Array.isArray(officialRows) || !Array.isArray(importedBattle?.teamResults)) {
     throw new Error("Missing team-result arrays for " + tournamentId + ".");
@@ -103,46 +139,72 @@ export function fingerprintStages(project, stageIds) {
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 }
 
-export function computeQualifierPool(project) {
-  for (const stageId of ["qualifier-1", "qualifier-2"]) {
-    const status = project.engine.stageResultStatus(stageId);
-    if (!status.complete) {
-      throw new Error(
-        stageId + " is not complete. Missing: " +
-        (status.missing.join(", ") || "none") +
-        ". Invalid: " + (status.invalid.join(" ") || "none")
-      );
-    }
+export function computeQualifierStageSelection(project, stageId) {
+  const stage = stageById(project, stageId);
+  if (!stage || !Number.isInteger(Number(stage.advance))) {
+    throw new Error("Unknown or invalid qualifier stage: " + stageId);
   }
+  const status = project.engine.stageResultStatus(stageId);
+  if (!status.complete) {
+    throw new Error(
+      stageId + " is not complete. Missing: " +
+      (status.missing.join(", ") || "none") +
+      ". Invalid: " + (status.invalid.join(" ") || "none")
+    );
+  }
+  const rows = Array.from(project.engine.qualification(stageId));
+  if (rows.some(row => row.tieAtCutoff)) {
+    throw new Error("A tie exists at the qualification boundary in " + stageId + ". Manual resolution is required.");
+  }
+  const selectedRows = rows.filter(row => row.qualified);
+  const teamIds = selectedRows.map(row => String(row.teamId)).sort();
+  if (teamIds.length !== Number(stage.advance) || new Set(teamIds).size !== teamIds.length) {
+    throw new Error(
+      "Expected exactly " + stage.advance + " qualifying teams from " +
+      stageId + ", but the engine returned " + teamIds.length + "."
+    );
+  }
+  return {
+    stageId,
+    teamIds,
+    rows: selectedRows,
+    fingerprint: fingerprintStages(project, [stageId])
+  };
+}
 
-  const q1 = project.engine.qualification("qualifier-1");
-  const q2 = project.engine.qualification("qualifier-2");
+export function computeQualifier2EligibleTeamIds(masterTeamIds, qualifier1TeamIds) {
+  const master = [...new Set((masterTeamIds || []).map(String))].sort();
+  const winners = [...new Set((qualifier1TeamIds || []).map(String))];
+  if (!master.length || master.length !== (masterTeamIds || []).length) {
+    throw new Error("The approved master roster is empty or contains duplicate team IDs.");
+  }
+  if (winners.some(id => !master.includes(id))) {
+    throw new Error("A first-qualifier winner is not present in the approved master roster.");
+  }
+  const excluded = new Set(winners);
+  return master.filter(id => !excluded.has(id));
+}
+
+export function computeQualifierPool(project) {
+  const q1 = computeQualifierStageSelection(project, "qualifier-1");
+  const q2 = computeQualifierStageSelection(project, "qualifier-2");
   const q1Limit = stageById(project, "qualifier-1").advance;
   const q2Limit = stageById(project, "qualifier-2").advance;
 
-  if (q1.some(row => row.tieAtCutoff) || q2.some(row => row.tieAtCutoff)) {
-    throw new Error("A qualifier has a tie at the qualification boundary. Manual resolution is required.");
-  }
-  const q1Qualified = q1.filter(row => row.qualified).map(row => row.teamId);
-  const q2Qualified = q2.filter(row => row.qualified).map(row => row.teamId);
-  if (q1Qualified.length !== q1Limit || q2Qualified.length !== q2Limit) {
-    throw new Error(
-      "Expected exactly " + q1Limit + " and " + q2Limit +
-      " qualifier winners, got " + q1Qualified.length + " and " + q2Qualified.length + "."
-    );
-  }
-  const q1Set = new Set(q1Qualified);
-  if (q2Qualified.some(id => q1Set.has(id))) {
+  const q1Set = new Set(q1.teamIds);
+  if (q2.teamIds.some(id => q1Set.has(id))) {
     throw new Error("A team qualified in both qualifiers. The second-qualifier exclusion rule failed.");
   }
-  const teamIds = [...q1Qualified, ...q2Qualified].sort();
+  const teamIds = [...q1.teamIds, ...q2.teamIds].sort();
   if (new Set(teamIds).size !== q1Limit + q2Limit) {
     throw new Error("The combined qualifier pool does not contain exactly 20 unique teams.");
   }
   return {
     teamIds,
-    q1Qualified,
-    q2Qualified,
+    q1Qualified: q1.teamIds,
+    q2Qualified: q2.teamIds,
+    q1Fingerprint: q1.fingerprint,
+    q2Fingerprint: q2.fingerprint,
     fingerprint: fingerprintStages(project, ["qualifier-1", "qualifier-2"])
   };
 }

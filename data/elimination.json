@@ -1,5 +1,33 @@
 {
   "schemaVersion": 1,
+  "masterRoster": {
+    "status": "pending",
+    "approved": false,
+    "sourceTournamentId": "rxkv3IfU",
+    "sourceTeamIds": [],
+    "excludedTeamIds": [],
+    "teamIds": [],
+    "sourceFingerprint": "",
+    "approvedBy": "",
+    "approvedAt": "",
+    "completedAt": "",
+    "synchronizedTournamentIds": []
+  },
+  "qualifier1": {
+    "approved": false,
+    "approvedBy": "",
+    "approvedAt": "",
+    "approvedTeamIds": [],
+    "resultsFingerprint": ""
+  },
+  "qualifier1Sync": {
+    "status": "pending",
+    "completedAt": "",
+    "resultsFingerprint": "",
+    "qualifiedTeamIds": [],
+    "eligibleQualifier2TeamIds": [],
+    "synchronizedTournamentIds": []
+  },
   "qualifiers": {
     "approved": false,
     "approvedBy": "",

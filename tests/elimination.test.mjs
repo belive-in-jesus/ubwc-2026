@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { loadProject, computeQualifierPool, computeKnockoutTransition, fingerprintStages, assertOfficialTeamResultsMatch, readExistingTeamBattleConfig } from "../scripts/elimination-lib.mjs";
+import { loadProject, computeQualifierPool, computeQualifierStageSelection, computeQualifier2EligibleTeamIds, computeKnockoutTransition, fingerprintStages, assertOfficialTeamResultsMatch, readExistingTeamBattleConfig, readExistingTeamRoster } from "../scripts/elimination-lib.mjs";
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs/promises";
@@ -26,6 +26,13 @@ assert.equal(readExistingTeamBattleConfig({
 assert.equal(readExistingTeamBattleConfig({
   teamBattle: { teams: { alpha:["Alpha"] }, nbLeaders:0 }
 }), null);
+
+assert.deepEqual(
+  readExistingTeamRoster({
+    teamBattle: { teams: { alpha:["Alpha","flair"], beta:["Beta","flair"] }, nbLeaders:5 }
+  }),
+  [{id:"alpha",name:"Alpha"},{id:"beta",name:"Beta"}]
+);
 
 function makeBattle(id, stage, rows) {
   return {
@@ -62,6 +69,10 @@ assert.doesNotMatch(
   /requestJson\(API \+ "\/tournament\/" \+ encodeURIComponent\(target\.id\), \{\s*method:\s*"POST"/s,
   "The synchronizer must never use the tournament-creation endpoint."
 );
+
+assert.match(synchronizerSource, /--initialize-master-roster/);
+assert.match(synchronizerSource, /first-qualifier-exclusion/);
+assert.match(synchronizerSource, /computeQualifier2EligibleTeamIds/);
 
 const schedule = {
   schedule: [
@@ -131,6 +142,20 @@ const engineSource = await fs.readFile(new URL("../js/engine.js", import.meta.ur
 await fs.writeFile(path.join(root,"js/engine.js"),engineSource);
 
 const project = await loadProject(root);
+const masterPool = [...qualifier1Teams, ...qualifier2Teams].sort();
+const firstQualifierSelection = computeQualifierStageSelection(project,"qualifier-1");
+assert.equal(firstQualifierSelection.teamIds.length,10);
+assert.deepEqual([...firstQualifierSelection.teamIds],ids("A",1,10));
+const qualifier2Eligible = computeQualifier2EligibleTeamIds(masterPool,firstQualifierSelection.teamIds);
+assert.equal(qualifier2Eligible.length,20);
+assert.equal(qualifier2Eligible.some(id => ids("A",1,10).includes(id)),false);
+assert.equal(qualifier2Eligible.includes("A11"),true);
+assert.equal(qualifier2Eligible.includes("B01"),true);
+assert.throws(
+  ()=>computeQualifier2EligibleTeamIds(masterPool,["NOT-IN-MASTER"]),
+  /not present in the approved master roster/
+);
+
 const pool = computeQualifierPool(project);
 assert.equal(pool.teamIds.length,20);
 assert.equal(pool.q1Qualified.length,10);

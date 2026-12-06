@@ -59,17 +59,40 @@ The Individual Champion is decided by each player's combined official Lichess sc
 
 ## Team elimination and pre-joining
 
-The elimination workflow is result-driven and deliberately disabled until the organizers manually approve the final results of both Qualifiers.
+The pre-join roster is managed in stages. All 21 existing Battles receive one shared master list before the event, so players can pre-join later rounds early. The list is then reduced only at the agreed qualification checkpoints.
 
-- `data/elimination.json` starts with `qualifiers.approved: false`. Nothing changes on Lichess while this gate is closed.
-- After all six Qualifier Battles are imported and final, run the GitHub Action **UBWC automatic team eliminations** with mode `qualifier-preview`.
-- Review both top-10 lists. Copy the generated approval object into `data/elimination.json`, replacing the initial `qualifiers` object. Set the real organizer name and approval timestamp. Commit the change.
-- The automatic workflow verifies the approval against the current Team Championship results and checks all six Qualifier Battles against the public Lichess team standings before adding the 20 approved teams to every future Battle.
-- After Quarterfinals Part 3 and Semifinals Part 3 finish, the workflow waits for all three stage results, confirms that imported team placements and scores exactly match Lichess, and applies the configured team advancement rule.
-- Quarterfinals and Semifinals advance by the combined official team score across the three Battles. A tie at the qualification boundary, incomplete result set, unexpected team roster, changed result fingerprint, or started target tournament stops the operation for manual review.
-- Successful transitions remove eliminated teams from every future Battle, not just the next stage. Lichess removes pre-joined players who selected a team that is no longer in the Battle. Players may then rejoin with an eligible team.
-- The workflow checks every five minutes and also runs after relevant result or configuration commits. GitHub scheduled workflows can be delayed; the workflow is not a second-accurate trigger.
-- Use `dry-run` before any live operation. The manual `apply` option is intentionally explicit; scheduled and relevant push runs apply only after all safety gates pass.
+### Initial master roster
+
+- The source is **1st UBWC Qualifier — Part 1** (`rxkv3IfU`), which currently has the intended 161-team list.
+- Run **UBWC automatic team eliminations → Run workflow → master-roster-preview**. This read-only audit lists source teams, inspects the other 20 Battles and identifies the two common placeholder teams when their IDs can be confirmed from the existing small rosters.
+- Review the proposed `masterRoster` object in the log. Copy it into `data/elimination.json`, confirm the excluded placeholder IDs, set `approved=true`, and enter the real organizer name and approval timestamp.
+- Run **initialize-master-roster** once. It copies the approved master list (normally 159 teams after excluding the two placeholders) to all 21 existing Battles. It preserves each Battle's current `nbLeaders` and verifies every update. No tournament is created.
+
+### Qualifier 1 → Qualifier 2
+
+After all three first-qualifier results are imported and the Battles are confirmed finished:
+
+- Run **qualifier1-preview** and review the ten qualifying teams.
+- Copy the generated approval record into `data/elimination.json` under `qualifier1`, set the organizer name and timestamp, and commit it.
+- The scheduled workflow then removes those ten teams from **only the three Battles of Qualifier 2**. The remaining eligible master-list teams can still pre-join Qualifier 2. First-qualifier teams remain on all later Battles until the second qualifier has finished.
+
+### Both Qualifiers → Knockout stages
+
+After all three Battles of the second qualifier are imported and confirmed finished:
+
+- Run **qualifier-preview** and review the combined 20-team pool (top 10 from each qualifier).
+- Copy the generated approval record into `data/elimination.json` under `qualifiers`, enter the organizer name and timestamp, and commit it.
+- The workflow synchronizes those 20 teams to all Quarterfinal, Semifinal and Final Battles.
+
+### Knockout eliminations
+
+- Quarterfinals advance 15 of 20 teams to all Semifinal and Final Battles.
+- Semifinals advance 10 of 15 teams to all nine Final Battles.
+- Both stages use the combined official team score across all three Battles. A tie at the qualification boundary, incomplete results, unexpected roster, changed result fingerprint or started target tournament stops the operation for manual review.
+- Successful transitions remove eliminated teams from every future Battle, not just the next stage. Lichess removes pre-joined players who selected a team that is no longer eligible. Players can then rejoin with a remaining team.
+
+The workflow checks every five minutes and after relevant result or configuration commits. GitHub scheduled workflows can be delayed; this is not a second-accurate trigger. Initial master-list creation is manual and explicitly approved. Subsequent result-driven changes are automatically applied only after their corresponding manual approval gates.
+
 
 ### Existing Battles only — no tournament creation
 
