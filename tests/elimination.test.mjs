@@ -3,6 +3,7 @@ import { loadProject, computeQualifierPool, computeKnockoutTransition, fingerpri
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 function makeBattle(id, stage, rows) {
   return {
@@ -27,6 +28,18 @@ const qfPool = [...ids("A",1,10), ...ids("B",1,10)];
 const qfRankOrder = [...ids("A",1,10), ...ids("B",1,10)];
 const semiPool = [...ids("A",1,10), ...ids("B",1,5)];
 const semiRankOrder = [...ids("A",1,10), ...ids("B",1,5)];
+
+// Guard against ever adding a tournament-creation call to the synchronizer.
+// All writes must target the existing teamBattle endpoint for scheduled IDs only.
+const synchronizerSource = await readFile(new URL("../scripts/sync-eliminations.mjs", import.meta.url), "utf8");
+assert.match(synchronizerSource, /\/tournament\/team-battle\//);
+assert.match(synchronizerSource, /preflightAllExistingBattles/);
+assert.match(synchronizerSource, /Expected exactly 21 unique, already-scheduled UBWC tournament IDs/);
+assert.doesNotMatch(
+  synchronizerSource,
+  /requestJson\(API \+ "\/tournament\/" \+ encodeURIComponent\(target\.id\), \{\s*method:\s*"POST"/s,
+  "The synchronizer must never use the tournament-creation endpoint."
+);
 
 const schedule = {
   schedule: [
