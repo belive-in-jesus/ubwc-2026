@@ -270,6 +270,17 @@ function appendAudit(state, entry) {
   if (state.auditLog.length > 50) state.auditLog = state.auditLog.slice(-50);
 }
 
+async function persistStateIfNeeded(state, changed) {
+  if (changed && APPLY) {
+    await fs.writeFile(
+      path.join(ROOT, "data/elimination.json"),
+      JSON.stringify(state, null, 2) + "\n",
+      "utf8"
+    );
+    console.log("Saved data/elimination.json. GitHub Actions will commit the audit state.");
+  }
+}
+
 async function run() {
   const project = await loadProject(ROOT);
   const state = project.elimination;
@@ -338,6 +349,7 @@ async function run() {
     const ready = await officialStageCheck(project, item.source);
     if (!ready.ready) {
       console.log("WAITING: " + ready.reason);
+      await persistStateIfNeeded(state, changed);
       return;
     }
     const previousIds = sortedIds(state.currentTeamIds || []);
@@ -372,14 +384,8 @@ async function run() {
     );
   }
 
-  if (changed && APPLY) {
-    await fs.writeFile(
-      path.join(ROOT, "data/elimination.json"),
-      JSON.stringify(state, null, 2) + "\n",
-      "utf8"
-    );
-    console.log("Saved data/elimination.json. GitHub Actions will commit the audit state.");
-  } else if (!changed) {
+  await persistStateIfNeeded(state, changed);
+  if (!changed) {
     console.log("No new completed transition is ready.");
   }
 }
