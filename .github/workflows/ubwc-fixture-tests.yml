@@ -6,6 +6,7 @@ on:
       - "tests/**"
       - "js/engine.js"
       - "data/tournaments.json"
+      - "scripts/**"
       - ".github/workflows/ubwc-fixture-tests.yml"
   push:
     branches: [main]
