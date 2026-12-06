@@ -39,6 +39,24 @@ function stableTeamRows(battle) {
   })).sort((a, b) => a.teamId.localeCompare(b.teamId));
 }
 
+export function readExistingTeamBattleConfig(info) {
+  const battle = info?.teamBattle;
+  const rawTeams = battle?.teams;
+  if (!battle || !rawTeams || typeof rawTeams !== "object") return null;
+
+  // Lichess's tournament detail JSON serializes teamBattle.teams as an
+  // object keyed by team ID, while some API views may expose an ID array.
+  const teamIds = Array.isArray(rawTeams)
+    ? rawTeams.map(value => String(value || ""))
+    : Object.keys(rawTeams);
+  if (!teamIds.length || teamIds.some(id => !id) ||
+      new Set(teamIds).size !== teamIds.length) return null;
+
+  const nbLeaders = Number(battle.nbLeaders);
+  if (!Number.isInteger(nbLeaders) || nbLeaders < 1) return null;
+  return { teamIds: teamIds.sort(), nbLeaders };
+}
+
 export function assertOfficialTeamResultsMatch(tournamentId, importedBattle, officialRows) {
   if (!Array.isArray(officialRows) || !Array.isArray(importedBattle?.teamResults)) {
     throw new Error("Missing team-result arrays for " + tournamentId + ".");
