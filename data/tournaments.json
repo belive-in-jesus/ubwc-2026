@@ -14,7 +14,8 @@
       "Finals Day 1",
       "Finals Day 2",
       "Finals Day 3"
-    ]
+    ],
+    "teamBattleNbLeaders": null
   },
   "schedule": [
     {
@@ -40,7 +41,8 @@
           "url": "https://lichess.org/tournament/yiEJzhgN"
         }
       ],
-      "missingBattlePolicy": "zero-score-last-place-plus-one"
+      "missingBattlePolicy": "zero-score-last-place-plus-one",
+      "advancementMetric": "adjustedAveragePlacement"
     },
     {
       "id": "qualifier-2",
@@ -64,7 +66,8 @@
           "url": "https://lichess.org/tournament/IXZos4Vf"
         }
       ],
-      "missingBattlePolicy": "zero-score-last-place-plus-one"
+      "missingBattlePolicy": "zero-score-last-place-plus-one",
+      "advancementMetric": "adjustedAveragePlacement"
     },
     {
       "id": "quarterfinals",
@@ -87,7 +90,8 @@
           "id": "3qEVeH0S",
           "url": "https://lichess.org/tournament/3qEVeH0S"
         }
-      ]
+      ],
+      "advancementMetric": "score"
     },
     {
       "id": "semifinals",
@@ -110,7 +114,8 @@
           "id": "jud0icfm",
           "url": "https://lichess.org/tournament/jud0icfm"
         }
-      ]
+      ],
+      "advancementMetric": "score"
     },
     {
       "id": "finals-day-1",
