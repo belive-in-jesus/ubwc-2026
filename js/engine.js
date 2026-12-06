@@ -89,6 +89,64 @@ window.UBWCEngine = (() => {
     return { ok: true, errors: [] };
   }
 
+
+  function advancementMetric(schedule) {
+    if (schedule?.advancementMetric === "score" ||
+        schedule?.advancementMetric === "adjustedAveragePlacement") {
+      return schedule.advancementMetric;
+    }
+    return /^qualifier/.test(String(schedule?.id || ""))
+      ? "adjustedAveragePlacement"
+      : "score";
+  }
+
+  function sameAdvancementResult(a, b, metric) {
+    if (!a || !b) return false;
+    if (metric === "score") return a.score === b.score;
+    return a.adjustedAveragePlacement === b.adjustedAveragePlacement &&
+      a.score === b.score;
+  }
+
+  function stageResultStatus(stageId) {
+    const schedule = stageFor(stageId);
+    if (!schedule) return {
+      stageId, exists: false, complete: false, expected: 0,
+      imported: 0, missing: [], invalid: ["Unknown stage."]
+    };
+    const parts = schedule.parts || [];
+    const importedIds = new Set((results.battles || [])
+      .filter(b => b.stage === stageId).map(b => b.id));
+    const missing = parts.filter(part => !importedIds.has(part.id)).map(part => part.id);
+    const invalid = [];
+    for (const part of parts) {
+      const battle = battleById(part.id);
+      if (!battle) continue;
+      if (battle.stage !== stageId) invalid.push(part.id + ": wrong stage id.");
+      if (!Array.isArray(battle.teamResults) || battle.teamResults.length === 0) {
+        invalid.push(part.id + ": missing team results.");
+        continue;
+      }
+      const ids = new Set();
+      for (const row of battle.teamResults) {
+        const id = String(row.teamId || "");
+        if (!id) invalid.push(part.id + ": team result without teamId.");
+        if (ids.has(id)) invalid.push(part.id + ": duplicate team " + id + ".");
+        ids.add(id);
+        if (!Number.isInteger(Number(row.placement)) || Number(row.placement) < 1)
+          invalid.push(part.id + ": invalid placement for " + id + ".");
+        if (!Number.isFinite(Number(row.score)) || Number(row.score) < 0)
+          invalid.push(part.id + ": invalid score for " + id + ".");
+      }
+    }
+    return {
+      stageId, exists: true,
+      complete: parts.length === 3 && missing.length === 0 && invalid.length === 0,
+      expected: parts.length,
+      imported: parts.length - missing.length,
+      missing, invalid
+    };
+  }
+
   function stageTeams(stageId) {
     const schedule = stageFor(stageId);
     if (!schedule) return [];
@@ -182,19 +240,20 @@ window.UBWCEngine = (() => {
       rows = rows.filter(row => !excluded.has(row.teamId));
     }
 
-    // Use adjusted placement for qualification once all three Battles are
-    // imported. Until then, the played average remains a provisional estimate.
-    rows.sort((a, b) =>
-      a.adjustedAveragePlacement - b.adjustedAveragePlacement ||
-      b.score - a.score ||
-      a.team.localeCompare(b.team)
-    );
+    // Qualifiers rank by adjusted average placement, then team score.
+    // Quarterfinals and semifinals rank by the combined official team score.
+    // This follows the published stage rules and prevents an implicit
+    // placement-based tiebreak in knockout rounds.
+    const metric = advancementMetric(schedule);
+    rows.sort((a, b) => {
+      if (metric === "score") return b.score - a.score || a.team.localeCompare(b.team);
+      return a.adjustedAveragePlacement - b.adjustedAveragePlacement ||
+        b.score - a.score || a.team.localeCompare(b.team);
+    });
     let rank = 0;
     rows.forEach((row, index) => {
       const previous = rows[index - 1];
-      if (!previous ||
-          previous.adjustedAveragePlacement !== row.adjustedAveragePlacement ||
-          previous.score !== row.score) rank = index + 1;
+      if (!previous || !sameAdvancementResult(previous, row, metric)) rank = index + 1;
       row.rank = rank;
       row.tieAtCutoff = false;
     });
@@ -206,15 +265,14 @@ window.UBWCEngine = (() => {
     const limit = schedule?.advance;
     const rows = stageTeams(stageId);
     if (!Number.isInteger(limit)) return rows.map(row => ({ ...row, qualified: false }));
+    const metric = advancementMetric(schedule);
     const boundary = rows[limit - 1];
     const next = rows[limit];
     const tiedAtBoundary = !!boundary && !!next &&
-      boundary.adjustedAveragePlacement === next.adjustedAveragePlacement &&
-      boundary.score === next.score;
+      sameAdvancementResult(boundary, next, metric);
     return rows.map(row => {
       const tieAtCutoff = tiedAtBoundary && boundary &&
-        row.adjustedAveragePlacement === boundary.adjustedAveragePlacement &&
-        row.score === boundary.score;
+        sameAdvancementResult(row, boundary, metric);
       return {
         ...row,
         qualified: row.rank <= limit && !tieAtCutoff,
@@ -278,7 +336,7 @@ window.UBWCEngine = (() => {
 
   return {
     validateBattle, saveImportedBattle, battleStatus,
-    getBattleTeamResults, getBattlePlayerScores,
+    getBattleTeamResults, getBattlePlayerScores, stageResultStatus,
     teamScoresForBattle: getBattleTeamResults,
     stageTeams, qualification, finalTeams, individualTotals
   };
