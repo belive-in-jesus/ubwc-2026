@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { loadProject, readExistingTeamBattleConfig, readExistingTeamRoster, fingerprintTeamIds } from "./elimination-lib.mjs";
 
 const API = (process.env.LICHESS_API_BASE || "https://lichess.org/api").replace(/\/+$/, "");
@@ -71,7 +70,11 @@ async function main() {
   console.log("No Lichess team list was modified.");
   console.log("Source: 1st UBWC Qualifier / Part 1 (" + SOURCE_ID + ") — " + source.teamIds.length + " teams");
   console.log("Other small placeholder lists inspected: " + smallTargets.length);
-  console.log("Common team IDs in those small lists: " + JSON.stringify(commonSmallListIds));
+  console.log("Common team IDs in those small lists:");
+  for (const id of commonSmallListIds) {
+    const row = smallTargets[0]?.roster.find(team => team.id === id);
+    console.log("  " + id + " | " + (row?.name || id) + (sourceSet.has(id) ? " | also in master roster" : " | not in master roster"));
+  }
   console.log("Common placeholder candidates also present in the 161-team master list:");
   for (const id of placeholderCandidates) {
     const row = source.roster.find(team => team.id === id);
@@ -82,6 +85,9 @@ async function main() {
   } else {
     console.log("Two shared placeholder teams detected and proposed for exclusion.");
   }
+
+  console.log("\nSOURCE TEAM LIST (ID | NAME)");
+  for (const row of source.roster) console.log("  " + row.id + " | " + row.name);
 
   console.log("\nEXISTING ROSTER COUNTS");
   for (const item of inspected) {
