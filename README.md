@@ -81,7 +81,7 @@ Before enabling the actual result-driven workflow, organizers can run **UBWC aut
 
 Set the repository secret `LICHESS_TOKEN` to an OAuth token with the `tournament:write` scope. The token is used only by GitHub Actions and must never be placed in website files.
 
-The synchronizer preserves each target tournament's `nbLeaders` value. It first reads that value from the Lichess tournament response. If Lichess does not expose it there, set `format.teamBattleNbLeaders` in `data/tournaments.json` or provide `nbLeaders` on each affected Battle entry. The current value is intentionally unset rather than guessed. If it cannot be verified, the synchronizer stops before changing any tournament.
+The synchronizer reads each target tournament's existing `nbLeaders` value directly from its Lichess Team Battle configuration and rechecks it immediately before and after each update. If Lichess does not expose a valid value, the synchronizer stops before changing any tournament; it never guesses or substitutes a setting.
 
 The initial qualifier approval is a manual gate. The generated approval record includes the exact 20 team IDs and a SHA-256 fingerprint of the final Qualifier team results. Any later change to those source results invalidates the approval and requires a new review.
 
