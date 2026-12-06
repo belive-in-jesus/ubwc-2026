@@ -4,6 +4,59 @@ import os from "node:os";
 import path from "node:path";
 import fs from "node:fs/promises";
 
+function makeBattle(id, stage, rows) {
+  return {
+    id, stage,
+    teamResults: rows.map(([teamId, placement, score]) => ({
+      teamId, teamName:teamId, placement, score
+    })),
+    // Elimination deliberately uses only team-result data.
+    scores:[]
+  };
+}
+function ids(prefix, start, end) {
+  return Array.from({length:end-start+1},(_,i)=>prefix+String(start+i).padStart(2,"0"));
+}
+function rankedRows(teamIds, startScore) {
+  return teamIds.map((teamId,index)=>[teamId,index+1,startScore-index*10]);
+}
+
+const qualifier1Teams = ids("A",1,15);
+const qualifier2Teams = ids("B",1,15);
+const qfPool = [...ids("A",1,10), ...ids("B",1,10)];
+const qfRankOrder = [...ids("A",1,10), ...ids("B",1,10)];
+const semiPool = [...ids("A",1,10), ...ids("B",1,5)];
+const semiRankOrder = [...ids("A",1,10), ...ids("B",1,5)];
+
+const schedule = {
+  schedule: [
+    { id:"qualifier-1", advance:10, advancementMetric:"adjustedAveragePlacement",
+      missingBattlePolicy:"zero-score-last-place-plus-one", parts:[{id:"q1a"},{id:"q1b"},{id:"q1c"}] },
+    { id:"qualifier-2", advance:10, advancementMetric:"adjustedAveragePlacement",
+      missingBattlePolicy:"zero-score-last-place-plus-one", parts:[{id:"q2a"},{id:"q2b"},{id:"q2c"}] },
+    { id:"quarterfinals", advance:15, advancementMetric:"score",
+      parts:[{id:"f1"},{id:"f2"},{id:"f3"}] },
+    { id:"semifinals", advance:10, advancementMetric:"score",
+      parts:[{id:"s1"},{id:"s2"},{id:"s3"}] },
+    { id:"finals-day-1", parts:[{id:"x1"},{id:"x2"},{id:"x3"}] }
+  ]
+};
+
+const results = { schemaVersion:3, battles:[] };
+for (const id of ["q1a","q1b","q1c"]) {
+  results.battles.push(makeBattle(id,"qualifier-1",rankedRows(qualifier1Teams,1000)));
+}
+for (const id of ["q2a","q2b","q2c"]) {
+  results.battles.push(makeBattle(id,"qualifier-2",rankedRows(qualifier2Teams,1000)));
+}
+for (const id of ["f1","f2","f3"]) {
+  results.battles.push(makeBattle(id,"quarterfinals",rankedRows(qfRankOrder,500)));
+}
+for (const id of ["s1","s2","s3"]) {
+  results.battles.push(makeBattle(id,"semifinals",rankedRows(semiRankOrder,700)));
+}
+
+// Test the independent comparison against actual Lichess team standings.
 const sampleBattle = makeBattle("live-check", "quarterfinals", [["team-a",1,100],["team-b",2,80]]);
 assert.equal(assertOfficialTeamResultsMatch("live-check", sampleBattle, [
   {id:"team-a",rank:1,score:100},
@@ -33,40 +86,6 @@ assert.throws(
 const root = await fs.mkdtemp(path.join(os.tmpdir(), "ubwc-elimination-"));
 await fs.mkdir(path.join(root, "data"), { recursive: true });
 await fs.mkdir(path.join(root, "js"), { recursive: true });
-
-const schedule = {
-  schedule: [
-    { id:"qualifier-1", advance:2, advancementMetric:"adjustedAveragePlacement", parts:[{id:"q1a"},{id:"q1b"},{id:"q1c"}] },
-    { id:"qualifier-2", advance:2, advancementMetric:"adjustedAveragePlacement", parts:[{id:"q2a"},{id:"q2b"},{id:"q2c"}] },
-    { id:"quarterfinals", advance:2, advancementMetric:"score", parts:[{id:"f1"},{id:"f2"},{id:"f3"}] },
-    { id:"semifinals", advance:1, advancementMetric:"score", parts:[{id:"s1"},{id:"s2"},{id:"s3"}] },
-    { id:"finals-day-1", parts:[{id:"x1"},{id:"x2"},{id:"x3"}] }
-  ]
-};
-
-function makeBattle(id, stage, rows) {
-  return {
-    id, stage,
-    teamResults: rows.map(([teamId, placement, score]) => ({
-      teamId, teamName:teamId, placement, score
-    })),
-    // Elimination deliberately uses only team-result data.
-    scores:[]
-  };
-}
-const results = { schemaVersion:3, battles:[] };
-for (const [id, stage, rows] of [
-  ["q1a","qualifier-1",[["A",1,100],["B",2,80],["C",3,60]]],
-  ["q1b","qualifier-1",[["A",1,100],["B",2,80],["C",3,60]]],
-  ["q1c","qualifier-1",[["A",1,100],["B",2,80],["C",3,60]]],
-  ["q2a","qualifier-2",[["D",1,100],["E",2,80],["F",3,60]]],
-  ["q2b","qualifier-2",[["D",1,100],["E",2,80],["F",3,60]]],
-  ["q2c","qualifier-2",[["D",1,100],["E",2,80],["F",3,60]]],
-  ["f1","quarterfinals",[["A",1,100],["B",2,80],["D",3,60],["E",4,40]]],
-  ["f2","quarterfinals",[["A",1,100],["B",2,80],["D",3,60],["E",4,40]]],
-  ["f3","quarterfinals",[["A",1,100],["B",2,80],["D",3,60],["E",4,40]]]
-]) results.battles.push(makeBattle(id,stage,rows));
-
 await fs.writeFile(path.join(root,"data/config.json"),"{}");
 await fs.writeFile(path.join(root,"data/teams.json"),JSON.stringify({teams:[]}));
 await fs.writeFile(path.join(root,"data/players.json"),JSON.stringify({players:[]}));
@@ -78,16 +97,23 @@ await fs.writeFile(path.join(root,"js/engine.js"),engineSource);
 
 const project = await loadProject(root);
 const pool = computeQualifierPool(project);
-assert.deepEqual([...pool.teamIds],["A","B","D","E"]);
-assert.equal(pool.q1Qualified.length,2);
-assert.equal(pool.q2Qualified.length,2);
+assert.equal(pool.teamIds.length,20);
+assert.equal(pool.q1Qualified.length,10);
+assert.equal(pool.q2Qualified.length,10);
+assert.deepEqual([...pool.teamIds],[...qfPool].sort());
 
-// Team advancement is based on the sum of official Lichess team scores.
-const transition = computeKnockoutTransition(project,"quarterfinals",pool.teamIds);
-assert.deepEqual([...transition.qualifiedTeamIds],["A","B"]);
-assert.deepEqual([...transition.eliminatedTeamIds],["D","E"]);
-assert.equal(transition.rows[0].teamId,"A");
-assert.equal(transition.rows[0].score,300);
+// Quarterfinals: exact 20-team roster, combined score advances 15 and removes 5.
+const quarterfinals = computeKnockoutTransition(project,"quarterfinals",pool.teamIds);
+assert.equal(quarterfinals.qualifiedTeamIds.length,15);
+assert.equal(quarterfinals.eliminatedTeamIds.length,5);
+assert.deepEqual([...quarterfinals.qualifiedTeamIds],semiPool.slice().sort());
+assert.deepEqual([...quarterfinals.eliminatedTeamIds],ids("B",6,10).sort());
+
+// Semifinals: exact 15-team roster, combined score advances 10 and removes 5.
+const semifinals = computeKnockoutTransition(project,"semifinals",quarterfinals.qualifiedTeamIds);
+assert.equal(semifinals.qualifiedTeamIds.length,10);
+assert.equal(semifinals.eliminatedTeamIds.length,5);
+assert.deepEqual([...semifinals.qualifiedTeamIds],ids("A",1,10).sort());
 
 // Stable fingerprint: order of rows inside a Battle must not affect the lock.
 const originalFingerprint = fingerprintStages(project,["quarterfinals"]);
@@ -95,40 +121,39 @@ project.results.battles.find(b=>b.id==="f1").teamResults.reverse();
 assert.equal(fingerprintStages(project,["quarterfinals"]),originalFingerprint);
 
 // Missing one of the three results blocks any transition.
+const lastQuarterfinal = project.results.battles.find(b=>b.id==="f3");
 project.results.battles = project.results.battles.filter(b=>b.id!=="f3");
 assert.throws(
   ()=>computeKnockoutTransition(project,"quarterfinals",pool.teamIds),
   /incomplete/
 );
+project.results.battles.push(lastQuarterfinal);
 
-// Restore the last result and create an actual tie in the combined score
-// at the second-place cutoff (B=240, D=240 across all three Battles).
-project.results.battles.push(makeBattle("f3","quarterfinals",[
-  ["A",1,100],["B",2,80],["D",3,60],["E",4,40]
-]));
+// Create a genuine tie at the 15-team cutoff: B05 and B06 have equal combined scores.
 for (const id of ["f1","f2","f3"]) {
   const battle = project.results.battles.find(item => item.id === id);
-  battle.teamResults.find(row => row.teamId === "D").score = 80;
+  battle.teamResults.find(row => row.teamId === "B06").score = 360;
 }
 assert.throws(
   ()=>computeKnockoutTransition(project,"quarterfinals",pool.teamIds),
   /tie exists at the/
 );
 
-// Restore an unambiguous score order, then check a roster mismatch.
+// Restore the unambiguous scores, then remove a team from one part's result list.
 for (const id of ["f1","f2","f3"]) {
   const battle = project.results.battles.find(item => item.id === id);
-  battle.teamResults.find(row => row.teamId === "D").score = 60;
+  battle.teamResults.find(row => row.teamId === "B06").score = 350;
 }
 project.results.battles.find(b=>b.id==="f2").teamResults =
-  project.results.battles.find(b=>b.id==="f2").teamResults.filter(row=>row.teamId!=="E");
+  project.results.battles.find(b=>b.id==="f2").teamResults.filter(row => row.teamId !== "B20");
 assert.throws(
   ()=>computeKnockoutTransition(project,"quarterfinals",pool.teamIds),
   /roster mismatch/
 );
 
 await fs.rm(root,{recursive:true,force:true});
-console.log("PASS: manual qualifier pool contains exactly 20 unique approved places (fixture uses 4)");
-console.log("PASS: knockout advancement uses combined team score, not average placement");
+console.log("PASS: qualifier approval derives exactly 20 unique teams from both top-10 qualifiers");
+console.log("PASS: quarterfinals advance 20 to 15 and semifinals advance 15 to 10 by combined team score");
+console.log("PASS: official Lichess standings must exactly match imported team IDs, ranks and scores");
 console.log("PASS: incomplete results, cutoff ties and per-Battle roster mismatches stop elimination");
-console.log("PASS: team-result fingerprint is independent of row ordering");
+console.log("PASS: result fingerprints are independent of team-row ordering");
