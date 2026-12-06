@@ -75,16 +75,25 @@ assert.throws(
   /incomplete/
 );
 
-// Restore the last result and introduce a tied team score at the cutoff.
+// Restore the last result and create an actual tie in the combined score
+// at the second-place cutoff (B=240, D=240 across all three Battles).
 project.results.battles.push(makeBattle("f3","quarterfinals",[
-  ["A",1,100],["B",2,80],["D",3,80],["E",4,40]
+  ["A",1,100],["B",2,80],["D",3,60],["E",4,40]
 ]));
+for (const id of ["f1","f2","f3"]) {
+  const battle = project.results.battles.find(item => item.id === id);
+  battle.teamResults.find(row => row.teamId === "D").score = 80;
+}
 assert.throws(
   ()=>computeKnockoutTransition(project,"quarterfinals",pool.teamIds),
   /tie exists at the/
 );
 
-// A team missing from any of the official part result lists is a hard stop.
+// Restore an unambiguous score order, then check a roster mismatch.
+for (const id of ["f1","f2","f3"]) {
+  const battle = project.results.battles.find(item => item.id === id);
+  battle.teamResults.find(row => row.teamId === "D").score = 60;
+}
 project.results.battles.find(b=>b.id==="f2").teamResults =
   project.results.battles.find(b=>b.id==="f2").teamResults.filter(row=>row.teamId!=="E");
 assert.throws(
