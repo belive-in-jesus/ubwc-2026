@@ -39,6 +39,32 @@ function stableTeamRows(battle) {
   })).sort((a, b) => a.teamId.localeCompare(b.teamId));
 }
 
+export function assertOfficialTeamResultsMatch(tournamentId, importedBattle, officialRows) {
+  if (!Array.isArray(officialRows) || !Array.isArray(importedBattle?.teamResults)) {
+    throw new Error("Missing team-result arrays for " + tournamentId + ".");
+  }
+  const officialById = new Map(officialRows.map(row => [String(row.id || ""), row]));
+  const importedById = new Map(importedBattle.teamResults.map(row => [String(row.teamId || ""), row]));
+  if (officialById.size !== officialRows.length || importedById.size !== importedBattle.teamResults.length) {
+    throw new Error("Duplicate or missing team IDs in official/imported results for " + tournamentId + ".");
+  }
+  if (officialById.size !== importedById.size) {
+    throw new Error("Imported team count does not match the official Lichess team standings for " + tournamentId + ".");
+  }
+  for (const [teamId, official] of officialById) {
+    const local = importedById.get(teamId);
+    if (!local ||
+        Number(local.placement) !== Number(official.rank) ||
+        Number(local.score) !== Number(official.score)) {
+      throw new Error(
+        "Team-result mismatch for " + teamId + " in " + tournamentId +
+        ". No team list will be changed. Re-import the official results."
+      );
+    }
+  }
+  return true;
+}
+
 export function fingerprintStages(project, stageIds) {
   const parts = [];
   for (const stageId of stageIds) {
