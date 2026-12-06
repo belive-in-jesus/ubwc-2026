@@ -120,6 +120,31 @@ async function officialStageCheck(project, stageId) {
   return { ready: true };
 }
 
+async function preflightAllExistingBattles(project) {
+  const stages = project.tournaments.schedule || [];
+  const parts = stages.flatMap(stage => (stage.parts || []).map(part => ({ stage, part })));
+  const ids = parts.map(({ part }) => String(part.id || ""));
+  if (parts.length !== 21 || ids.some(id => !id) || new Set(ids).size !== 21) {
+    throw new Error(
+      "Expected exactly 21 unique, already-scheduled UBWC tournament IDs. " +
+      "The synchronizer will not create or substitute any tournament."
+    );
+  }
+  const inspected = [];
+  for (const { stage, part } of parts) {
+    inspected.push(await inspectTarget(project, stage, part));
+  }
+  console.log("READ-ONLY PREFLIGHT PASSED: all 21 configured existing Team Battles were found.");
+  console.log("No Lichess write request was sent; no tournament was created or modified.");
+  for (const target of inspected) {
+    console.log(
+      target.id + " | " + target.stageName + " / " + target.partName +
+      " | existing teams: " + target.currentIds.length +
+      " | nbLeaders: " + target.nbLeaders
+    );
+  }
+}
+
 async function inspectTarget(project, stage, part) {
   const info = await tournamentInfo(part.id);
   if (info.isFinished === true) {
@@ -144,10 +169,17 @@ async function inspectTarget(project, stage, part) {
     );
   }
 
-  let currentIds = teamIdsFromInfo(info);
-  if (currentIds === null) {
-    const rows = await tournamentTeams(part.id);
-    currentIds = rows.map(row => String(row.id || "")).filter(Boolean).sort();
+  if (!info?.teamBattle || !Array.isArray(info.teamBattle.teams)) {
+    throw new Error(
+      "Tournament " + part.id +
+      " is not confirmed as an existing Lichess Team Battle. No replacement tournament will be created."
+    );
+  }
+  const currentIds = teamIdsFromInfo(info);
+  if (currentIds === null || currentIds.length === 0) {
+    throw new Error(
+      "Lichess returned no configured teams for existing Team Battle " + part.id + "."
+    );
   }
   if (new Set(currentIds).size !== currentIds.length) {
     throw new Error("Lichess returned duplicate team IDs for target " + part.id + ".");
@@ -308,6 +340,11 @@ async function run() {
   if (state.schemaVersion !== 1) throw new Error("Unsupported data/elimination.json schemaVersion.");
   const timestamp = new Date().toISOString();
   let changed = false;
+
+  if (process.argv.includes("--preflight-existing")) {
+    await preflightAllExistingBattles(project);
+    return;
+  }
 
   if (!state.qualifiers?.approved) {
     console.log("WAITING: qualifier results remain manually controlled. No automatic team changes are allowed until the qualifier approval gate is completed.");
