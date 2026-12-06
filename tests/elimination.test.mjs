@@ -145,7 +145,7 @@ for (const id of ["f1","f2","f3"]) {
   battle.teamResults.find(row => row.teamId === "B06").score = 350;
 }
 project.results.battles.find(b=>b.id==="f2").teamResults =
-  project.results.battles.find(b=>b.id==="f2").teamResults.filter(row => row.teamId !== "B20");
+  project.results.battles.find(b=>b.id==="f2").teamResults.filter(row => row.teamId !== "B10");
 assert.throws(
   ()=>computeKnockoutTransition(project,"quarterfinals",pool.teamIds),
   /roster mismatch/
