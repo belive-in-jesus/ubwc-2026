@@ -14,13 +14,16 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Choose a safe preview, qualifier approval preview, or explicit live synchronization."
+        description: "Inspect or initialize the pre-join master roster, approve qualifier stages, or apply reviewed eliminations."
         required: true
         type: choice
         default: dry-run
         options:
           - existing-preflight
+          - master-roster-preview
+          - initialize-master-roster
           - dry-run
+          - qualifier1-preview
           - qualifier-preview
           - apply
 
@@ -46,11 +49,25 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Inspect master roster and placeholder candidates (read-only)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'master-roster-preview'
+        run: node scripts/inspect-master-roster.mjs
+
       - name: Preflight all existing Team Battles without writing
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'existing-preflight'
         run: node scripts/sync-eliminations.mjs --preflight-existing
 
-      - name: Prepare qualifier approval preview
+      - name: Initialize approved master roster on all existing Battles
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'initialize-master-roster'
+        env:
+          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
+        run: node scripts/sync-eliminations.mjs --initialize-master-roster --apply
+
+      - name: Prepare first qualifier approval preview
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'qualifier1-preview'
+        run: node scripts/prepare-qualifier1-approval.mjs
+
+      - name: Prepare combined qualifier approval preview
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'qualifier-preview'
         run: node scripts/prepare-qualifier-approval.mjs
 
@@ -65,7 +82,7 @@ jobs:
         run: node scripts/sync-eliminations.mjs --apply
 
       - name: Commit elimination audit state
-        if: success() && (github.event_name != 'workflow_dispatch' || inputs.mode == 'apply')
+        if: success() && (github.event_name != 'workflow_dispatch' || inputs.mode == 'apply' || inputs.mode == 'initialize-master-roster')
         run: |
           if git diff --quiet -- data/elimination.json; then
             echo "No elimination-state changes to commit."
