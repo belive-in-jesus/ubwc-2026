@@ -6,7 +6,8 @@ import {
   computeQualifierPool,
   computeKnockoutTransition,
   fingerprintStages,
-  assertOfficialTeamResultsMatch
+  assertOfficialTeamResultsMatch,
+  readExistingTeamBattleConfig
 } from "./elimination-lib.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,15 +57,6 @@ async function requestJson(url, options = {}) {
 
 async function tournamentInfo(id) {
   return requestJson(API + "/tournament/" + encodeURIComponent(id));
-}
-
-function teamIdsFromInfo(info) {
-  const raw = info?.teamBattle?.teams;
-  if (Array.isArray(raw)) return raw.map(String).sort();
-  // Lichess tournament detail JSON exposes teamBattle.teams as an object
-  // keyed by team ID (each value contains display metadata).
-  if (raw && typeof raw === "object") return Object.keys(raw).sort();
-  return null;
 }
 
 function secondsUntilStart(info) {
@@ -150,31 +142,17 @@ async function inspectTarget(project, stage, part) {
     );
   }
 
-  const nbLeaders = Number(info?.teamBattle?.nbLeaders);
-  if (!Number.isInteger(nbLeaders) || nbLeaders < 1) {
-    throw new Error(
-      "Lichess did not expose a valid existing nbLeaders value for " + part.id +
-      ". The current setting cannot be preserved safely, so no change will be made."
-    );
-  }
-  if (part.nbLeaders !== undefined && Number(part.nbLeaders) !== nbLeaders) {
-    throw new Error("Configured nbLeaders does not match the existing Lichess value for " + part.id + ".");
-  }
-
-  if (!info?.teamBattle || !Array.isArray(info.teamBattle.teams)) {
+  const teamBattle = readExistingTeamBattleConfig(info);
+  if (!teamBattle) {
     throw new Error(
       "Tournament " + part.id +
-      " is not confirmed as an existing Lichess Team Battle. No replacement tournament will be created."
+      " is not confirmed as an existing Team Battle with a readable team list and nbLeaders. " +
+      "No replacement tournament will be created."
     );
   }
-  const currentIds = teamIdsFromInfo(info);
-  if (currentIds === null || currentIds.length === 0) {
-    throw new Error(
-      "Lichess returned no configured teams for existing Team Battle " + part.id + "."
-    );
-  }
-  if (new Set(currentIds).size !== currentIds.length) {
-    throw new Error("Lichess returned duplicate team IDs for target " + part.id + ".");
+  const { teamIds: currentIds, nbLeaders } = teamBattle;
+  if (part.nbLeaders !== undefined && Number(part.nbLeaders) !== nbLeaders) {
+    throw new Error("Configured nbLeaders does not match the existing Lichess value for " + part.id + ".");
   }
   return {
     id: part.id,
@@ -236,18 +214,19 @@ async function updateOneTarget(target, nextIds) {
       String(latestInfo.secondsToStart) + ")."
     );
   }
-  let latestIds = teamIdsFromInfo(latestInfo);
-  if (latestIds === null) {
-    latestIds = (await tournamentTeams(target.id)).map(row => String(row.id || "")).filter(Boolean);
+  const latestTeamBattle = readExistingTeamBattleConfig(latestInfo);
+  if (!latestTeamBattle) {
+    throw new Error("Target tournament " + target.id + " no longer exposes an existing Team Battle configuration.");
   }
+  const latestIds = latestTeamBattle.teamIds;
   if (!sameIds(latestIds, target.currentIds)) {
     throw new Error(
       "Target tournament " + target.id +
       " team list changed after preflight. Stop for organizer review."
     );
   }
-  const latestLeaders = Number(latestInfo?.teamBattle?.nbLeaders);
-  if (!Number.isInteger(latestLeaders) || latestLeaders !== target.nbLeaders) {
+  const latestLeaders = latestTeamBattle.nbLeaders;
+  if (latestLeaders !== target.nbLeaders) {
     throw new Error(
       "nbLeaders changed after preflight for " + target.id +
       ". Stop rather than overwrite a changed setting."
@@ -268,13 +247,13 @@ async function updateOneTarget(target, nextIds) {
   });
   await sleep(350);
   const verifyInfo = await tournamentInfo(target.id);
-  if (!Array.isArray(verifyInfo?.teamBattle?.teams) ||
-      Number(verifyInfo?.teamBattle?.nbLeaders) !== target.nbLeaders) {
+  const verifiedTeamBattle = readExistingTeamBattleConfig(verifyInfo);
+  if (!verifiedTeamBattle || verifiedTeamBattle.nbLeaders !== target.nbLeaders) {
     throw new Error(
       "Post-update verification could not confirm the existing Team Battle settings for " + target.id + "."
     );
   }
-  const verifiedIds = teamIdsFromInfo(verifyInfo);
+  const verifiedIds = verifiedTeamBattle.teamIds;
   if (!sameIds(verifiedIds, nextIds)) {
     throw new Error(
       "Post-update verification failed for " + target.id +
