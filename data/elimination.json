@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "qualifiers": {
+    "approved": false,
+    "approvedBy": "",
+    "approvedAt": "",
+    "approvedTeamIds": [],
+    "resultsFingerprint": ""
+  },
+  "qualifierPoolSync": {
+    "status": "pending",
+    "completedAt": "",
+    "resultsFingerprint": "",
+    "teamIds": [],
+    "synchronizedTournamentIds": []
+  },
+  "currentTeamIds": [],
+  "transitions": {
+    "quarterfinals": {
+      "status": "pending",
+      "sourceStage": "quarterfinals",
+      "qualifiedTeamIds": [],
+      "eliminatedTeamIds": [],
+      "resultsFingerprint": "",
+      "completedAt": "",
+      "synchronizedTournamentIds": []
+    },
+    "semifinals": {
+      "status": "pending",
+      "sourceStage": "semifinals",
+      "qualifiedTeamIds": [],
+      "eliminatedTeamIds": [],
+      "resultsFingerprint": "",
+      "completedAt": "",
+      "synchronizedTournamentIds": []
+    }
+  },
+  "auditLog": []
+}
