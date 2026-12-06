@@ -2,7 +2,8 @@
  UBWC Standing Engine V4
  Canonical input: data/results.json
  Each battle stores official Lichess team results and player results separately.
- Team stages: average official placement (primary), summed official team score (secondary).
+ Qualifiers: adjusted average official placement (primary), summed team score (secondary).
+ Quarterfinals and semifinals: summed official team score; cutoff ties require manual resolution.
  Finals: summed official team score across all 9 final battles.
  Individual: summed official player score across all imported UBWC battles.
 */
