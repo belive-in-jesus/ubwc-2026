@@ -58,14 +58,6 @@ async function tournamentInfo(id) {
   return requestJson(API + "/tournament/" + encodeURIComponent(id));
 }
 
-async function tournamentTeams(id) {
-  const data = await requestJson(API + "/tournament/" + encodeURIComponent(id) + "/teams");
-  if (!Array.isArray(data.teams)) {
-    throw new Error("Lichess team standings response is invalid for " + id + ".");
-  }
-  return data.teams;
-}
-
 function teamIdsFromInfo(info) {
   const raw = info?.teamBattle?.teams;
   if (Array.isArray(raw)) return raw.map(String).sort();
@@ -158,15 +150,15 @@ async function inspectTarget(project, stage, part) {
     );
   }
 
-  const configuredLeaders = part.nbLeaders ??
-    info?.teamBattle?.nbLeaders ??
-    project.tournaments.format?.teamBattleNbLeaders;
-  const nbLeaders = Number(configuredLeaders);
+  const nbLeaders = Number(info?.teamBattle?.nbLeaders);
   if (!Number.isInteger(nbLeaders) || nbLeaders < 1) {
     throw new Error(
-      "Cannot safely preserve nbLeaders for " + part.id +
-      ". Set it per tournament in data/tournaments.json or set format.teamBattleNbLeaders."
+      "Lichess did not expose a valid existing nbLeaders value for " + part.id +
+      ". The current setting cannot be preserved safely, so no change will be made."
     );
+  }
+  if (part.nbLeaders !== undefined && Number(part.nbLeaders) !== nbLeaders) {
+    throw new Error("Configured nbLeaders does not match the existing Lichess value for " + part.id + ".");
   }
 
   if (!info?.teamBattle || !Array.isArray(info.teamBattle.teams)) {
@@ -254,8 +246,8 @@ async function updateOneTarget(target, nextIds) {
       " team list changed after preflight. Stop for organizer review."
     );
   }
-  const latestLeaders = Number(latestInfo?.teamBattle?.nbLeaders ?? target.nbLeaders);
-  if (latestLeaders !== target.nbLeaders) {
+  const latestLeaders = Number(latestInfo?.teamBattle?.nbLeaders);
+  if (!Number.isInteger(latestLeaders) || latestLeaders !== target.nbLeaders) {
     throw new Error(
       "nbLeaders changed after preflight for " + target.id +
       ". Stop rather than overwrite a changed setting."
@@ -276,10 +268,13 @@ async function updateOneTarget(target, nextIds) {
   });
   await sleep(350);
   const verifyInfo = await tournamentInfo(target.id);
-  let verifiedIds = teamIdsFromInfo(verifyInfo);
-  if (verifiedIds === null) {
-    verifiedIds = (await tournamentTeams(target.id)).map(row => String(row.id || "")).filter(Boolean);
+  if (!Array.isArray(verifyInfo?.teamBattle?.teams) ||
+      Number(verifyInfo?.teamBattle?.nbLeaders) !== target.nbLeaders) {
+    throw new Error(
+      "Post-update verification could not confirm the existing Team Battle settings for " + target.id + "."
+    );
   }
+  const verifiedIds = teamIdsFromInfo(verifyInfo);
   if (!sameIds(verifiedIds, nextIds)) {
     throw new Error(
       "Post-update verification failed for " + target.id +
