@@ -95,6 +95,10 @@
         { id: "086csWSG", name: "TEST Battle 3", url: "https://lichess.org/tournament/086csWSG" }
       ]
     }];
+    // The test-only schedule/results replace the loaded production objects;
+    // rebuild the engine once more so it binds to this isolated in-memory test data.
+    window.UBWCEngine = window.createUBWCEngine();
+    engine = window.UBWCEngine;
     const stages = data.tournaments.schedule || [];
     document.getElementById("stats").innerHTML = [
       ["IMPORTED", data.results.battles.length, "Battles with saved results"],
