@@ -19,18 +19,23 @@ loadUBWCData().then(engine => {
     status.textContent = `${imported} of ${allBattles.length} Battles imported`;
 
     const currentStage = stages.find(stage => stage.id === stageId);
-    const stageImports = battleStatus.find(stage => stage.stageId === stageId)?.battles || [];
     const stageComplete = rows.length > 0 && rows.every(row => row.stageResultsComplete);
     const advance = currentStage?.advance;
+    const isQualifier = !isFinalOverall && (
+      currentStage?.advancementMetric === "adjustedAveragePlacement" || /^qualifier/.test(stageId)
+    );
+    const usesScoreRanking = !isFinalOverall && !isQualifier;
 
     const headings = document.querySelectorAll("#standings-table thead th");
     headings[2].textContent = isFinalOverall ? "Final day scores" : "Battle placements";
-    headings[3].textContent = isFinalOverall ? "Battles recorded" : "Played average";
+    headings[3].textContent = isFinalOverall
+      ? "Battles recorded"
+      : (usesScoreRanking ? "Battles played" : "Played average");
     const usesMissingBattlePenalty = currentStage?.missingBattlePolicy === "zero-score-last-place-plus-one";
-    headings[4].textContent = !stageComplete
-      ? "Provisional average"
-      : (usesMissingBattlePenalty ? "Adjusted average" : "Average placement");
-    headings[4].hidden = isFinalOverall;
+    headings[4].textContent = isQualifier
+      ? (stageComplete ? "Adjusted average" : "Provisional adjusted average")
+      : "Adjusted average";
+    headings[4].hidden = isFinalOverall || usesScoreRanking;
     headings[5].textContent = isFinalOverall ? "Total team score" : "Total Lichess score";
     headings[6].textContent = isFinalOverall ? "Progress" : "Current outlook";
 
@@ -42,9 +47,9 @@ loadUBWCData().then(engine => {
           }).join("<br>")
         : (row.battlePlacements || row.placements).map(value => value == null ? "—" : value).join(", ");
 
-      const adjustedAverageCell = isFinalOverall
-        ? ""
-        : `<td>${row.adjustedAveragePlacement.toFixed(2)}</td>`;
+      const adjustedAverageCell = isQualifier
+        ? `<td>${row.adjustedAveragePlacement.toFixed(2)}</td>`
+        : "";
 
       let outlook = "";
       let outlookClass = "";
@@ -75,12 +80,12 @@ loadUBWCData().then(engine => {
         <td>${row.rank}</td>
         <td>${escapeHtml(row.team)}</td>
         <td>${detail || "—"}</td>
-        <td>${isFinalOverall ? row.battles : row.averagePlacement.toFixed(2)}</td>
+        <td>${isFinalOverall || usesScoreRanking ? row.battles : row.averagePlacement.toFixed(2)}</td>
         ${adjustedAverageCell}
         <td>${Number(row.score).toLocaleString()}</td>
         <td><span class="outlook-pill ${outlookClass}">${escapeHtml(outlook)}</span><small class="outlook-progress">${escapeHtml(progress)}</small></td>
       </tr>`;
-    }).join("") : `<tr><td colspan="${isFinalOverall ? 6 : 7}">No results imported for this stage yet.</td></tr>`;
+    }).join("") : `<tr><td colspan="${isFinalOverall || usesScoreRanking ? 6 : 7}">No results imported for this stage yet.</td></tr>`;
   }
 
   function escapeHtml(value) {
