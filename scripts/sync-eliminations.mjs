@@ -18,6 +18,9 @@ const APPLY = process.argv.includes("--apply");
 const INITIALIZE_MASTER = process.argv.includes("--initialize-master-roster");
 const API = (process.env.LICHESS_API_BASE || "https://lichess.org/api").replace(/\/+$/, "");
 const TOKEN = process.env.LICHESS_TOKEN || "";
+// Every target must still be comfortably in the future before a roster batch starts.
+const PREFLIGHT_MIN_SECONDS_TO_START = 10 * 60;
+const WRITE_MIN_SECONDS_TO_START = 60;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function requestJson(url, options = {}) {
@@ -164,10 +167,12 @@ async function inspectTarget(project, stage, part) {
     throw new Error("Target tournament " + part.id + " is already finished.");
   }
   const seconds = secondsUntilStart(info);
-  if (!Number.isFinite(seconds) || seconds <= 60) {
+  if (!Number.isFinite(seconds) || seconds <= PREFLIGHT_MIN_SECONDS_TO_START) {
     throw new Error(
       "Target tournament " + part.id +
-      " is not safely in the future (secondsToStart=" + String(info.secondsToStart) + ")."
+      " is inside the " + Math.round(PREFLIGHT_MIN_SECONDS_TO_START / 60) +
+      "-minute pre-start safety window (secondsToStart=" + String(info.secondsToStart) + "). " +
+      "No roster batch will start this close to the Battle."
     );
   }
 
@@ -234,7 +239,7 @@ async function updateOneTarget(target, nextIds) {
     throw new Error("Target tournament " + target.id + " finished after preflight.");
   }
   const latestSeconds = secondsUntilStart(latestInfo);
-  if (!Number.isFinite(latestSeconds) || latestSeconds <= 60) {
+  if (!Number.isFinite(latestSeconds) || latestSeconds <= WRITE_MIN_SECONDS_TO_START) {
     throw new Error(
       "Target tournament " + target.id +
       " is no longer safely in the future (secondsToStart=" +
@@ -350,12 +355,40 @@ async function verifyMasterRosterApproval(project) {
   const source = readExistingTeamBattleConfig(sourceInfo);
   if (!source) throw new Error("The master-roster source is not a readable existing Team Battle.");
   const sourceIds = sortedIds(source.teamIds);
+  if (sourceIds.length < 20) {
+    throw new Error("The source tournament returned an unexpectedly small team list (" + sourceIds.length + ").");
+  }
+
+  // Part 1 is the complete source of truth. Placeholder lists on other Battles
+  // are overwritten; no team is subtracted from the Part 1 source list.
+  if (approval.sourceMode === "full-source-roster") {
+    const excludedIds = Array.isArray(approval.excludedTeamIds)
+      ? approval.excludedTeamIds.map(String)
+      : [];
+    if (excludedIds.length) {
+      throw new Error("full-source-roster mode must not exclude any teams from Part 1.");
+    }
+    if (Array.isArray(approval.sourceTeamIds) && approval.sourceTeamIds.length &&
+        !sameIds(approval.sourceTeamIds, sourceIds)) {
+      throw new Error("Stored source team IDs no longer match live Part 1. Re-review before syncing.");
+    }
+    if (Array.isArray(approval.teamIds) && approval.teamIds.length &&
+        !sameIds(approval.teamIds, sourceIds)) {
+      throw new Error("The approved master roster must be the complete Part 1 team list.");
+    }
+    if (approval.sourceFingerprint &&
+        approval.sourceFingerprint !== fingerprintTeamIds(sourceIds)) {
+      throw new Error("The Part 1 source fingerprint changed. Re-review before syncing.");
+    }
+    return { sourceIds, excludedIds: [], teamIds: sourceIds, sourceInfo };
+  }
+
+  // Backward-compatible path for older manually prepared approvals.
   if (!Array.isArray(approval.sourceTeamIds) ||
       !sameIds(approval.sourceTeamIds, sourceIds) ||
       approval.sourceFingerprint !== fingerprintTeamIds(sourceIds)) {
     throw new Error("Master-roster source IDs or fingerprint do not match live Lichess data. Re-run the preview.");
   }
-
   const excludedIds = Array.isArray(approval.excludedTeamIds)
     ? approval.excludedTeamIds.map(String)
     : [];
@@ -370,7 +403,6 @@ async function verifyMasterRosterApproval(project) {
   if (expectedPool.length < 20) throw new Error("The approved master roster is unexpectedly small.");
   return { sourceIds, excludedIds: sortedIds(excludedIds), teamIds: expectedPool, sourceInfo };
 }
-
 async function initializeMasterRoster(project, state) {
   if (state.masterRoster?.status === "completed") {
     console.log("Master roster was already initialized; no initial roster write is repeated.");
@@ -382,6 +414,8 @@ async function initializeMasterRoster(project, state) {
 
   const timestamp = new Date().toISOString();
   state.masterRoster.status = "completed";
+  state.masterRoster.sourceTeamIds = approved.sourceIds;
+  state.masterRoster.excludedTeamIds = approved.excludedIds;
   state.masterRoster.teamIds = approved.teamIds;
   state.masterRoster.sourceFingerprint = fingerprintTeamIds(approved.sourceIds);
   state.masterRoster.completedAt = timestamp;
@@ -393,12 +427,16 @@ async function initializeMasterRoster(project, state) {
     sourceTournamentId: state.masterRoster.sourceTournamentId,
     sourceTeamIds: approved.sourceIds,
     excludedPlaceholderTeamIds: approved.excludedIds,
+    replacedPlaceholderBattles: result.targets
+      .filter(target => !sameIds(target.currentIds, approved.teamIds))
+      .map(target => ({ tournamentId: target.id, previousTeamIds: target.currentIds })),
     activeTeamIds: approved.teamIds,
     tournamentIds: result.targets.map(target => target.id)
   });
   console.log(
-    "COMPLETED: initialized " + approved.teamIds.length +
-    " eligible teams across all 21 existing Battles."
+    "COMPLETED: copied the full " + approved.teamIds.length +
+    "-team list from 1st Qualifier Part 1 to all 21 existing Battles. " +
+    "Placeholder lists were replaced; no source teams were excluded."
   );
   return true;
 }
@@ -416,14 +454,15 @@ async function run() {
   }
 
   if (!state.masterRoster || state.masterRoster.status !== "completed") {
-    if (!INITIALIZE_MASTER) {
-      console.log("WAITING: the approved 161-team master roster has not yet been initialized. Run the master-roster preview, approve it, then use initialize-master-roster.");
+    if (!INITIALIZE_MASTER && state.masterRoster?.approved !== true) {
+      console.log("WAITING: the full Part 1 master roster has not been approved in data/elimination.json.");
       return;
     }
     if (!APPLY) {
-      console.log("WAITING: master-roster initialization is only allowed with the explicit apply action.");
+      console.log("WAITING: the approved master roster is ready, but roster changes require an apply run.");
       return;
     }
+    console.log("INITIALIZING: applying the complete 1st Qualifier Part 1 team list to all existing Battles.");
     changed = await initializeMasterRoster(project, state);
     await persistStateIfNeeded(state, changed);
     return;

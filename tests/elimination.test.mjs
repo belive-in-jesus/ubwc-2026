@@ -71,8 +71,15 @@ assert.doesNotMatch(
 );
 
 assert.match(synchronizerSource, /--initialize-master-roster/);
+assert.match(synchronizerSource, /sourceMode === "full-source-roster"/);
+assert.match(synchronizerSource, /teamIds: sourceIds/);
+assert.match(synchronizerSource, /PREFLIGHT_MIN_SECONDS_TO_START/);
+assert.match(synchronizerSource, /INITIALIZING: applying the complete 1st Qualifier Part 1 team list/);
 assert.match(synchronizerSource, /first-qualifier-exclusion/);
 assert.match(synchronizerSource, /computeQualifier2EligibleTeamIds/);
+const inspectorSource = await readFile(new URL("../scripts/inspect-master-roster.mjs", import.meta.url), "utf8");
+assert.match(inspectorSource, /const suggestedExcludedTeamIds = \[\]/);
+assert.match(inspectorSource, /masterTeamIds = source\.teamIds\.slice\(\)\.sort\(\)/);
 
 const schedule = {
   schedule: [

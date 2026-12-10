@@ -2,14 +2,15 @@
   "schemaVersion": 1,
   "masterRoster": {
     "status": "pending",
-    "approved": false,
+    "approved": true,
+    "sourceMode": "full-source-roster",
     "sourceTournamentId": "rxkv3IfU",
     "sourceTeamIds": [],
     "excludedTeamIds": [],
     "teamIds": [],
     "sourceFingerprint": "",
-    "approvedBy": "",
-    "approvedAt": "",
+    "approvedBy": "Nathanael01",
+    "approvedAt": "2026-12-10T16:49:00+01:00",
     "completedAt": "",
     "synchronizedTournamentIds": []
   },

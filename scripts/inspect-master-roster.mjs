@@ -52,39 +52,18 @@ async function main() {
   }
 
   const smallTargets = inspected.filter(item => item.id !== SOURCE_ID && item.teamIds.length <= 10);
-  const counts = new Map();
-  for (const target of smallTargets) {
-    for (const teamId of target.teamIds) counts.set(teamId, (counts.get(teamId) || 0) + 1);
-  }
-  const commonSmallListIds = [...counts.entries()]
-    .filter(([, count]) => count === smallTargets.length && smallTargets.length > 0)
-    .map(([teamId]) => teamId)
-    .sort();
   const sourceSet = new Set(source.teamIds);
-  const placeholderCandidates = commonSmallListIds.filter(id => sourceSet.has(id));
-  const suggestedExcludedTeamIds = placeholderCandidates.length === 2 ? placeholderCandidates : [];
-  const excludedSet = new Set(suggestedExcludedTeamIds);
-  const masterTeamIds = source.teamIds.filter(id => !excludedSet.has(id)).sort();
+  // All other current lists are placeholders and must be replaced wholesale.
+  // Never subtract a source team merely because its ID appears in a placeholder list.
+  const suggestedExcludedTeamIds = [];
+  const masterTeamIds = source.teamIds.slice().sort();
 
   console.log("MASTER ROSTER PREVIEW — READ ONLY");
   console.log("No Lichess team list was modified.");
   console.log("Source: 1st UBWC Qualifier / Part 1 (" + SOURCE_ID + ") — " + source.teamIds.length + " teams");
   console.log("Other small placeholder lists inspected: " + smallTargets.length);
-  console.log("Common team IDs in those small lists:");
-  for (const id of commonSmallListIds) {
-    const row = smallTargets[0]?.roster.find(team => team.id === id);
-    console.log("  " + id + " | " + (row?.name || id) + (sourceSet.has(id) ? " | also in master roster" : " | not in master roster"));
-  }
-  console.log("Common placeholder candidates also present in the 161-team master list:");
-  for (const id of placeholderCandidates) {
-    const row = source.roster.find(team => team.id === id);
-    console.log("  " + id + " | " + (row?.name || id));
-  }
-  if (placeholderCandidates.length !== 2) {
-    console.log("NOTE: exactly two shared placeholder candidates were not identified automatically. Review the small-list teams and set excludedTeamIds manually.");
-  } else {
-    console.log("Two shared placeholder teams detected and proposed for exclusion.");
-  }
+  console.log("PLACEHOLDER HANDLING: all other Battle lists will be replaced by the complete source list.");
+  console.log("No team is excluded from the Part 1 source roster.");
 
   console.log("\nSOURCE TEAM LIST (ID | NAME)");
   for (const row of source.roster) console.log("  " + row.id + " | " + row.name);
@@ -104,6 +83,7 @@ async function main() {
   const proposal = {
     status: "pending",
     approved: false,
+    sourceMode: "full-source-roster",
     sourceTournamentId: SOURCE_ID,
     sourceTeamIds: source.teamIds,
     excludedTeamIds: suggestedExcludedTeamIds,

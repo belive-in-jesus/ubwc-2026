@@ -63,10 +63,11 @@ The pre-join roster is managed in stages. All 21 existing Battles receive one sh
 
 ### Initial master roster
 
-- The source is **1st UBWC Qualifier — Part 1** (`rxkv3IfU`), which currently has the intended 161-team list.
-- Run **UBWC automatic team eliminations → Run workflow → master-roster-preview**. This read-only audit lists source teams, inspects the other 20 Battles and identifies the two common placeholder teams when their IDs can be confirmed from the existing small rosters.
-- Review the proposed `masterRoster` object in the log. Copy it into `data/elimination.json`, confirm the excluded placeholder IDs, set `approved=true`, and enter the real organizer name and approval timestamp.
-- Run **initialize-master-roster** once. It copies the approved master list (normally 159 teams after excluding the two placeholders) to all 21 existing Battles. It preserves each Battle's current `nbLeaders` and verifies every update. No tournament is created.
+- The source of truth is **1st UBWC Qualifier — Part 1** (`rxkv3IfU`). Its complete configured team list is authoritative (currently expected to contain 161 teams).
+- The two placeholder entries on the other 20 Battles are replaced by this complete source list. **No team is subtracted from Part 1**, even if a placeholder ID happens to appear there.
+- The initial roster is approved in `data/elimination.json` as `sourceMode: "full-source-roster"`. The first scheduled or push-triggered apply run reads the live Part 1 team IDs, checks all 21 existing Battles, and synchronizes the exact same list to them.
+- The read-only **master-roster-preview** mode remains available for an audit. It reports the source list and current differences but does not modify Lichess.
+- The initial synchronization preserves each Battle's current `nbLeaders`, verifies every updated list against Lichess, and records the previous placeholder lists in the elimination audit log. No tournament is created or replaced.
 
 ### Qualifier 1 → Qualifier 2
 
@@ -91,7 +92,7 @@ After all three Battles of the second qualifier are imported and confirmed finis
 - Both stages use the combined official team score across all three Battles. A tie at the qualification boundary, incomplete results, unexpected roster, changed result fingerprint or started target tournament stops the operation for manual review.
 - Successful transitions remove eliminated teams from every future Battle, not just the next stage. Lichess removes pre-joined players who selected a team that is no longer eligible. Players can then rejoin with a remaining team.
 
-The workflow checks every five minutes and after relevant result or configuration commits. GitHub scheduled workflows can be delayed; this is not a second-accurate trigger. Initial master-list creation is manual and explicitly approved. Subsequent result-driven changes are automatically applied only after their corresponding manual approval gates.
+The workflow checks every five minutes and after relevant result or configuration commits. GitHub scheduled workflows can be delayed; this is not a second-accurate trigger. Each roster batch first checks every target Battle and starts only when all targets are more than ten minutes from their scheduled start. The synchronizer stops rather than risk updating a Battle that is about to begin. Subsequent result-driven changes are automatically applied only after their corresponding manual approval gates.
 
 
 ### Existing Battles only — no tournament creation
