@@ -218,9 +218,13 @@ for (const stage of schedule.schedule.filter(item => /^finals-day-/.test(item.id
       stage: stage.id,
       teamResults: [
         {teamId:"finalA",teamName:"Final A",placement:2,score:10},
-        {teamId:"finalB",teamName:"Final B",placement:1,score:6}
+        {teamId:"finalB",teamName:"Final B",placement:1,score:6},
+        {teamId:"finalC",teamName:"Final C",placement:3,score:10}
       ],
-      scores: []
+      scores: [
+        {account:"individualA",name:"Individual A",score:8},
+        {account:"individualB",name:"Individual B",score:8}
+      ]
     };
     assert.equal(engine.validateBattle(battle).length, 0);
     assert.equal(engine.saveImportedBattle(battle).ok, true);
@@ -231,6 +235,18 @@ assert.equal(finalRows[0].teamId, "finalA");
 assert.equal(finalRows.find(row => row.teamId === "finalA").score, 90);
 assert.equal(finalRows.find(row => row.teamId === "finalA").battles, 9);
 assert.equal(finalRows.find(row => row.teamId === "finalB").score, 54);
+assert.equal(finalRows.find(row => row.teamId === "finalA").rank, 1);
+assert.equal(finalRows.find(row => row.teamId === "finalC").rank, 1);
+assert.equal(finalRows.find(row => row.teamId === "finalA").tieForFirst, true);
+assert.equal(finalRows.find(row => row.teamId === "finalC").tieForFirst, true);
+assert.equal(finalRows.find(row => row.teamId === "finalB").rank, 3);
+
+const individualA = engine.individualTotals().find(row => row.account === "individuala");
+const individualB = engine.individualTotals().find(row => row.account === "individualb");
+assert.equal(individualA.score, 72);
+assert.equal(individualB.score, 72);
+assert.equal(individualA.rank, individualB.rank);
+assert.equal(individualA.tieForFirst, false);
 
 const alice = engine.individualTotals().find(row => row.account === "alice");
 assert.ok(alice);
@@ -281,6 +297,8 @@ console.log("PASS: first-qualifier teams are excluded from the second qualifier"
 console.log("PASS: quarterfinals rank by total official team score, not battle placements");
 console.log("PASS: semifinal cutoff ties are flagged for manual review");
 console.log("PASS: final team ranking sums all nine final Battles");
+console.log("PASS: a tie for the Team Champion title shares first place and is flagged for review");
+console.log("PASS: equal individual totals share the same competition rank");
 console.log("PASS: tie ordering, player-account aggregation and team switching");
 console.log("PASS: duplicate-account and invalid-placement rejection");
 console.log("PASS: the standing engine is rebuilt after asynchronously loaded website data");
