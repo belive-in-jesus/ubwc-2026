@@ -27,7 +27,26 @@ const window = {
   }
 };
 const source = await fs.readFile("js/engine.js", "utf8");
-vm.runInNewContext(source, { window });
+const reloadedData = {
+  "./data/config.json": {},
+  "./data/teams.json": { teams: [] },
+  "./data/players.json": { players: [] },
+  "./data/results.json": { schemaVersion: 3, battles: [] },
+  "./data/tournaments.json": {
+    schedule: [{
+      id: "test-qualifier",
+      name: "Loaded test qualifier",
+      parts: [{id:"test-battle-1"},{id:"test-battle-2"},{id:"test-battle-3"}]
+    }]
+  }
+};
+vm.runInNewContext(source, {
+  window,
+  fetch: async url => ({
+    ok: true,
+    json: async () => reloadedData[url]
+  })
+});
 const engine = window.UBWCEngine;
 
 const fixtures = [
@@ -153,6 +172,20 @@ const invalidScheduledBattle = {
 };
 assert.ok(engine.validateBattle(invalidScheduledBattle).some(error => error.includes("not scheduled")));
 
+// Loading the website data must rebuild the engine so it uses the newly loaded schedule/results.
+const engineBeforeDataLoad = window.UBWCEngine;
+await window.loadUBWCData();
+assert.notEqual(window.UBWCEngine, engineBeforeDataLoad);
+const loadedFixtureBattle = {
+  id: "test-battle-1",
+  stage: "test-qualifier",
+  teamResults: [{teamId:"loaded-team",teamName:"Loaded team",placement:1,score:42}],
+  scores: [{account:"loaded-player",name:"Loaded player",teamId:"loaded-team",score:42}]
+};
+assert.equal(window.UBWCEngine.validateBattle(loadedFixtureBattle).length, 0);
+assert.equal(window.UBWCEngine.saveImportedBattle(loadedFixtureBattle).ok, true);
+assert.equal(window.UBWCEngine.stageResultStatus("test-qualifier").imported, 1);
+
 console.log("PASS: battle validation and scheduled tournament ID checks");
 console.log("PASS: provisional standings do not penalize results not imported yet");
 console.log("PASS: completed qualifier uses last-place-plus-one penalty for missed Battles");
@@ -160,3 +193,4 @@ console.log("PASS: teams with one or two Battles remain eligible but do not get 
 console.log("PASS: first-qualifier teams are excluded from the second qualifier");
 console.log("PASS: tie ordering, player-account aggregation and team switching");
 console.log("PASS: duplicate-account and invalid-placement rejection");
+console.log("PASS: the standing engine is rebuilt after asynchronously loaded website data");
