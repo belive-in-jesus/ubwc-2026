@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organizer Import Test — UBWC 2026</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<header class="site-header"><div class="container nav-wrap"><a class="brand" href="./index.html"><span>UBWC</span><small>2026</small></a><button class="nav-toggle" aria-expanded="false" aria-label="Toggle navigation">☰</button><nav id="main-nav"><a href="./index.html">Home</a><a href="./schedule.html">Schedule</a><a href="./standings.html">Standings</a><a href="./players.html">Players</a><a href="./rules.html">Rules</a><a class="active" href="./organizer.html">Organizer tools</a></nav></div></header>
+<main>
+<section class="page-hero"><div class="container"><p class="eyebrow">ORGANIZER TOOLS · TEST MODE</p><h1>Test the daily results import.</h1><p>Practice the three-Battle import flow with archived test tournaments. This page is isolated from official UBWC results.</p></div></section>
+<section class="section"><div class="container">
+<div class="notice"><strong>TEST MODE ONLY</strong><span>This page uses three archived test tournaments and an empty in-memory results file. It cannot change Lichess team lists or publish official UBWC results. The downloaded file is for testing only and must never replace data/results.json.</span></div>
+<div class="card-grid" id="stats"></div>
+
+<h2>1. Import a complete stage</h2>
+<p class="muted">Only the test qualifier is available. The three links below are fixed test fixtures and are not official UBWC Battles.</p>
+<div class="form-group">
+  <label for="stage-select">Stage</label>
+  <select id="stage-select"></select>
+</div>
+<div id="battle-links" class="form-group"></div>
+<div class="hero-actions">
+  <button class="button primary" id="fetch-stage" type="button">Fetch and validate all 3 Battles</button>
+  <button class="button" id="download-results" type="button" disabled>Download TEST-ONLY file</button>
+</div>
+<p id="import-feedback" class="notice" role="status" aria-live="polite">Select a stage to begin.</p>
+<div id="preview" class="table-wrap" aria-live="polite"></div>
+
+<h2>2. Imported Battles</h2>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Battle</th><th>Import status</th></tr></thead><tbody id="imports-body"><tr><td colspan="3">Loading…</td></tr></tbody></table></div>
+
+<details class="section-details">
+  <summary><strong>Manual fallback: import one Battle as JSON</strong></summary>
+  <p class="muted">Use this only if the automatic Lichess fetch is unavailable. The JSON structure must match the format described below.</p>
+  <textarea id="battle-json" rows="12" spellcheck="false" placeholder='{
+  "id": "rxkv3IfU",
+  "stage": "qualifier-1",
+  "teamResults": [
+    { "teamId": "team-id", "teamName": "Team name", "placement": 1, "score": 12345 }
+  ],
+  "scores": [
+    { "account": "lichess-username", "name": "Player", "teamId": "team-id", "score": 1234 }
+  ]
+}'></textarea>
+  <div class="hero-actions"><button class="button" id="validate-manual" type="button">Validate and add this Battle</button></div>
+</details>
+
+<h2>3. Test notes</h2>
+<ul>
+  <li>For the two Qualifiers, the Played average uses only Battles in which a team has an official team result.</li>
+  <li>Until all three Battle results are imported, qualification rankings remain provisional and no missing-Battle placement penalty is applied.</li>
+  <li>Once all three results are imported, a missed Battle contributes 0 official team score and receives an adjusted placement one place below the last officially ranked team in that Battle. Missing a Battle does not automatically disqualify a team.</li>
+  <li>The Adjusted average, including any missing-Battle penalties, is used for the final qualifier ranking; total official team score is the tie-breaker.</li>
+  <li>Official team scores are summed across the stage. Player scores are summed by Lichess account.</li>
+  <li>Player team labels are matched from Lichess team rosters when available; unmatched or conflicting rows are flagged in the preview and are not assigned to a team.</li>
+  <li>The export is named <code>TEST-ONLY-results.json</code>. Do not upload it to GitHub or use it as official UBWC data.</li>
+</ul>
+<p class="muted">No Lichess password or API token is used. The page reads public results only. All test imports are kept in memory in this browser tab; nothing is sent to the UBWC repository.</p>
+</div></section>
+</main>
+<footer><div class="container footer-wrap"><div><strong>UBWC 2026</strong><span>Organizer tools — TEST MODE</span></div><span>Daily results preparation</span></div><div class="container site-credit">Website made via Vibecoding</div></footer>
+<script src="./js/app.js"></script><script src="./js/engine.js"></script>
+<script>
+(async function() {
+  const feedback = document.getElementById("import-feedback");
+  const download = document.getElementById("download-results");
+  const tbody = document.getElementById("imports-body");
+  const fetchButton = document.getElementById("fetch-stage");
+  const stageSelect = document.getElementById("stage-select");
+  const linksContainer = document.getElementById("battle-links");
+  const preview = document.getElementById("preview");
+  const manualInput = document.getElementById("battle-json");
+  let engine;
+  let output = null;
+  let candidateBattles = [];
+
+  try {
+    await loadUBWCData();
+    engine = window.UBWCEngine;
+    const data = window.UBWC_DATA;
+    const sourceQualifier = (data.tournaments.schedule || []).find(stage => stage.id === "qualifier-1");
+    if (!sourceQualifier) throw new Error("The official qualifier-1 stage is missing from the test configuration.");
+
+    // Isolate this page from production results. Only the three test fixtures below are accepted.
+    data.results = { schemaVersion: 3, battles: [] };
+    data.tournaments.schedule = [{
+      ...sourceQualifier,
+      name: "TEST — Archived qualifier fixtures",
+      parts: [
+        { id: "0WhJt0EZ", name: "TEST Battle 1", url: "https://lichess.org/tournament/0WhJt0EZ" },
+        { id: "WpHmULYT", name: "TEST Battle 2", url: "https://lichess.org/tournament/WpHmULYT" },
+        { id: "086csWSG", name: "TEST Battle 3", url: "https://lichess.org/tournament/086csWSG" }
+      ]
+    }];
+    const stages = data.tournaments.schedule || [];
+    document.getElementById("stats").innerHTML = [
+      ["IMPORTED", data.results.battles.length, "Battles with saved results"],
+      ["TOTAL", stages.reduce((sum, stage) => sum + (stage.parts || []).length, 0), "Scheduled Lichess Battles"],
+      ["TEAMS", data.teams.length, "Team records"]
+    ].map(item => '<article class="team-card"><div class="rank">'+item[0]+'</div><h3>'+item[1]+'</h3><p>'+item[2]+'</p></article>').join("");
+
+    stageSelect.innerHTML = stages.map(stage =>
+      '<option value="'+escapeHtml(stage.id)+'">'+escapeHtml(stage.name)+'</option>'
+    ).join("");
+    stageSelect.addEventListener("change", renderStageLinks);
+    renderStageLinks();
+    renderImports();
+  } catch (error) {
+    feedback.textContent = "Could not load the current UBWC data. Check the website files and try again.";
+    fetchButton.disabled = true;
+    return;
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
+
+  function renderStageLinks() {
+    const stage = (window.UBWC_DATA.tournaments.schedule || []).find(item => item.id === stageSelect.value);
+    const parts = stage?.parts || [];
+    linksContainer.innerHTML = parts.map((part, index) =>
+      '<div style="margin:0 0 12px"><label for="battle-link-'+index+'">'+escapeHtml(part.name)+' · '+escapeHtml(part.id)+'</label>'+
+      '<input id="battle-link-'+index+'" type="url" value="'+escapeHtml(part.url || ('https://lichess.org/tournament/'+part.id))+'" placeholder="https://lichess.org/tournament/…"></div>'
+    ).join("");
+    preview.innerHTML = "";
+    candidateBattles = [];
+    output = null;
+    download.disabled = true;
+    feedback.textContent = "Links are ready. Fetch all scheduled Battles for this stage.";
+  }
+
+  function renderImports() {
+    const schedule = window.UBWC_DATA.tournaments.schedule || [];
+    tbody.innerHTML = schedule.flatMap(stage => (stage.parts || []).map(part =>
+      '<tr><td>'+escapeHtml(stage.name)+'</td><td>'+escapeHtml(part.name)+' · '+escapeHtml(part.id)+'</td><td>'+
+      (window.UBWC_DATA.results.battles.some(b => b.id === part.id) ? "Imported" : "Waiting")+'</td></tr>'
+    )).join("");
+  }
+
+  function tournamentIdFromUrl(value) {
+    let url;
+    try { url = new URL(value.trim()); } catch { throw new Error("Please enter a valid Lichess tournament URL."); }
+    if (url.hostname !== "lichess.org" && url.hostname !== "www.lichess.org")
+      throw new Error("Only links from lichess.org are accepted.");
+    const match = url.pathname.match(/^\/tournament\/([A-Za-z0-9]+)\/?$/);
+    if (!match) throw new Error("The link must look like https://lichess.org/tournament/TOURNAMENT_ID.");
+    return match[1];
+  }
+
+  async function fetchJson(url) {
+    const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+    if (!response.ok) throw new Error("Lichess returned HTTP "+response.status+" for "+url);
+    return response.json();
+  }
+
+  async function fetchNdjson(url) {
+    const response = await fetch(url, { headers: { Accept: "application/x-ndjson" }, cache: "no-store" });
+    if (!response.ok) throw new Error("Lichess returned HTTP "+response.status+" for "+url);
+    const body = await response.text();
+    return body.split(/\r?\n/).filter(Boolean).map((line, index) => {
+      try { return JSON.parse(line); }
+      catch { throw new Error("Invalid player-results data at line "+(index + 1)+"."); }
+    });
+  }
+
+  function normalizeTeamId(value, aliases) {
+    const key = String(value || "").trim().toLowerCase();
+    return aliases.get(key) || "";
+  }
+
+  function normalizeAccount(value) {
+    return String(value || "").trim().replace(/^@/, "").toLowerCase();
+  }
+
+  async function fetchBattle(part, stageId, suppliedUrl) {
+    const id = tournamentIdFromUrl(suppliedUrl);
+    if (id !== part.id) throw new Error(part.name+": link ID "+id+" does not match scheduled ID "+part.id+".");
+    const base = "https://lichess.org/api/tournament/"+id;
+    const teamPayload = await fetchJson(base+"/teams");
+    const teamRows = Array.isArray(teamPayload.teams) ? teamPayload.teams : [];
+    if (!teamRows.length) throw new Error(part.name+": Lichess returned no team standings. The tournament may not be finished yet.");
+
+    const aliases = new Map();
+    const teamMembers = new Map();
+    for (const team of teamRows) {
+      if (!team.id || !Number.isInteger(Number(team.rank)) || Number(team.rank) < 1 ||
+          !Number.isFinite(Number(team.score)) || Number(team.score) < 0)
+        throw new Error(part.name+": unexpected team standings data from Lichess.");
+      aliases.set(String(team.id).trim().toLowerCase(), String(team.id));
+      if (team.name) aliases.set(String(team.name).trim().toLowerCase(), String(team.id));
+
+      // The team standings endpoint also includes a player list for each team.
+      // Use it as a fallback because the player-results "team" field is optional.
+      for (const member of (Array.isArray(team.players) ? team.players : [])) {
+        const user = member?.user || {};
+        const account = normalizeAccount(user.id || user.name);
+        if (!account) continue;
+        if (!teamMembers.has(account)) teamMembers.set(account, String(team.id));
+        else if (teamMembers.get(account) !== String(team.id)) teamMembers.set(account, null);
+      }
+    }
+
+    const playerRows = await fetchNdjson(base+"/results");
+    if (!playerRows.length) throw new Error(part.name+": Lichess returned no player results. Check that the tournament has ended.");
+    const battle = {
+      id,
+      stage: stageId,
+      teamResults: teamRows.map(team => ({
+        teamId: String(team.id),
+        teamName: String(team.name || team.id),
+        placement: Number(team.rank),
+        score: Number(team.score)
+      })),
+      scores: playerRows.map(player => {
+        const account = String(player.username || "");
+        const resultTeamId = normalizeTeamId(player.team, aliases);
+        const rosterTeamId = teamMembers.get(normalizeAccount(account)) || "";
+        // A conflict is left blank for manual review instead of assigning the wrong team.
+        const teamId = resultTeamId && rosterTeamId && resultTeamId !== rosterTeamId
+          ? ""
+          : (rosterTeamId || resultTeamId);
+        return {
+          account,
+          name: account,
+          teamId,
+          score: Number(player.score)
+        };
+      })
+    };
+    const errors = engine.validateBattle(battle);
+    if (errors.length) throw new Error(part.name+": "+errors.join(" "));
+    return battle;
+  }
+
+  function showPreview(battles) {
+    const teamCount = battles.reduce((sum, battle) => sum + battle.teamResults.length, 0);
+    const playerCount = battles.reduce((sum, battle) => sum + battle.scores.length, 0);
+    const mappedPlayers = battles.reduce((sum, battle) =>
+      sum + battle.scores.filter(player => player.teamId).length, 0);
+    const unmappedPlayers = playerCount - mappedPlayers;
+    const unmappedAccounts = battles.flatMap(battle =>
+      battle.scores.filter(player => !player.teamId).map(player => player.account || "(missing account)"));
+    const rows = battles.map(battle =>
+      '<tr><td>'+escapeHtml(battle.id)+'</td><td>'+battle.teamResults.length+'</td><td>'+battle.scores.length+'</td><td>'+
+      battle.scores.filter(player => player.teamId).length+'/'+battle.scores.length+'</td><td>Valid</td></tr>'
+    ).join("");
+    const mappingNote = unmappedPlayers
+      ? '<p class="notice"><strong>Team match review:</strong> '+unmappedPlayers+' player result row(s) have no unambiguous team match. Their individual scores are retained, but their team label will be blank. Check these accounts before approving the export.</p>'+
+        '<p><strong>Unmatched accounts:</strong> '+unmappedAccounts.slice(0, 20).map(escapeHtml).join(", ")+
+        (unmappedAccounts.length > 20 ? ' and '+(unmappedAccounts.length - 20)+' more.' : '')+'</p>'
+      : '<p><strong>Team match review:</strong> All player result rows have a team match.</p>';
+    preview.innerHTML = '<h3>Import preview</h3><p>'+battles.length+' Battles · '+teamCount+' team-result rows · '+playerCount+' player-result rows. Existing imports with the same IDs will be replaced.</p>'+
+      '<table><thead><tr><th>Tournament ID</th><th>Teams</th><th>Players</th><th>Team matches</th><th>Check</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      mappingNote+
+      '<p><strong>Review:</strong> Confirm that all three Battles are finished and the team/player counts look plausible. Download only after checking this preview.</p>';
+  }
+
+  fetchButton.addEventListener("click", async () => {
+    const stage = (window.UBWC_DATA.tournaments.schedule || []).find(item => item.id === stageSelect.value);
+    const parts = stage?.parts || [];
+    if (parts.length !== 3) {
+      feedback.textContent = "This stage does not contain exactly three scheduled Battles. Import is stopped.";
+      return;
+    }
+    fetchButton.disabled = true;
+    download.disabled = true;
+    output = null;
+    candidateBattles = [];
+    preview.innerHTML = "";
+    try {
+      const fetched = [];
+      for (let index = 0; index < parts.length; index++) {
+        feedback.textContent = "Fetching "+parts[index].name+" ("+(index + 1)+"/3)…";
+        const input = document.getElementById("battle-link-"+index);
+        fetched.push(await fetchBattle(parts[index], stage.id, input.value));
+      }
+      candidateBattles = fetched;
+      showPreview(fetched);
+      feedback.textContent = "All three Battles were fetched and passed structural validation. Review the preview, then prepare the export.";
+      const confirm = document.createElement("button");
+      confirm.type = "button";
+      confirm.className = "button primary";
+      confirm.textContent = "Approve test preview and prepare test export";
+      confirm.addEventListener("click", () => {
+        try {
+          for (const battle of candidateBattles) {
+            const result = engine.saveImportedBattle(battle);
+            if (!result.ok) throw new Error(result.errors.join(" "));
+          }
+          output = { schemaVersion: 3, battles: window.UBWC_DATA.results.battles };
+          download.disabled = false;
+          renderImports();
+          feedback.textContent = "Test preview approved. Download the TEST-ONLY file for inspection. Do not publish it.";
+          confirm.disabled = true;
+        } catch (error) {
+          output = null;
+          download.disabled = true;
+          feedback.textContent = "Could not prepare export: "+error.message;
+        }
+      });
+      preview.appendChild(confirm);
+    } catch (error) {
+      candidateBattles = [];
+      output = null;
+      feedback.textContent = "Import stopped: "+error.message+" No new data was added. Check the links and try again.";
+    } finally {
+      fetchButton.disabled = false;
+    }
+  });
+
+  document.getElementById("validate-manual").addEventListener("click", () => {
+    try {
+      const battle = JSON.parse(manualInput.value);
+      const stage = (window.UBWC_DATA.tournaments.schedule || []).find(item => item.id === battle.stage);
+      if (!stage || !(stage.parts || []).some(part => part.id === battle.id))
+        throw new Error("The Battle ID does not belong to the selected stage.");
+      const errors = engine.validateBattle(battle);
+      if (errors.length) throw new Error(errors.join(" "));
+      const result = engine.saveImportedBattle(battle);
+      if (!result.ok) throw new Error(result.errors.join(" "));
+      output = { schemaVersion: 3, battles: window.UBWC_DATA.results.battles };
+      download.disabled = false;
+      renderImports();
+      feedback.textContent = "Manual test Battle validated and added to the test export. Do not publish it.";
+    } catch (error) {
+      feedback.textContent = "Manual import not accepted: "+error.message;
+      output = null;
+      download.disabled = true;
+    }
+  });
+
+  download.addEventListener("click", () => {
+    if (!output) return;
+    const blob = new Blob([JSON.stringify(output, null, 2)+"\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "TEST-ONLY-results.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+})();
+</script>
+</body>
+</html>
