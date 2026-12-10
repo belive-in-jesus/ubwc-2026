@@ -59,9 +59,9 @@ For both qualifiers, a team may participate in one, two or all three Battles.
 
 ### Final scoring
 
-The Team Champion is decided by the combined official Lichess team score across all nine Final Battles. A missed Final Battle contributes zero team score.
+The Team Champion is decided by the combined official Lichess team score across all nine Final Battles. A missed Final Battle contributes zero team score. If teams tie for the highest total, they share first place in the provisional ranking and the result requires manual organizer review.
 
-The Individual Champion is decided by each player's combined official Lichess score across all imported official UBWC Battles, grouped by the normalized Lichess account.
+The Individual Champion is decided by each player's combined official Lichess score across all imported official UBWC Battles, grouped by the normalized Lichess account. Equal personal totals share the same competition rank; a tie for first requires manual organizer review.
 
 
 ## Team elimination and pre-joining
