@@ -50,11 +50,18 @@ For both qualifiers, a team may participate in one, two or all three Battles.
 - Qualification is ranked by adjusted average placement, then total official team score.
 - Missing a Battle does not automatically disqualify a team.
 
+### Quarterfinals and semifinals scoring
+
+- Quarterfinals and Semifinals are ranked by the sum of official Lichess team scores across the three Battles in the stage.
+- Battle placements are displayed for reference only; they are not an additional ranking criterion or tiebreak.
+- A missed Battle contributes zero team score.
+- A tie at the qualification boundary is held for manual organizer review; the engine does not decide the tied places automatically.
+
 ### Final scoring
 
-The Team Champion is decided by the combined official Lichess team score across all nine Final Battles.
+The Team Champion is decided by the combined official Lichess team score across all nine Final Battles. A missed Final Battle contributes zero team score.
 
-The Individual Champion is decided by each player's combined official Lichess score across all imported official UBWC Battles.
+The Individual Champion is decided by each player's combined official Lichess score across all imported official UBWC Battles, grouped by the normalized Lichess account.
 
 
 ## Team elimination and pre-joining
