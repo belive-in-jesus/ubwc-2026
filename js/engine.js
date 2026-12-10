@@ -7,7 +7,7 @@
  Finals: summed official team score across all 9 final battles.
  Individual: summed official player score across all imported UBWC battles.
 */
-window.UBWCEngine = (() => {
+window.createUBWCEngine = () => (() => {
   const cfg = window.UBWC_CONFIG || {};
   const data = window.UBWC_DATA || {};
   const teams = data.teams || [];
@@ -350,6 +350,7 @@ window.UBWCEngine = (() => {
     stageTeams, qualification, finalTeams, individualTotals
   };
 })();
+window.UBWCEngine = window.createUBWCEngine();
 
 window.loadUBWCData = async function() {
   const [config, teams, players, results, tournaments] = await Promise.all([
@@ -366,5 +367,8 @@ window.loadUBWCData = async function() {
     results: results || { battles: [] },
     tournaments
   };
+  // Rebuild the engine after data loading so it closes over the loaded data,
+  // not the empty placeholders present when this script first executed.
+  window.UBWCEngine = window.createUBWCEngine();
   return window.UBWCEngine;
 };
