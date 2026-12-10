@@ -56,8 +56,13 @@ loadUBWCData().then(engine => {
       let progress = "";
 
       if (isFinalOverall) {
-        outlook = row.battles === 9 ? "Complete" : "In progress";
-        outlookClass = row.battles === 9 ? "outlook-on-track" : "outlook-neutral";
+        if (row.tieForFirst) {
+          outlook = "Tie for 1st · review";
+          outlookClass = "outlook-review";
+        } else {
+          outlook = row.battles === 9 ? "Complete" : "In progress";
+          outlookClass = row.battles === 9 ? "outlook-on-track" : "outlook-neutral";
+        }
         progress = `${row.battles}/9 Battles recorded`;
       } else {
         progress = `${row.battles}/${row.expectedBattles} Battles played`;
