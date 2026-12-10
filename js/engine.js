@@ -306,8 +306,17 @@ window.createUBWCEngine = () => (() => {
         }
       }
     }
-    return [...aggregate.values()].sort((a, b) => b.score - a.score || a.team.localeCompare(b.team))
-      .map((row, index) => ({ ...row, rank: index + 1 }));
+    const sorted = [...aggregate.values()].sort((a, b) => b.score - a.score || a.team.localeCompare(b.team));
+    const tiedForFirst = sorted.length > 1 && sorted[0].score === sorted[1].score;
+    let rank = 0;
+    return sorted.map((row, index) => {
+      if (index === 0 || row.score !== sorted[index - 1].score) rank = index + 1;
+      return {
+        ...row,
+        rank,
+        tieForFirst: tiedForFirst && row.score === sorted[0].score
+      };
+    });
   }
 
   function individualTotals() {
@@ -323,12 +332,21 @@ window.createUBWCEngine = () => (() => {
         if (row.teamId) item.teamIds.add(row.teamId);
       }
     }
-    return [...totals.values()].map(row => ({
+    const sorted = [...totals.values()].map(row => ({
       ...row,
       teamIds: [...row.teamIds],
       teams: [...row.teamIds].map(id => teamMap[id]?.name || id)
-    })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
-      .map((row, index) => ({ ...row, rank: index + 1 }));
+    })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    const tiedForFirst = sorted.length > 1 && sorted[0].score === sorted[1].score;
+    let rank = 0;
+    return sorted.map((row, index) => {
+      if (index === 0 || row.score !== sorted[index - 1].score) rank = index + 1;
+      return {
+        ...row,
+        rank,
+        tieForFirst: tiedForFirst && row.score === sorted[0].score
+      };
+    });
   }
 
   function battleStatus() {
