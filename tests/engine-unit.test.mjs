@@ -15,6 +15,27 @@ const schedule = {
     advance: 2,
     missingBattlePolicy: "zero-score-last-place-plus-one",
     parts: [{id:"q1"},{id:"q2"},{id:"q3"}]
+  },{
+    id: "quarterfinals",
+    name: "Test quarterfinals",
+    advance: 2,
+    advancementMetric: "score",
+    parts: [{id:"qf1"},{id:"qf2"},{id:"qf3"}]
+  },{
+    id: "semifinals",
+    name: "Test semifinals",
+    advance: 2,
+    advancementMetric: "score",
+    parts: [{id:"sf1"},{id:"sf2"},{id:"sf3"}]
+  },{
+    id: "finals-day-1",
+    parts: [{id:"f11"},{id:"f12"},{id:"f13"}]
+  },{
+    id: "finals-day-2",
+    parts: [{id:"f21"},{id:"f22"},{id:"f23"}]
+  },{
+    id: "finals-day-3",
+    parts: [{id:"f31"},{id:"f32"},{id:"f33"}]
   }]
 };
 const window = {
@@ -145,6 +166,72 @@ const secondQualifierRows = engine.stageTeams("qualifier-2");
 assert.equal(secondQualifierRows.map(row => row.teamId).join(","), "c,d");
 assert.ok(!secondQualifierRows.some(row => row.teamId === "a" || row.teamId === "b"));
 
+// Quarterfinals are ranked by summed official Lichess team score, not by placements.
+for (const id of ["qf1", "qf2", "qf3"]) {
+  const battle = {
+    id,
+    stage: "quarterfinals",
+    teamResults: [
+      {teamId:"placementLeader",teamName:"Placement Leader",placement:1,score:20},
+      {teamId:"scoreLeader",teamName:"Score Leader",placement:2,score:100},
+      {teamId:"middle",teamName:"Middle",placement:3,score:50}
+    ],
+    scores: []
+  };
+  assert.equal(engine.validateBattle(battle).length, 0);
+  assert.equal(engine.saveImportedBattle(battle).ok, true);
+}
+const quarterfinalRows = engine.qualification("quarterfinals");
+assert.equal(quarterfinalRows.map(row => row.teamId).join(","), "scoreLeader,middle,placementLeader");
+assert.equal(quarterfinalRows.filter(row => row.qualified).map(row => row.teamId).join(","), "scoreLeader,middle");
+
+// Semifinal ties exactly at the advancement boundary must be held for organizer review.
+for (const id of ["sf1", "sf2", "sf3"]) {
+  const battle = {
+    id,
+    stage: "semifinals",
+    teamResults: [
+      {teamId:"semiA",teamName:"Semi A",placement:4,score:100},
+      {teamId:"semiB",teamName:"Semi B",placement:1,score:60},
+      {teamId:"semiC",teamName:"Semi C",placement:2,score:60},
+      {teamId:"semiD",teamName:"Semi D",placement:3,score:10}
+    ],
+    scores: []
+  };
+  assert.equal(engine.validateBattle(battle).length, 0);
+  assert.equal(engine.saveImportedBattle(battle).ok, true);
+}
+const semifinalRows = engine.qualification("semifinals");
+assert.equal(semifinalRows[0].teamId, "semiA");
+assert.equal(semifinalRows.find(row => row.teamId === "semiA").qualified, true);
+for (const id of ["semiB", "semiC"]) {
+  const row = semifinalRows.find(item => item.teamId === id);
+  assert.equal(row.tieAtCutoff, true);
+  assert.equal(row.qualified, false);
+}
+
+// The Team Champion is ranked by the sum of all nine final Battle scores.
+for (const stage of schedule.schedule.filter(item => /^finals-day-/.test(item.id))) {
+  for (const part of stage.parts) {
+    const battle = {
+      id: part.id,
+      stage: stage.id,
+      teamResults: [
+        {teamId:"finalA",teamName:"Final A",placement:2,score:10},
+        {teamId:"finalB",teamName:"Final B",placement:1,score:6}
+      ],
+      scores: []
+    };
+    assert.equal(engine.validateBattle(battle).length, 0);
+    assert.equal(engine.saveImportedBattle(battle).ok, true);
+  }
+}
+const finalRows = engine.finalTeams();
+assert.equal(finalRows[0].teamId, "finalA");
+assert.equal(finalRows.find(row => row.teamId === "finalA").score, 90);
+assert.equal(finalRows.find(row => row.teamId === "finalA").battles, 9);
+assert.equal(finalRows.find(row => row.teamId === "finalB").score, 54);
+
 const alice = engine.individualTotals().find(row => row.account === "alice");
 assert.ok(alice);
 assert.equal(alice.score, 135);
@@ -191,6 +278,9 @@ console.log("PASS: provisional standings do not penalize results not imported ye
 console.log("PASS: completed qualifier uses last-place-plus-one penalty for missed Battles");
 console.log("PASS: teams with one or two Battles remain eligible but do not get a missing-Battle advantage");
 console.log("PASS: first-qualifier teams are excluded from the second qualifier");
+console.log("PASS: quarterfinals rank by total official team score, not battle placements");
+console.log("PASS: semifinal cutoff ties are flagged for manual review");
+console.log("PASS: final team ranking sums all nine final Battles");
 console.log("PASS: tie ordering, player-account aggregation and team switching");
 console.log("PASS: duplicate-account and invalid-placement rejection");
 console.log("PASS: the standing engine is rebuilt after asynchronously loaded website data");
