@@ -134,7 +134,7 @@ const server = http.createServer((req, res) => {
     if (!t) return send(404, { error: "Not found" });
     if (!match[2]) {
       return send(200, {
-        id: match[1], isFinished: t.finished, secondsToStart: t.finished ? 0 : 86400,
+        id: match[1], isFinished: t.finished, secondsToStart: t.finished ? 0 : (t.secondsToStart ?? 86400),
         teamBattle: { teams: Object.fromEntries(t.teams.map(id => [id, [id + " name", null]])), nbLeaders: t.nbLeaders }
       });
     }
@@ -169,7 +169,8 @@ const pendingTransition = stage => ({ status: "pending", sourceStage: stage, qua
 const initialElimination = {
   schemaVersion: 1,
   autoApprove: { qualifier1: true, qualifiers: true },
-  masterRoster: { status: "completed", approved: true, sourceMode: "full-source-roster", teamIds: master },
+  masterRoster: { status: "completed", approved: true, sourceMode: "full-source-roster",
+    sourceTournamentId: "qualifier11", teamIds: master },
   qualifier1: pendingApproval,
   qualifier1Sync: { status: "pending", completedAt: "", resultsFingerprint: "", qualifiedTeamIds: [],
     eligibleQualifier2TeamIds: [], synchronizedTournamentIds: [] },
@@ -196,7 +197,61 @@ async function script(name, args = [], { expectFailure = false } = {}) {
 const cycle = async () => (await script("import-results.mjs", ["--apply"])) + (await script("sync-eliminations.mjs", ["--apply"]));
 const rosterOf = stageId => partsOf(stageId).map(id => sorted(lichess.get(id).teams));
 
+const totalWrites = () => [...lichess.values()].reduce((sum, t) => sum + t.writes, 0);
+const resetLichess = () => {
+  for (const t of lichess.values()) { t.teams = master.slice(); delete t.secondsToStart; }
+};
+
 try {
+  // --- Late registrations (Variant B): a team added to Q1 Part 1 before the
+  // start is adopted into the master roster and copied to all 21 Battles.
+  lichess.get("qualifier11").teams.push("C01");
+  lichess.get("finalsday21").teams.push("C01");                   // partially added elsewhere
+  let lateOut = await script("sync-eliminations.mjs", ["--apply"]);
+  assert.match(lateOut, /LATE REGISTRATION: new team\(s\) in qualifier11: C01/);
+  const withC01 = sorted([...master, "C01"]);
+  for (const t of lichess.values()) assert.deepEqual(sorted(t.teams), withC01);
+  let lateState = await read("elimination.json");
+  assert.deepEqual(lateState.masterRoster.teamIds, withC01);
+  assert.deepEqual(lateState.currentTeamIds, withC01);
+  assert.deepEqual(lateState.masterRoster.lateAdditions, ["C01"]);
+  assert.ok(lateState.auditLog.some(entry => entry.type === "late-registration-sync"));
+
+  // Idempotent: nothing new -> no Lichess write.
+  let writes = totalWrites();
+  await script("sync-eliminations.mjs", ["--apply"]);
+  assert.equal(totalWrites(), writes);
+
+  // A team removed from the source is never removed automatically.
+  lichess.get("qualifier11").teams = withC01.filter(id => id !== "A15");
+  lateOut = await script("sync-eliminations.mjs", ["--apply"], { expectFailure: true });
+  assert.match(lateOut, /A15 are in the master roster but no longer in source Battle/);
+  lichess.get("qualifier11").teams = withC01.slice();
+
+  // A team added to another Battle only (not to the source) stops the sync.
+  lichess.get("quarterfinals1").teams.push("C09");
+  lateOut = await script("sync-eliminations.mjs", ["--apply"], { expectFailure: true });
+  assert.match(lateOut, /Unexpected team list in quarterfinals1.*C09/);
+  lichess.get("quarterfinals1").teams = withC01.slice();
+
+  // Registration window closed: the source starts in less than 10 minutes.
+  lichess.get("qualifier11").teams.push("C02");
+  lichess.get("qualifier11").secondsToStart = 300;
+  writes = totalWrites();
+  await script("sync-eliminations.mjs", ["--apply"]);
+  assert.equal(totalWrites(), writes, "no late sync inside the pre-start window");
+  assert.deepEqual((await read("elimination.json")).masterRoster.teamIds, withC01);
+
+  // Disabled switch: no late sync at all.
+  delete lichess.get("qualifier11").secondsToStart;
+  await write("elimination.json", { ...lateState, autoSyncLateRegistrations: false });
+  await script("sync-eliminations.mjs", ["--apply"]);
+  assert.equal(totalWrites(), writes);
+
+  // Reset for the championship flow below.
+  resetLichess();
+  await write("elimination.json", initialElimination);
+
   // Nothing finished yet: no import, no roster change, config untouched.
   let out = await cycle();
   assert.match(out, /No newly finished Battle/);
@@ -244,10 +299,10 @@ try {
   for (const roster of rosterOf("quarterfinals")) assert.deepEqual(roster, master, "later stages untouched after Q1");
 
   // Idempotent: a second run changes nothing on Lichess.
-  const writesBefore = [...lichess.values()].reduce((sum, t) => sum + t.writes, 0);
+  const writesBefore = totalWrites();
   out = await cycle();
   assert.match(out, /WAITING: qualifier-2 is not complete/);
-  assert.equal([...lichess.values()].reduce((sum, t) => sum + t.writes, 0), writesBefore);
+  assert.equal(totalWrites(), writesBefore);
 
   // --- Qualifier 2: auto-approval of combined pool, 20 teams on all knockout Battles.
   finish("qualifier-2", [...ids("B", 1, 15), ...ids("A", 11, 15)]);
@@ -297,4 +352,5 @@ try {
 console.log("PASS: finished Battles are imported automatically and unfinished ones wait");
 console.log("PASS: public status/visibility switch to live and completed automatically");
 console.log("PASS: unambiguous qualifier results are auto-approved; ties and disabled gates stop");
+console.log("PASS: late registrations in Q1 Part 1 are synchronized to all Battles until shortly before the start");
 console.log("PASS: full Q1 -> Q2 -> QF -> SF -> Finals roster flow against a mock Lichess API");

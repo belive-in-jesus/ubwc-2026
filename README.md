@@ -102,11 +102,20 @@ The pre-join roster is managed in stages. All 21 existing Battles receive one sh
 
 ### Initial master roster
 
-- The source of truth is **1st UBWC Qualifier — Part 1** (`rxkv3IfU`). Its complete configured team list is authoritative (currently expected to contain 161 teams).
+- The source of truth is **1st UBWC Qualifier — Part 1** (`rxkv3IfU`). Its complete configured team list is authoritative; late additions are adopted automatically (see *Late registrations*).
 - The two placeholder entries on the other 20 Battles are replaced by this complete source list. **No team is subtracted from Part 1**, even if a placeholder ID happens to appear there.
 - The initial roster is approved in `data/elimination.json` as `sourceMode: "full-source-roster"`. The first scheduled or push-triggered apply run reads the live Part 1 team IDs, checks all 21 existing Battles, and synchronizes the exact same list to them.
 - The read-only **master-roster-preview** mode remains available for an audit. It reports the source list and current differences but does not modify Lichess.
 - The initial synchronization preserves each Battle's current `nbLeaders`, verifies every updated list against Lichess, and records the previous placeholder lists in the elimination audit log. No tournament is created or replaced.
+
+### Late registrations (automatic)
+
+Until **1st UBWC Qualifier — Part 1** (`rxkv3IfU`) is less than ten minutes from its start, every automation cycle compares its Lichess team list with the master roster:
+
+- Teams **added** to Part 1 are added to the master roster and synchronized to all 21 Battles (recorded in `masterRoster.lateAdditions` and the audit log). To register a late team, the organizer only adds it to Part 1 on Lichess.
+- Teams are never **removed** automatically. If a master-roster team is missing from Part 1, or another Battle contains a team that is not in Part 1, the automation stops and opens an alert issue.
+- After Part 1 has started (or is within ten minutes of starting), the roster is frozen.
+- Switch off with `"autoSyncLateRegistrations": false` in `data/elimination.json`.
 
 ### Qualifier 1 → Qualifier 2
 

@@ -443,6 +443,84 @@ async function initializeMasterRoster(project, state) {
   return true;
 }
 
+// Late registrations: until the master-roster source Battle (1st Qualifier
+// Part 1) is about to start, every team newly added to it on Lichess is added to
+// the master roster and synchronized to all 21 Battles. Teams are only ever
+// added here; a team missing from the source stops for organizer review.
+// Switch off with "autoSyncLateRegistrations": false in data/elimination.json.
+async function syncLateRegistrations(project, state, timestamp) {
+  if (state.autoSyncLateRegistrations === false) return false;
+  if (state.qualifier1Sync?.status === "completed") return false;
+  const sourceId = String(state.masterRoster.sourceTournamentId || "");
+  if (!sourceId) throw new Error("The master roster has no sourceTournamentId.");
+  const sourceInfo = await tournamentInfo(sourceId);
+  const sourceSeconds = secondsUntilStart(sourceInfo);
+  if (sourceInfo.isFinished === true || !Number.isFinite(sourceSeconds) ||
+      sourceSeconds <= PREFLIGHT_MIN_SECONDS_TO_START) {
+    return false; // Registration window closed: the first Battle has started or is about to.
+  }
+  const source = readExistingTeamBattleConfig(sourceInfo);
+  if (!source) throw new Error("Source Battle " + sourceId + " does not expose a readable team list.");
+  const master = sortedIds(state.masterRoster.teamIds || []);
+  const sourceIds = sortedIds(source.teamIds);
+  const removed = master.filter(id => !sourceIds.includes(id));
+  if (removed.length) {
+    throw new Error(
+      "Team(s) " + removed.join(", ") + " are in the master roster but no longer in source Battle " +
+      sourceId + ". Automatic removal is not allowed; organizer review is required."
+    );
+  }
+  const added = sourceIds.filter(id => !master.includes(id));
+  const nextMaster = sortedIds([...master, ...added]);
+
+  // Every Battle must currently hold the master roster plus, at most, some of
+  // the newly added teams; anything else is unexpected and stops the sync.
+  const targets = [];
+  for (const stage of project.tournaments.schedule) {
+    for (const part of stage.parts || []) {
+      const target = await inspectTarget(project, stage, part);
+      const unexpected = target.currentIds.filter(id => !nextMaster.includes(id));
+      const missing = master.filter(id => !target.currentIds.includes(id));
+      if (unexpected.length || missing.length) {
+        throw new Error(
+          "Unexpected team list in " + target.id + " during late-registration sync" +
+          (unexpected.length ? "; not in source Battle: " + unexpected.join(", ") : "") +
+          (missing.length ? "; missing master teams: " + missing.join(", ") : "") +
+          ". Add late teams to " + sourceId + " (1st Qualifier Part 1) first."
+        );
+      }
+      targets.push(target);
+    }
+  }
+  const pending = targets.filter(target => !sameIds(target.currentIds, nextMaster));
+  if (!added.length && !pending.length) return false;
+
+  console.log("LATE REGISTRATION: new team(s) in " + sourceId + ": " + (added.join(", ") || "none") +
+    "; Battles to update: " + (pending.map(target => target.id).join(", ") || "none"));
+  if (!APPLY) {
+    for (const target of pending) console.log("WOULD UPDATE " + target.id + " to " + nextMaster.length + " teams");
+    return false;
+  }
+  for (const target of targets) {
+    const result = await updateOneTarget(target, nextMaster);
+    if (result.status !== "already-correct") console.log("UPDATED " + target.id);
+  }
+  state.masterRoster.teamIds = nextMaster;
+  state.masterRoster.sourceTeamIds = nextMaster;
+  state.masterRoster.sourceFingerprint = fingerprintTeamIds(nextMaster);
+  state.masterRoster.lateAdditions = sortedIds([...(state.masterRoster.lateAdditions || []), ...added]);
+  state.currentTeamIds = nextMaster;
+  appendAudit(state, {
+    type: "late-registration-sync",
+    at: timestamp,
+    addedTeamIds: added,
+    updatedTournamentIds: pending.map(target => target.id),
+    teamCount: nextMaster.length
+  });
+  console.log("COMPLETED: master roster now has " + nextMaster.length + " teams on all " + targets.length + " Battles.");
+  return true;
+}
+
 // Automatic approval of qualifier results is on by default and can be switched
 // off per gate in data/elimination.json:
 //   "autoApprove": { "qualifier1": false, "qualifiers": false }
@@ -485,6 +563,11 @@ async function run() {
     changed = await initializeMasterRoster(project, state);
     await persistStateIfNeeded(state, changed);
     return;
+  }
+
+  if (await syncLateRegistrations(project, state, timestamp)) {
+    // Persist at once: later phases may return early without saving.
+    await persistStateIfNeeded(state, true);
   }
 
   const masterTeamIds = sortedIds(state.masterRoster.teamIds || []);

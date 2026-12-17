@@ -4,6 +4,7 @@
     "qualifier1": true,
     "qualifiers": true
   },
+  "autoSyncLateRegistrations": true,
   "masterRoster": {
     "status": "completed",
     "approved": true,
