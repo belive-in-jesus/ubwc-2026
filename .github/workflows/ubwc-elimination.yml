@@ -1,9 +1,10 @@
-name: UBWC automatic team eliminations
+name: UBWC automation (results, standings, eliminations)
 
 on:
   schedule:
     - cron: "*/5 * * * *"
   push:
+    branches: [main]
     paths:
       - "data/results.json"
       - "data/elimination.json"
@@ -14,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Inspect or initialize the pre-join master roster, approve qualifier stages, or apply reviewed eliminations."
+        description: "apply = full automation (import results, approvals, eliminations). Other modes inspect, preview or initialize without the automation loop."
         required: true
         type: choice
         default: dry-run
@@ -33,11 +34,14 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write
+  actions: write
 
 jobs:
   elimination:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # During the event window one run keeps polling for up to 5.5 hours.
+    timeout-minutes: 350
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -63,26 +67,8 @@ jobs:
           LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
         run: node scripts/sync-eliminations.mjs --initialize-master-roster --apply
 
-      - name: Prepare first qualifier approval preview
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'qualifier1-preview'
-        run: node scripts/prepare-qualifier1-approval.mjs
-
-      - name: Prepare combined qualifier approval preview
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'qualifier-preview'
-        run: node scripts/prepare-qualifier-approval.mjs
-
-      - name: Run safe dry-run
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run'
-        run: node scripts/sync-eliminations.mjs
-
-      - name: Apply approved team-list changes
-        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'apply'
-        env:
-          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
-        run: node scripts/sync-eliminations.mjs --apply
-
-      - name: Commit elimination audit state
-        if: success() && (github.event_name != 'workflow_dispatch' || inputs.mode == 'apply' || inputs.mode == 'initialize-master-roster')
+      - name: Commit initialized master roster state
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'initialize-master-roster'
         run: |
           if git diff --quiet -- data/elimination.json; then
             echo "No elimination-state changes to commit."
@@ -91,5 +77,31 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/elimination.json
-          git commit -m "Update UBWC elimination state [skip ci]"
+          git commit -m "Update UBWC elimination state"
           git push
+
+      - name: Prepare first qualifier approval preview
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'qualifier1-preview'
+        run: node scripts/prepare-qualifier1-approval.mjs
+
+      - name: Prepare combined qualifier approval preview
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'qualifier-preview'
+        run: node scripts/prepare-qualifier-approval.mjs
+
+      - name: Safe dry-run of result import and eliminations (no writes)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run'
+        run: |
+          node scripts/import-results.mjs
+          node scripts/sync-eliminations.mjs
+
+      # Import finished Battles, update public status, approve unambiguous
+      # qualifier results, apply eliminations, commit data and raise alerts.
+      - name: Run UBWC automation
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'apply'
+        env:
+          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          WORKFLOW_FILE: ubwc-elimination.yml
+          REF_NAME: ${{ github.ref_name }}
+        run: scripts/run-automation.sh

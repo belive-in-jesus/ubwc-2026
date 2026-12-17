@@ -40,6 +40,38 @@ The standings engine is:
 
 Manual import and organizer controls are kept separate from public result views. Test fixtures never write to production result data.
 
+## Automation overview
+
+The workflow **UBWC automation** (`.github/workflows/ubwc-elimination.yml`, loop in `scripts/run-automation.sh`) performs the whole daily closeout without manual steps.
+
+**Live watch:** GitHub starts scheduled workflows only a few times per day, regardless of the `*/5` cron. Therefore, inside the event window (one day before `eventStart` until one day after `eventEnd` in `data/tournaments.json`), one run keeps polling every three minutes for about 5.5 hours and then re-dispatches itself, so there is no gap. Outside the window, or once all 21 Battles are imported, each run performs a single cycle. Each cycle first pulls the latest repository state, so organizer commits made during a run are picked up.
+
+Each cycle:
+
+1. **Result import** (`scripts/import-results.mjs`): every scheduled Battle that is not yet in `data/results.json` is checked on Lichess. As soon as Lichess reports it finished, the official team standings and player results are imported, validated with the standings engine and committed. Already imported Battles are never overwritten automatically. Player rows without an unambiguous team match keep their individual score with a blank team label and are listed as a warning in the run summary.
+2. **Public status** (`deriveConfig` in `scripts/results-import-lib.mjs`): after the first import, `standingsVisible`, `resultsVisible` and `playersPublished` are switched on and the event status changes to `live`; after the last Final Battle it changes to `completed`. Other `config.json` fields are not touched.
+3. **Approvals and eliminations** (`scripts/sync-eliminations.mjs`): qualifier approvals are granted automatically when the result is unambiguous (see below); quarterfinal and semifinal eliminations follow automatically as before.
+4. **Alerts**: whenever a run stops, an issue labelled `ubwc-automation-alert` is opened (or commented once per new reason). It is closed automatically after the next successful run.
+
+The browser importer in `organizer.html` remains available as a manual fallback.
+
+### Automatic qualifier approval
+
+The approvals for **Qualifier 1** (top 10) and the **combined Qualifier pool** (top 20) are written automatically, with `approvedBy: "automatic (unambiguous result)"`, only if all of the following hold:
+
+- all three Battles of the stage are imported and confirmed finished by Lichess,
+- the imported team results are identical to the current official Lichess team standings,
+- every ranked team belongs to the eligible roster,
+- there is no tie at the qualification boundary and exactly 10 (respectively 20 unique) teams qualify.
+
+If any condition fails, nothing is approved and nothing is changed on Lichess; the alert issue explains why. The automatic approval can be switched off per gate in `data/elimination.json`:
+
+```json
+"autoApprove": { "qualifier1": false, "qualifiers": false }
+```
+
+With a gate switched off, the previous manual process (preview → copy approval record) applies unchanged.
+
 ### Qualifier scoring
 
 For both qualifiers, a team may participate in one, two or all three Battles.
@@ -80,16 +112,16 @@ The pre-join roster is managed in stages. All 21 existing Battles receive one sh
 
 After all three first-qualifier results are imported and the Battles are confirmed finished:
 
-- Run **qualifier1-preview** and review the ten qualifying teams.
-- Copy the generated approval record into `data/elimination.json` under `qualifier1`, set the organizer name and timestamp, and commit it.
+- By default the approval is written automatically when the result is unambiguous (see *Automatic qualifier approval*).
+- Manual path (if `autoApprove.qualifier1` is `false`): run **qualifier1-preview**, review the ten qualifying teams, copy the generated approval record into `data/elimination.json` under `qualifier1`, set the organizer name and timestamp, and commit it.
 - The scheduled workflow then removes those ten teams from **only the three Battles of Qualifier 2**. The remaining eligible master-list teams can still pre-join Qualifier 2. First-qualifier teams remain on all later Battles until the second qualifier has finished.
 
 ### Both Qualifiers → Knockout stages
 
 After all three Battles of the second qualifier are imported and confirmed finished:
 
-- Run **qualifier-preview** and review the combined 20-team pool (top 10 from each qualifier).
-- Copy the generated approval record into `data/elimination.json` under `qualifiers`, enter the organizer name and timestamp, and commit it.
+- By default the approval is written automatically when the result is unambiguous.
+- Manual path (if `autoApprove.qualifiers` is `false`): run **qualifier-preview**, review the combined 20-team pool (top 10 from each qualifier), copy the generated approval record into `data/elimination.json` under `qualifiers`, enter the organizer name and timestamp, and commit it.
 - The workflow synchronizes those 20 teams to all Quarterfinal, Semifinal and Final Battles.
 
 ### Knockout eliminations
@@ -99,7 +131,7 @@ After all three Battles of the second qualifier are imported and confirmed finis
 - Both stages use the combined official team score across all three Battles. A tie at the qualification boundary, incomplete results, unexpected roster, changed result fingerprint or started target tournament stops the operation for manual review.
 - Successful transitions remove eliminated teams from every future Battle, not just the next stage. Lichess removes pre-joined players who selected a team that is no longer eligible. Players can then rejoin with a remaining team.
 
-The workflow checks every five minutes and after relevant result or configuration commits. GitHub scheduled workflows can be delayed; this is not a second-accurate trigger. Each roster batch first checks every target Battle and starts only when all targets are more than ten minutes from their scheduled start. The synchronizer stops rather than risk updating a Battle that is about to begin. Subsequent result-driven changes are automatically applied only after their corresponding manual approval gates.
+The workflow runs on its schedule, after relevant commits to `main`, and continuously during the event window (see *Live watch*). It is not a second-accurate trigger. Each roster batch first checks every target Battle and starts only when all targets are more than ten minutes from their scheduled start. The synchronizer stops rather than risk updating a Battle that is about to begin. Subsequent result-driven changes are applied only after their approval gates (automatic for unambiguous qualifier results, manual otherwise).
 
 
 ### Existing Battles only — no tournament creation
@@ -122,6 +154,12 @@ Run deterministic engine checks:
 
 ```bash
 node tests/engine-unit.test.mjs
+```
+
+Run the end-to-end automation test (local mock of the Lichess API; plays the whole event from Qualifier 1 to the Finals, including tie and disabled-approval cases):
+
+```bash
+node tests/automation-e2e.test.mjs
 ```
 
 Run the isolated live Lichess fixture checks:

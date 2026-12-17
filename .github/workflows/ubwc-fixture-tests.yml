@@ -38,5 +38,7 @@ jobs:
         run: node tests/engine-unit.test.mjs
       - name: Run elimination safety tests
         run: node tests/elimination.test.mjs
+      - name: Run end-to-end automation test (mock Lichess)
+        run: node tests/automation-e2e.test.mjs
       - name: Run isolated Lichess fixture tests
         run: node tests/lichess-fixtures.test.mjs

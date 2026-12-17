@@ -1,5 +1,9 @@
 {
   "schemaVersion": 1,
+  "autoApprove": {
+    "qualifier1": true,
+    "qualifiers": true
+  },
   "masterRoster": {
     "status": "completed",
     "approved": true,

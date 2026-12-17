@@ -12,6 +12,7 @@ import {
   assertOfficialTeamResultsMatch,
   readExistingTeamBattleConfig
 } from "./elimination-lib.mjs";
+import { teamStandingRows } from "./results-import-lib.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APPLY = process.argv.includes("--apply");
@@ -129,7 +130,8 @@ async function officialStageCheck(project, stageId) {
     if (info.isFinished !== true) {
       return { ready: false, reason: part.id + " has not been confirmed finished by Lichess yet." };
     }
-    const officialRows = await tournamentTeams(part.id);
+    // /teams returns { id, teams: [...] }; compare against the row array.
+    const officialRows = teamStandingRows(await tournamentTeams(part.id));
     const imported = project.results.battles.find(item => item.id === part.id);
     assertOfficialTeamResultsMatch(part.id, imported, officialRows);
   }
@@ -441,6 +443,23 @@ async function initializeMasterRoster(project, state) {
   return true;
 }
 
+// Automatic approval of qualifier results is on by default and can be switched
+// off per gate in data/elimination.json:
+//   "autoApprove": { "qualifier1": false, "qualifiers": false }
+function autoApprovalEnabled(state, key) {
+  return state.autoApprove?.[key] !== false;
+}
+
+function autoApprovalRecord(timestamp, teamIds, fingerprint) {
+  return {
+    approved: true,
+    approvedBy: "automatic (unambiguous result)",
+    approvedAt: timestamp,
+    approvedTeamIds: teamIds,
+    resultsFingerprint: fingerprint
+  };
+}
+
 async function run() {
   const project = await loadProject(ROOT);
   const state = project.elimination;
@@ -486,6 +505,28 @@ async function run() {
     return;
   }
   const q1Selection = computeQualifierStageSelection(project, "qualifier-1");
+  if (!state.qualifier1?.approved && autoApprovalEnabled(state, "qualifier1")) {
+    // Automatic approval only for an unambiguous result: complete stage,
+    // no cutoff tie (computeQualifierStageSelection throws on ties), every
+    // Battle confirmed finished and identical to the official Lichess standings,
+    // and every ranked team inside the approved master roster.
+    const official = await officialStageCheck(project, "qualifier-1");
+    if (!official.ready) {
+      console.log("WAITING: " + official.reason);
+      return;
+    }
+    assertStageResultsWithinPool(project, "qualifier-1", masterTeamIds);
+    if (APPLY) {
+      state.qualifier1 = autoApprovalRecord(timestamp, q1Selection.teamIds, q1Selection.fingerprint);
+      appendAudit(state, { type: "qualifier1-auto-approved", at: timestamp,
+        approvedTeamIds: q1Selection.teamIds, resultsFingerprint: q1Selection.fingerprint });
+      changed = true;
+      console.log("AUTO-APPROVED: first-qualifier top " + q1Selection.teamIds.length + " (unambiguous result).");
+    } else {
+      console.log("WOULD AUTO-APPROVE: first-qualifier top " + q1Selection.teamIds.length + ": " + q1Selection.teamIds.join(", "));
+      return;
+    }
+  }
   const q1Approval = state.qualifier1;
   if (!q1Approval?.approved) {
     console.log(
@@ -559,6 +600,27 @@ async function run() {
 
   assertStageResultsWithinPool(project, "qualifier-2", q2EligibleIds);
 
+  if (!state.qualifiers?.approved && autoApprovalEnabled(state, "qualifiers")) {
+    for (const stageId of ["qualifier-1", "qualifier-2"]) {
+      const official = await officialStageCheck(project, stageId);
+      if (!official.ready) {
+        console.log("WAITING: " + official.reason);
+        await persistStateIfNeeded(state, changed);
+        return;
+      }
+    }
+    if (APPLY) {
+      state.qualifiers = autoApprovalRecord(timestamp, qualifierPool.teamIds, qualifierPool.fingerprint);
+      appendAudit(state, { type: "qualifier-pool-auto-approved", at: timestamp,
+        approvedTeamIds: qualifierPool.teamIds, resultsFingerprint: qualifierPool.fingerprint });
+      changed = true;
+      console.log("AUTO-APPROVED: combined qualifier pool of " + qualifierPool.teamIds.length + " teams (unambiguous result).");
+    } else {
+      console.log("WOULD AUTO-APPROVE: combined qualifier pool: " + qualifierPool.teamIds.join(", "));
+      return;
+    }
+  }
+
   if (!state.qualifiers?.approved) {
     console.log("WAITING: both Qualifiers are complete, but the combined top-20 pool still requires manual approval. Run qualifier-preview.");
     await persistStateIfNeeded(state, changed);
@@ -618,10 +680,18 @@ async function run() {
     { source: "quarterfinals", targetKey: "quarterfinals" },
     { source: "semifinals", targetKey: "semifinals" }
   ];
-  for (const item of transitions) {
+  for (const [index, item] of transitions.entries()) {
     const record = state.transitions[item.targetKey];
     if (record.status === "completed") {
-      if (!sameIds(state.currentTeamIds, record.qualifiedTeamIds)) {
+      // After a later transition the active pool is a subset of this one;
+      // only the most recent completed transition must match it exactly.
+      const laterCompleted = transitions.slice(index + 1)
+        .some(later => state.transitions[later.targetKey]?.status === "completed");
+      const current = state.currentTeamIds || [];
+      const consistent = laterCompleted
+        ? current.every(id => record.qualifiedTeamIds.includes(id))
+        : sameIds(current, record.qualifiedTeamIds);
+      if (!consistent) {
         throw new Error("Elimination state is inconsistent after " + item.source + ".");
       }
       const currentFingerprint = fingerprintStages(project, [item.source]);
