@@ -227,14 +227,16 @@ async function initCountdown(enabled) {
         return;
       }
 
-      const partName = `${next.stage.name} · ${next.part.name || "Battle"}`;
+      const partIndex = (next.stage.parts || []).findIndex(part => part.id === next.part.id) + 1;
+      const partCount = (next.stage.parts || []).length || 3;
+      const partName = `${next.stage.name} · Part ${partIndex} of ${partCount}`;
       const battleUrl = next.part.url || `https://lichess.org/tournament/${encodeURIComponent(next.part.id)}`;
       setText("countdown-name", partName);
       setCountdownLink({ ...next.part, url: battleUrl });
 
       if (!next.startTimestamp) {
         showMessage(
-          "NEXT LICHESS BATTLE",
+          "NEXT UBWC PART",
           partName,
           formatEventDate(next.stage.date, timeZone),
           "Lichess has not supplied an exact start time yet. Open the tournament page for the latest details."
@@ -250,7 +252,7 @@ async function initCountdown(enabled) {
       if (next.startTimestamp <= Date.now()) {
         targetTimestamp = null;
         showMessage(
-          "BATTLE LIVE NOW",
+          "UBWC PART LIVE NOW",
           partName,
           startLabel,
           "This Battle has reached its scheduled start. Open Lichess to follow it live."
@@ -258,7 +260,7 @@ async function initCountdown(enabled) {
         return;
       }
 
-      setText("countdown-heading", "NEXT LICHESS BATTLE");
+      setText("countdown-heading", "NEXT UBWC PART");
       countdown.hidden = false;
       targetTimestamp = next.startTimestamp;
       tick();
@@ -275,11 +277,13 @@ async function initCountdown(enabled) {
       targetTimestamp = null;
 
       if (fallback) {
-        const partName = `${fallback.stage.name} · ${fallback.part.name || "Battle"}`;
+        const partIndex = (fallback.stage.parts || []).findIndex(part => part.id === fallback.part.id) + 1;
+        const partCount = (fallback.stage.parts || []).length || 3;
+        const partName = `${fallback.stage.name} · Part ${partIndex} of ${partCount}`;
         const url = fallback.part.url || `https://lichess.org/tournament/${encodeURIComponent(fallback.part.id)}`;
         setCountdownLink({ ...fallback.part, url });
         showMessage(
-          "NEXT LICHESS BATTLE",
+          "NEXT UBWC PART",
           partName,
           formatEventDate(fallback.stage.date, timeZone),
           error.status === 429
