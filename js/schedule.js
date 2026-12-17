@@ -1,8 +1,8 @@
 const list = document.getElementById("schedule-list");
 
 const stageDescriptions = {
-  "qualifier-1": "Open to eligible teams. The top 10 teams qualify for the main event.",
-  "qualifier-2": "Open to teams that have not already qualified in the 1st Qualifier. The top 10 teams qualify.",
+  "qualifier-1": "Your first chance to qualify for the UBWC main event. All three Battles below are parts of this one qualifier day. The top 10 teams qualify.",
+  "qualifier-2": "A second chance to qualify for the same main event, for teams that did not qualify on 25 December. All three Battles below count as one qualifier result. The top 10 teams qualify.",
   "quarterfinals": "The 20 qualified teams compete. The best 15 teams advance based on the combined results of all three Battles.",
   "semifinals": "The 15 remaining teams compete for 10 places in the three-day final. Results from all three Battles are combined.",
   "finals-day-1": "The 10 finalist teams begin the final series. Results from all three final days decide the UBWC Team Champion.",
@@ -56,10 +56,10 @@ async function renderSchedule() {
     }
 
     list.innerHTML = stages.map(stage => {
-      const parts = (stage.parts || []).map(part => {
+      const parts = (stage.parts || []).map((part, index) => {
         const url = part.url || (part.id ? `https://lichess.org/tournament/${encodeURIComponent(part.id)}` : "");
         if (!url) return "";
-        return `<a class="button ghost" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(part.name || "Open Battle")} ↗</a>`;
+        return `<a class="button ghost" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(stage.name)} — Part ${index + 1} of ${parts.length}">Part ${index + 1} of ${parts.length} ↗</a>`;
       }).join("");
 
       return `
