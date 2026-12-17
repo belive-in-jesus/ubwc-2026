@@ -59,7 +59,7 @@ async function renderSchedule() {
       const parts = (stage.parts || []).map((part, index) => {
         const url = part.url || (part.id ? `https://lichess.org/tournament/${encodeURIComponent(part.id)}` : "");
         if (!url) return "";
-        return `<a class="button ghost" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(stage.name)} — Part ${index + 1} of ${parts.length}">Part ${index + 1} of ${parts.length} ↗</a>`;
+        return `<a class="button ghost" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(stage.name)} — Part ${index + 1} of ${(stage.parts || []).length}">Part ${index + 1} of ${(stage.parts || []).length} ↗</a>`;
       }).join("");
 
       return `
