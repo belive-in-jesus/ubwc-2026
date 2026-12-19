@@ -8,14 +8,24 @@
   "format": {
     "partsPerStage": 3,
     "battleDurationMinutes": 90,
-    "breakMinutes": "5-10",
+    "breakMinutes": "30 (qualifiers) / 10 (main events)",
     "individualChampionIncludesQualifiers": true,
     "teamChampionStages": [
       "Finals Day 1",
       "Finals Day 2",
       "Finals Day 3"
     ],
-    "teamBattleNbLeaders": null
+    "teamBattleNbLeaders": null,
+    "breakMinutesByStage": {
+      "qualifiers": 30,
+      "mainEvents": 10
+    },
+    "dailyBattle": {
+      "name": "Daily UltraBullet Battle",
+      "startTime": "13:00",
+      "endTime": "14:30",
+      "timezone": "Europe/Berlin"
+    }
   },
   "schedule": [
     {
@@ -78,17 +88,23 @@
         {
           "name": "Part 1",
           "id": "CMqXL3rZ",
-          "url": "https://lichess.org/tournament/CMqXL3rZ"
+          "url": "https://lichess.org/tournament/CMqXL3rZ",
+          "startTime": "14:40",
+          "endTime": "16:10"
         },
         {
           "name": "Part 2",
           "id": "lGBXiOPn",
-          "url": "https://lichess.org/tournament/lGBXiOPn"
+          "url": "https://lichess.org/tournament/lGBXiOPn",
+          "startTime": "16:20",
+          "endTime": "17:50"
         },
         {
           "name": "Part 3",
           "id": "3qEVeH0S",
-          "url": "https://lichess.org/tournament/3qEVeH0S"
+          "url": "https://lichess.org/tournament/3qEVeH0S",
+          "startTime": "18:00",
+          "endTime": "19:30"
         }
       ],
       "advancementMetric": "score"
@@ -102,17 +118,23 @@
         {
           "name": "Part 1",
           "id": "RRBTT7eI",
-          "url": "https://lichess.org/tournament/RRBTT7eI"
+          "url": "https://lichess.org/tournament/RRBTT7eI",
+          "startTime": "14:40",
+          "endTime": "16:10"
         },
         {
           "name": "Part 2",
           "id": "k7JlEBQi",
-          "url": "https://lichess.org/tournament/k7JlEBQi"
+          "url": "https://lichess.org/tournament/k7JlEBQi",
+          "startTime": "16:20",
+          "endTime": "17:50"
         },
         {
           "name": "Part 3",
           "id": "jud0icfm",
-          "url": "https://lichess.org/tournament/jud0icfm"
+          "url": "https://lichess.org/tournament/jud0icfm",
+          "startTime": "18:00",
+          "endTime": "19:30"
         }
       ],
       "advancementMetric": "score"
@@ -125,17 +147,23 @@
         {
           "name": "Part 1",
           "id": "6I8ajpaT",
-          "url": "https://lichess.org/tournament/6I8ajpaT"
+          "url": "https://lichess.org/tournament/6I8ajpaT",
+          "startTime": "14:40",
+          "endTime": "16:10"
         },
         {
           "name": "Part 2",
           "id": "JgKPrPqM",
-          "url": "https://lichess.org/tournament/JgKPrPqM"
+          "url": "https://lichess.org/tournament/JgKPrPqM",
+          "startTime": "16:20",
+          "endTime": "17:50"
         },
         {
           "name": "Part 3",
           "id": "bQLBHJp5",
-          "url": "https://lichess.org/tournament/bQLBHJp5"
+          "url": "https://lichess.org/tournament/bQLBHJp5",
+          "startTime": "18:00",
+          "endTime": "19:30"
         }
       ]
     },
@@ -147,17 +175,23 @@
         {
           "name": "Part 1",
           "id": "oqHk4HzB",
-          "url": "https://lichess.org/tournament/oqHk4HzB"
+          "url": "https://lichess.org/tournament/oqHk4HzB",
+          "startTime": "14:40",
+          "endTime": "16:10"
         },
         {
           "name": "Part 2",
           "id": "WLzWjhld",
-          "url": "https://lichess.org/tournament/WLzWjhld"
+          "url": "https://lichess.org/tournament/WLzWjhld",
+          "startTime": "16:20",
+          "endTime": "17:50"
         },
         {
           "name": "Part 3",
           "id": "jetAzugl",
-          "url": "https://lichess.org/tournament/jetAzugl"
+          "url": "https://lichess.org/tournament/jetAzugl",
+          "startTime": "18:00",
+          "endTime": "19:30"
         }
       ]
     },
@@ -169,17 +203,23 @@
         {
           "name": "Part 1",
           "id": "JzL3cztu",
-          "url": "https://lichess.org/tournament/JzL3cztu"
+          "url": "https://lichess.org/tournament/JzL3cztu",
+          "startTime": "14:40",
+          "endTime": "16:10"
         },
         {
           "name": "Part 2",
           "id": "UrGza2dg",
-          "url": "https://lichess.org/tournament/UrGza2dg"
+          "url": "https://lichess.org/tournament/UrGza2dg",
+          "startTime": "16:20",
+          "endTime": "17:50"
         },
         {
           "name": "Part 3",
           "id": "zkuJ0MHw",
-          "url": "https://lichess.org/tournament/zkuJ0MHw"
+          "url": "https://lichess.org/tournament/zkuJ0MHw",
+          "startTime": "18:00",
+          "endTime": "19:30"
         }
       ]
     }
