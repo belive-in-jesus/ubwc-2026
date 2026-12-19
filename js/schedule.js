@@ -41,6 +41,14 @@ function stageOutcome(stage) {
   return "STAGE";
 }
 
+function timingNote(stage, dailyBattle) {
+  if (stage.id.startsWith("qualifier")) {
+    return '<p class="muted"><strong>Timing:</strong> The original Lichess start times and 30-minute breaks remain unchanged.</p>';
+  }
+  if (!dailyBattle) return "";
+  return `<p class="muted"><strong>Daily Battle:</strong> ${escapeHtml(dailyBattle.startTime)}–${escapeHtml(dailyBattle.endTime)}. UBWC then starts at 14:40, 16:20 and 18:00, with 10-minute breaks. All times are ${escapeHtml(dailyBattle.timezone)}.</p>`;
+}
+
 async function renderSchedule() {
   if (!list) return;
 
@@ -59,7 +67,11 @@ async function renderSchedule() {
       const parts = (stage.parts || []).map((part, index) => {
         const url = part.url || (part.id ? `https://lichess.org/tournament/${encodeURIComponent(part.id)}` : "");
         if (!url) return "";
-        return `<a class="button ghost" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(stage.name)} — Part ${index + 1} of ${(stage.parts || []).length}">Part ${index + 1} of ${(stage.parts || []).length} ↗</a>`;
+        const timeLabel = part.startTime && part.endTime
+          ? ` · ${part.startTime}–${part.endTime}`
+          : "";
+        const label = `Part ${index + 1}${timeLabel}`;
+        return `<a class="button ghost" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(stage.name)} — ${escapeHtml(label)}">${escapeHtml(label)} ↗</a>`;
       }).join("");
 
       return `
@@ -68,6 +80,7 @@ async function renderSchedule() {
           <div>
             <h3>${escapeHtml(stage.name)}</h3>
             <p>${escapeHtml(stageDescriptions[stage.id] || "Open the Lichess links below for Battle details and start times.")}</p>
+            ${timingNote(stage, data.format?.dailyBattle)}
             <div class="schedule-parts">${parts}</div>
           </div>
           <div class="result">${escapeHtml(stageOutcome(stage))}</div>
