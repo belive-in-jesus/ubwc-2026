@@ -61,7 +61,7 @@
 </div></section>
 </main>
 <footer><div class="container footer-wrap"><div><strong>UBWC 2026</strong><span>Organizer tools — V5</span></div><span>Daily results preparation</span></div><div class="container site-credit">Website made via Vibecoding</div></footer>
-<script src="./js/app.js?v=20261219-utc-countdown"></script><script src="./js/engine.js"></script>
+<script src="./js/app.js?v=20261219-utc-countdown"></script><script src="./js/engine.js?v=20261219-fixes"></script>
 <script>
 (async function() {
   const feedback = document.getElementById("import-feedback");
@@ -166,6 +166,10 @@
     const id = tournamentIdFromUrl(suppliedUrl);
     if (id !== part.id) throw new Error(part.name+": link ID "+id+" does not match scheduled ID "+part.id+".");
     const base = "https://lichess.org/api/tournament/"+id;
+    // Never import live standings: only a finished Battle is an official result.
+    const info = await fetchJson(base);
+    if (info.isFinished !== true)
+      throw new Error(part.name+": Lichess does not report this tournament as finished yet. Import is only possible after the Battle has ended.");
     const teamPayload = await fetchJson(base+"/teams");
     const teamRows = Array.isArray(teamPayload.teams) ? teamPayload.teams : [];
     if (!teamRows.length) throw new Error(part.name+": Lichess returned no team standings. The tournament may not be finished yet.");
@@ -192,15 +196,28 @@
 
     const playerRows = await fetchNdjson(base+"/results");
     if (!playerRows.length) throw new Error(part.name+": Lichess returned no player results. Check that the tournament has ended.");
+
+    // Lichess may list an enrolled team that fielded no player (score 0).
+    // Such a team missed the Battle; the Qualifier ranking then applies the
+    // missed-Battle rule instead of Lichess's arbitrary order among 0-score teams.
+    const teamsWithPlayers = new Set(teamMembers.values());
+    for (const player of playerRows) {
+      const teamId = normalizeTeamId(player.team, aliases);
+      if (teamId) teamsWithPlayers.add(teamId);
+    }
     const battle = {
       id,
       stage: stageId,
-      teamResults: teamRows.map(team => ({
-        teamId: String(team.id),
-        teamName: String(team.name || team.id),
-        placement: Number(team.rank),
-        score: Number(team.score)
-      })),
+      teamResults: teamRows.map(team => {
+        const row = {
+          teamId: String(team.id),
+          teamName: String(team.name || team.id),
+          placement: Number(team.rank),
+          score: Number(team.score)
+        };
+        if (row.score === 0 && !teamsWithPlayers.has(row.teamId)) row.participated = false;
+        return row;
+      }),
       scores: playerRows.map(player => {
         const account = String(player.username || "");
         const resultTeamId = normalizeTeamId(player.team, aliases);
@@ -231,7 +248,9 @@
     const unmappedAccounts = battles.flatMap(battle =>
       battle.scores.filter(player => !player.teamId).map(player => player.account || "(missing account)"));
     const rows = battles.map(battle =>
-      '<tr><td>'+escapeHtml(battle.id)+'</td><td>'+battle.teamResults.length+'</td><td>'+battle.scores.length+'</td><td>'+
+      '<tr><td>'+escapeHtml(battle.id)+'</td><td>'+battle.teamResults.length+
+      (battle.teamResults.some(row => row.participated === false)
+        ? ' ('+battle.teamResults.filter(row => row.participated === false).length+' without players)' : '')+'</td><td>'+battle.scores.length+'</td><td>'+
       battle.scores.filter(player => player.teamId).length+'/'+battle.scores.length+'</td><td>Valid</td></tr>'
     ).join("");
     const mappingNote = unmappedPlayers

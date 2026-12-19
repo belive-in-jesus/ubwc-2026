@@ -1,6 +1,14 @@
 loadUBWCData().then(engine => {
-  const rows = engine.individualTotals();
   const body = document.getElementById("players-body");
+  // data/config.json -> visibility.playersPublished controls publication.
+  if (window.UBWC_CONFIG?.visibility?.playersPublished !== true) {
+    body.innerHTML = '<tr><td colspan="4">' + escapeHtml(
+      window.UBWC_CONFIG?.messages?.players ||
+      "The individual ranking will be published when official tournament results are available."
+    ) + '</td></tr>';
+    return;
+  }
+  const rows = engine.individualTotals();
   body.innerHTML = rows.length ? rows.map(player => `
     <tr><td>${player.rank}</td><td>${escapeHtml(player.name)}</td>
     <td>${escapeHtml(player.teams.join(", ") || "—")}</td>
@@ -8,7 +16,7 @@ loadUBWCData().then(engine => {
     '<tr><td colspan="4">No imported player results yet.</td></tr>';
 
   function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[char]));
   }

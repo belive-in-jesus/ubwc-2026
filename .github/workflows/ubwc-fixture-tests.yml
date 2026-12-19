@@ -36,7 +36,11 @@ jobs:
         run: node tests/schedule-integrity.test.mjs
       - name: Run deterministic engine tests
         run: node tests/engine-unit.test.mjs
+      - name: Run engine rule tests
+        run: node tests/engine-rules.test.mjs
       - name: Run elimination safety tests
         run: node tests/elimination.test.mjs
+      - name: Run end-to-end synchronizer test against a mocked Lichess API
+        run: node tests/sync-workflow.test.mjs
       - name: Run isolated Lichess fixture tests
         run: node tests/lichess-fixtures.test.mjs

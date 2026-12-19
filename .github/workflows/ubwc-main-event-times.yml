@@ -1,10 +1,8 @@
 name: UBWC main-event start-time update
 
+# Manual only: this one-time job writes start times to Lichess and must never
+# run just because the script or this file was edited.
 on:
-  push:
-    paths:
-      - ".github/workflows/ubwc-main-event-times.yml"
-      - "scripts/update-main-event-start-times.mjs"
   workflow_dispatch:
 
 permissions:

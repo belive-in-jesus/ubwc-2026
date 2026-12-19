@@ -206,6 +206,49 @@ assert.throws(
   /tie exists at the/
 );
 
+// An organizer decision resolves the tie, but only when it is signed and
+// locked to the current results fingerprint.
+const tiedFingerprint = fingerprintStages(project, ["quarterfinals"]);
+const tiedQualified = [...ids("A",1,10), ...ids("B",1,4), "B06"].sort();
+async function projectWithTieResolution(resolution) {
+  await fs.writeFile(path.join(root,"data/results.json"),JSON.stringify(project.results));
+  await fs.writeFile(path.join(root,"data/elimination.json"),JSON.stringify({
+    schemaVersion:1, tieResolutions:{ quarterfinals: resolution }
+  }));
+  return loadProject(root);
+}
+let resolvedProject = await projectWithTieResolution({
+  qualifiedTeamIds: tiedQualified, approvedBy:"organizer",
+  approvedAt:"2026-12-28T19:00:00Z", resultsFingerprint: tiedFingerprint
+});
+const resolved = computeKnockoutTransition(resolvedProject,"quarterfinals",pool.teamIds);
+assert.deepEqual([...resolved.qualifiedTeamIds], tiedQualified);
+assert.deepEqual([...resolved.eliminatedTeamIds], ["B05","B07","B08","B09","B10"]);
+assert.equal(resolved.tieResolution.fingerprint, tiedFingerprint);
+resolvedProject = await projectWithTieResolution({
+  qualifiedTeamIds: tiedQualified, approvedBy:"organizer",
+  approvedAt:"2026-12-28T19:00:00Z", resultsFingerprint: "stale"
+});
+assert.throws(
+  ()=>computeKnockoutTransition(resolvedProject,"quarterfinals",pool.teamIds),
+  /does not match the current results fingerprint/
+);
+resolvedProject = await projectWithTieResolution({
+  qualifiedTeamIds: tiedQualified, approvedBy:"", approvedAt:"", resultsFingerprint: tiedFingerprint
+});
+assert.throws(
+  ()=>computeKnockoutTransition(resolvedProject,"quarterfinals",pool.teamIds),
+  /missing an organizer name/
+);
+resolvedProject = await projectWithTieResolution({
+  qualifiedTeamIds: [...ids("A",1,10), ...ids("B",1,3), "B07", "B08"], approvedBy:"organizer",
+  approvedAt:"2026-12-28T19:00:00Z", resultsFingerprint: tiedFingerprint
+});
+assert.throws(
+  ()=>computeKnockoutTransition(resolvedProject,"quarterfinals",pool.teamIds),
+  /recorded decision is invalid/
+);
+
 // Restore the unambiguous scores, then remove a team from one part's result list.
 for (const id of ["f1","f2","f3"]) {
   const battle = project.results.battles.find(item => item.id === id);
@@ -224,3 +267,4 @@ console.log("PASS: quarterfinals advance 20 to 15 and semifinals advance 15 to 1
 console.log("PASS: official Lichess standings must exactly match imported team IDs, ranks and scores");
 console.log("PASS: incomplete results, cutoff ties and per-Battle roster mismatches stop elimination");
 console.log("PASS: result fingerprints are independent of team-row ordering");
+console.log("PASS: a cutoff tie is resolved only by a signed organizer decision locked to the results fingerprint");
