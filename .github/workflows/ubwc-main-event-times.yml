@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/ubwc-main-event-times.yml"
+      - "scripts/update-main-event-start-times.mjs"
   workflow_dispatch:
 
 permissions:
