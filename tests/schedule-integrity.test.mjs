@@ -79,10 +79,11 @@ assert.match(scheduleHtml, /12:00–13:30 UTC/);
 assert.match(scheduleHtml, /13:40–15:10 UTC/);
 assert.match(scheduleHtml, /15:20–16:50 UTC/);
 assert.match(scheduleHtml, /17:00–18:30 UTC/);
-assert.doesNotMatch(scheduleHtml, /Daily UltraBullet Battle|All times are Europe\\/Berlin/);
-assert.match(scheduleJs, /Daily timetable \\(UTC\\)/);
-assert.match(scheduleJs, /The original Lichess start times are unchanged/);
-assert.match(scheduleJs, /The UBWC Team Champion is decided/);
+assert.ok(!scheduleHtml.includes("Daily UltraBullet Battle"));
+assert.ok(!scheduleHtml.includes("All times are Europe/Berlin"));
+assert.ok(scheduleJs.includes("Daily timetable (UTC)"));
+assert.ok(scheduleJs.includes("The original Lichess start times are unchanged"));
+assert.ok(scheduleJs.includes("The UBWC Team Champion is decided"));
 
 const dates = stages.map(stage => stage.date);
 assert.deepEqual(dates, dates.slice().sort(), "The schedule should be ordered by date.");
