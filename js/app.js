@@ -141,7 +141,8 @@ async function initCountdown(enabled) {
   const scheduleResponse = await fetch("./data/tournaments.json", { cache: "no-store" });
   if (!scheduleResponse.ok) throw new Error("Tournament schedule unavailable");
   const tournamentData = await scheduleResponse.json();
-  const timeZone = tournamentData.timezone || "Europe/Berlin";
+  const eventTimeZone = tournamentData.timezone || "Europe/Berlin";
+  const displayTimeZone = tournamentData.displayTimezone || "UTC";
   const stages = (tournamentData.schedule || [])
     .filter(stage => /^\d{4}-\d{2}-\d{2}$/.test(stage.date || ""))
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -196,7 +197,7 @@ async function initCountdown(enabled) {
 
     try {
       const now = new Date();
-      const today = dateStringInZone(now, timeZone);
+      const today = dateStringInZone(now, eventTimeZone);
       const candidates = stages
         .filter(stage => stage.date >= today)
         .flatMap(stage => (stage.parts || [])
@@ -238,7 +239,7 @@ async function initCountdown(enabled) {
         showMessage(
           "NEXT UBWC PART",
           partName,
-          formatEventDate(next.stage.date, timeZone),
+          formatEventDate(next.stage.date, displayTimeZone),
           "Lichess has not supplied an exact start time yet. Open the tournament page for the latest details."
         );
         // If no exact time is available, check again less frequently.
@@ -246,7 +247,7 @@ async function initCountdown(enabled) {
         return;
       }
 
-      const startLabel = formatBattleStart(next.startTimestamp, timeZone);
+      const startLabel = formatBattleStart(next.startTimestamp, displayTimeZone);
       setText("countdown-date", startLabel);
 
       if (next.startTimestamp <= Date.now()) {
@@ -272,7 +273,7 @@ async function initCountdown(enabled) {
       retryAfter = Math.max(60000, next.startTimestamp - Date.now() + 15000);
     } catch (error) {
       const now = new Date();
-      const today = dateStringInZone(now, timeZone);
+      const today = dateStringInZone(now, eventTimeZone);
       const fallback = lastCandidateChecked || firstScheduledBattle(stages, today);
       targetTimestamp = null;
 
@@ -285,7 +286,7 @@ async function initCountdown(enabled) {
         showMessage(
           "NEXT UBWC PART",
           partName,
-          formatEventDate(fallback.stage.date, timeZone),
+          formatEventDate(fallback.stage.date, displayTimeZone),
           error.status === 429
             ? "Lichess is temporarily limiting requests. The exact start time will be checked again shortly."
             : "The exact start time is temporarily unavailable. Open Lichess for the latest tournament details."
