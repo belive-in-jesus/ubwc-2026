@@ -73,6 +73,14 @@ for (const stage of stages.filter(item => !item.id.startsWith("qualifier"))) {
 
 
 const scheduleJs = await fs.readFile("js/schedule.js", "utf8");
+const appJs = await fs.readFile("js/app.js", "utf8");
+const indexHtml = await fs.readFile("index.html", "utf8");
+assert.ok(appJs.includes('const eventTimeZone = tournamentData.timezone || "Europe/Berlin";'));
+assert.ok(appJs.includes('const displayTimeZone = tournamentData.displayTimezone || "UTC";'));
+assert.ok(appJs.includes('formatBattleStart(next.startTimestamp, displayTimeZone)'));
+assert.ok(appJs.includes('formatEventDate(next.stage.date, displayTimeZone)'));
+assert.ok(indexHtml.includes('js/app.js?v=20261219-utc-countdown'));
+
 const scheduleHtml = await fs.readFile("schedule.html", "utf8");
 assert.match(scheduleHtml, /Best Ultra League/);
 assert.match(scheduleHtml, /12:00–13:30 UTC/);
