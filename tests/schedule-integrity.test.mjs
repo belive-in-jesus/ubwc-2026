@@ -39,6 +39,37 @@ for (const id of ["quarterfinals", "semifinals"]) {
     `${id} must advance by combined official team score.`);
 }
 
+assert.equal(data.timezone, "Europe/Berlin",
+  "The stored tournament timezone must remain Europe/Berlin for the Lichess start-date updater.");
+assert.equal(data.displayTimezone, "UTC",
+  "Public website schedule and countdown times must be displayed in UTC.");
+
+const dailySeries = data.format?.dailyBattle;
+assert.equal(dailySeries?.name, "Best Ultra League",
+  "The separate daily series must use its correct name.");
+assert.equal(dailySeries?.displayStartTime, "12:00",
+  "Best Ultra League must display its start time in UTC.");
+assert.equal(dailySeries?.displayEndTime, "13:30",
+  "Best Ultra League must display its end time in UTC.");
+
+const expectedMainTimes = [
+  { localStart: "14:40", localEnd: "16:10", utcStart: "13:40", utcEnd: "15:10" },
+  { localStart: "16:20", localEnd: "17:50", utcStart: "15:20", utcEnd: "16:50" },
+  { localStart: "18:00", localEnd: "19:30", utcStart: "17:00", utcEnd: "18:30" }
+];
+for (const stage of stages.filter(item => !item.id.startsWith("qualifier"))) {
+  stage.parts.forEach((part, index) => {
+    const expected = expectedMainTimes[index];
+    assert.equal(part.startTime, expected.localStart,
+      `Lichess local start time changed unexpectedly in ${stage.id}/${part.name}.`);
+    assert.equal(part.endTime, expected.localEnd,
+      `Lichess local end time changed unexpectedly in ${stage.id}/${part.name}.`);
+    assert.equal(part.displayStartTime, expected.utcStart,
+      `UTC display start time is incorrect in ${stage.id}/${part.name}.`);
+    assert.equal(part.displayEndTime, expected.utcEnd,
+      `UTC display end time is incorrect in ${stage.id}/${part.name}.`);
+  });
+}
 
 const dates = stages.map(stage => stage.date);
 assert.deepEqual(dates, dates.slice().sort(), "The schedule should be ordered by date.");
@@ -48,3 +79,4 @@ console.log("PASS: unique tournament IDs and matching Lichess URLs");
 console.log("PASS: both qualifiers use the configured missing-Battle rule");
 console.log("PASS: first-qualifier teams are excluded from qualifier two");
 console.log("PASS: stage dates are ordered");
+console.log("PASS: Best Ultra League name and all public schedule times are displayed in UTC");
