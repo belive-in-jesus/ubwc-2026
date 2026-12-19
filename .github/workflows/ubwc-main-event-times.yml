@@ -1,0 +1,32 @@
+name: UBWC main-event start-time update
+
+on:
+  push:
+    paths:
+      - ".github/workflows/ubwc-main-event-times.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ubwc-main-event-start-times
+  cancel-in-progress: false
+
+jobs:
+  update-main-event-times:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Update and verify the 15 existing main-event Team Battles
+        env:
+          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
+        run: node scripts/update-main-event-start-times.mjs
