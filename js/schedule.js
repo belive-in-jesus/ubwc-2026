@@ -46,7 +46,7 @@ function timingNote(stage, dailyBattle) {
     return '<p class="muted"><strong>Timing:</strong> The original Lichess start times and 30-minute breaks remain unchanged.</p>';
   }
   if (!dailyBattle) return "";
-  return `<p class="muted"><strong>${escapeHtml(dailyBattle.name)}:</strong> ${escapeHtml(dailyBattle.displayStartTime)}–${escapeHtml(dailyBattle.displayEndTime)} UTC. UBWC then starts at 13:40, 15:20 and 17:00 UTC, with 10-minute breaks. All times shown here are UTC.</p>`;
+  return `<p class="muted"><strong>Separate ${escapeHtml(dailyBattle.name)} series:</strong> ${escapeHtml(dailyBattle.displayStartTime)}–${escapeHtml(dailyBattle.displayEndTime)} UTC. UBWC then starts at 13:40, 15:20 and 17:00 UTC, with 10-minute breaks. All times shown here are UTC.</p>`;
 }
 
 async function renderSchedule() {
