@@ -16,10 +16,10 @@ function escapeHtml(value) {
   }[char]));
 }
 
-function formatDate(dateString) {
+function formatDate(dateString, timeZone = "UTC") {
   const date = new Date(`${dateString}T12:00:00Z`);
   return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Berlin",
+    timeZone,
     day: "2-digit",
     month: "short",
     year: "numeric"
@@ -46,7 +46,7 @@ function timingNote(stage, dailyBattle) {
     return '<p class="muted"><strong>Timing:</strong> The original Lichess start times and 30-minute breaks remain unchanged.</p>';
   }
   if (!dailyBattle) return "";
-  return `<p class="muted"><strong>Daily Battle:</strong> ${escapeHtml(dailyBattle.startTime)}–${escapeHtml(dailyBattle.endTime)}. UBWC then starts at 14:40, 16:20 and 18:00, with 10-minute breaks. All times are ${escapeHtml(dailyBattle.timezone)}.</p>`;
+  return `<p class="muted"><strong>${escapeHtml(dailyBattle.name)}:</strong> ${escapeHtml(dailyBattle.displayStartTime)}–${escapeHtml(dailyBattle.displayEndTime)} UTC. UBWC then starts at 13:40, 15:20 and 17:00 UTC, with 10-minute breaks. All times shown here are UTC.</p>`;
 }
 
 async function renderSchedule() {
@@ -67,8 +67,8 @@ async function renderSchedule() {
       const parts = (stage.parts || []).map((part, index) => {
         const url = part.url || (part.id ? `https://lichess.org/tournament/${encodeURIComponent(part.id)}` : "");
         if (!url) return "";
-        const timeLabel = part.startTime && part.endTime
-          ? ` · ${part.startTime}–${part.endTime}`
+        const timeLabel = part.displayStartTime && part.displayEndTime
+          ? ` · ${part.displayStartTime}–${part.displayEndTime} UTC`
           : "";
         const label = `Part ${index + 1}${timeLabel}`;
         return `<a class="button ghost" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(stage.name)} — ${escapeHtml(label)}">${escapeHtml(label)} ↗</a>`;
@@ -76,7 +76,7 @@ async function renderSchedule() {
 
       return `
         <article class="timeline-item">
-          <div class="date"><small>${escapeHtml(stageLabel(stage))}</small>${escapeHtml(formatDate(stage.date))}</div>
+          <div class="date"><small>${escapeHtml(stageLabel(stage))}</small>${escapeHtml(formatDate(stage.date, data.displayTimezone || "UTC"))}</div>
           <div>
             <h3>${escapeHtml(stage.name)}</h3>
             <p>${escapeHtml(stageDescriptions[stage.id] || "Open the Lichess links below for Battle details and start times.")}</p>
