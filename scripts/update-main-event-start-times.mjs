@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API = "https://lichess.org/api";
 const TOKEN = process.env.LICHESS_TOKEN || "";
-const MAX_JOINED_PLAYERS = 3;
+const MAX_JOINED_PLAYERS = 9;
 const REQUEST_GAP_MS = 1200;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let lastRequestAt = 0;
@@ -89,7 +89,7 @@ function validateTarget(stage, part, info) {
   if (Number(info.nbPlayers) > MAX_JOINED_PLAYERS) {
     throw new Error(
       part.id + " now has " + info.nbPlayers +
-      " joined players; safety limit is " + MAX_JOINED_PLAYERS + ". Nothing further will be changed."
+      " joined players; Lichess editability limit is " + MAX_JOINED_PLAYERS + ". Nothing further will be changed."
     );
   }
   const currentStart = Date.parse(info.startsAt || "");
@@ -165,7 +165,7 @@ async function run() {
   }
 
   console.log("READ-ONLY PREFLIGHT PASSED for all 15 main-event Team Battles.");
-  console.log("All have 0–3 joined players, are upcoming, and retain a 90-minute duration.");
+  console.log("All have fewer than 10 joined players, are upcoming, and retain a 90-minute duration.");
   console.log("The six Qualifier Battles are excluded and will not be modified.");
   for (const target of verifiedTargets) {
     console.log(
