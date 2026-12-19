@@ -1,13 +1,13 @@
 const list = document.getElementById("schedule-list");
 
 const stageDescriptions = {
-  "qualifier-1": "Your first chance to qualify for the UBWC main event. All three Battles below are parts of this one qualifier day. The top 10 teams qualify.",
-  "qualifier-2": "A second chance to qualify for the same main event, for teams that did not qualify on 25 December. All three Battles below count as one qualifier result. The top 10 teams qualify.",
-  "quarterfinals": "The 20 qualified teams compete. The best 15 teams advance based on the combined results of all three Battles.",
-  "semifinals": "The 15 remaining teams compete for 10 places in the three-day final. Results from all three Battles are combined.",
-  "finals-day-1": "The 10 finalist teams begin the final series. Results from all three final days decide the UBWC Team Champion.",
-  "finals-day-2": "Second day of the final series. All three Battles count towards the overall team championship.",
-  "finals-day-3": "The final three Battles complete the team championship. The highest combined score over all three final days wins."
+  "qualifier-1": "Your first chance to reach the UBWC main event. All three Battles are combined into one qualifier result. The top 10 teams qualify. Missed parts are penalized, so playing all three gives your team the best chance.",
+  "qualifier-2": "A second chance for teams that did not qualify on 25 December. Teams already qualified in the first round do not take part. The top 10 teams qualify from this round, based on the combined result of all three Battles.",
+  "quarterfinals": "All 20 qualified teams compete in the Quarterfinals. The 15 teams with the highest combined official team score across all three Battles advance to the Semifinals.",
+  "semifinals": "The 15 teams from the Quarterfinals compete for 10 places in the three-day Final. The highest combined official team scores across all three Battles advance.",
+  "finals-day-1": "The 10 finalist teams begin the three-day Final. The official team scores from today's three Battles are added to each team's overall Final total.",
+  "finals-day-2": "The Final continues with three more Battles. Their official team scores are added to the results from Day 1 and count towards the overall Team Champion title.",
+  "finals-day-3": "The last three Battles complete the Final. The UBWC Team Champion is decided by the combined official team score across all nine Final Battles."
 };
 
 function escapeHtml(value) {
@@ -43,10 +43,19 @@ function stageOutcome(stage) {
 
 function timingNote(stage, dailyBattle) {
   if (stage.id.startsWith("qualifier")) {
-    return '<p class="muted"><strong>Timing:</strong> The original Lichess start times and 30-minute breaks remain unchanged.</p>';
+    return '<p class="muted"><strong>Timing:</strong> The original Lichess start times are unchanged. There are 30-minute breaks between the three Qualifier parts. Open each Lichess tournament page for its exact start time. Any time printed on this website is shown in UTC.</p>';
   }
   if (!dailyBattle) return "";
-  return `<p class="muted"><strong>Separate ${escapeHtml(dailyBattle.name)} series:</strong> ${escapeHtml(dailyBattle.displayStartTime)}–${escapeHtml(dailyBattle.displayEndTime)} UTC. UBWC then starts at 13:40, 15:20 and 17:00 UTC, with 10-minute breaks. All times shown here are UTC.</p>`;
+
+  const partTimes = (stage.parts || [])
+    .map((part, index) => {
+      if (!part.displayStartTime || !part.displayEndTime) return "";
+      return `Part ${index + 1}: ${escapeHtml(part.displayStartTime)}–${escapeHtml(part.displayEndTime)} UTC`;
+    })
+    .filter(Boolean)
+    .join("; ");
+
+  return `<p class="muted"><strong>Daily timetable (UTC):</strong> Separate ${escapeHtml(dailyBattle.name)} series: ${escapeHtml(dailyBattle.displayStartTime)}–${escapeHtml(dailyBattle.displayEndTime)} UTC. UBWC: ${partTimes}. There are 10-minute breaks between UBWC parts.</p>`;
 }
 
 async function renderSchedule() {
