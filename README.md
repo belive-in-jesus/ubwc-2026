@@ -31,9 +31,9 @@ The site loads the configuration and published schedule dynamically. The event t
 ### Published daily timetable
 
 - **1st Qualifier (25 December) and 2nd Qualifier (27 December):** keep their existing Lichess start times and 30-minute breaks. Their tournament start settings are not changed.
-- **Daily UltraBullet Battle:** 13:00–14:30 Europe/Berlin on the five main-event days.
-- **Quarterfinals (28 December), Semifinals (29 December) and all three Finals days (30 December–1 January):** Part 1 runs 14:40–16:10, Part 2 runs 16:20–17:50 and Part 3 runs 18:00–19:30. There are 10-minute breaks between UBWC Battles.
-- All times are stored in `data/tournaments.json`; the public schedule displays the local Europe/Berlin times.
+- **Best Ultra League:** 12:00–13:30 UTC on the five main-event days.
+- **Quarterfinals (28 December), Semifinals (29 December) and all three Finals days (30 December–1 January):** Part 1 runs 13:40–15:10 UTC, Part 2 runs 15:20–16:50 UTC and Part 3 runs 17:00–18:30 UTC. There are 10-minute breaks between UBWC Battles.
+- `timezone` in `data/tournaments.json` remains `Europe/Berlin` for the actual Lichess start-date conversion. The separate `displayTimezone` is `UTC`; public website times and countdowns are displayed in UTC. The `startTime` / `endTime` fields retain the German local times used to match the existing Lichess tournaments, while `displayStartTime` / `displayEndTime` contain the UTC display values.
 
 
 ## Results and standings
