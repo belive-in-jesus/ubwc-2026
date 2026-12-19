@@ -26,12 +26,12 @@ The official schedule and Lichess tournament IDs are stored in:
 
 `data/tournaments.json`
 
-The site loads the configuration and published schedule dynamically. The event timezone is Europe/Berlin.
+The site loads the configuration and published schedule dynamically. Lichess tournament start times are stored in Europe/Berlin; the public website displays schedule and countdown times in UTC.
 
 ### Published daily timetable
 
 - **1st Qualifier (25 December) and 2nd Qualifier (27 December):** keep their existing Lichess start times and 30-minute breaks. Their tournament start settings are not changed.
-- **Best Ultra League:** 12:00–13:30 UTC on the five main-event days.
+- **Separate Best Ultra League series:** 12:00–13:30 UTC on the five main-event days.
 - **Quarterfinals (28 December), Semifinals (29 December) and all three Finals days (30 December–1 January):** Part 1 runs 13:40–15:10 UTC, Part 2 runs 15:20–16:50 UTC and Part 3 runs 17:00–18:30 UTC. There are 10-minute breaks between UBWC Battles.
 - `timezone` in `data/tournaments.json` remains `Europe/Berlin` for the actual Lichess start-date conversion. The separate `displayTimezone` is `UTC`; public website times and countdowns are displayed in UTC. The `startTime` / `endTime` fields retain the German local times used to match the existing Lichess tournaments, while `displayStartTime` / `displayEndTime` contain the UTC display values.
 
