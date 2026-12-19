@@ -57,6 +57,7 @@ For both qualifiers, a team may participate in one, two or all three Battles.
 - For the adjusted placement average, a missed Battle is assigned one place below the last officially ranked team in that Battle.
 - Qualification is ranked by adjusted average placement, then total official team score.
 - Missing a Battle does not automatically disqualify a team.
+- A team that Lichess lists in a Battle's team standings with score 0 but without any player counts as having missed that Battle. The organizer import marks such rows with `"participated": false`; the qualifier ranking then applies the missed-Battle rule instead of Lichess's arbitrary order among zero-score teams. Battle placements are otherwise taken exactly as ranked by Lichess.
 
 ### Quarterfinals and semifinals scoring
 
@@ -71,6 +72,28 @@ The Team Champion is decided by the combined official Lichess team score across 
 
 The Individual Champion is decided by each player's combined official Lichess score across all imported official UBWC Battles, grouped by the normalized Lichess account. Equal personal totals share the same competition rank; a tie for first requires manual organizer review.
 
+
+## Publishing results
+
+- The organizer import accepts only Battles that Lichess reports as finished; live standings are never imported.
+- `data/config.json` → `visibility.standingsVisible` controls the public team standings and `visibility.playersPublished` controls the public individual ranking. While a flag is `false`, the page shows the matching text from `messages`. **Set both to `true` when the first official results should go public.**
+
+## Ties at a qualification boundary
+
+The engine never decides a tie at the cutoff (Qualifiers, Quarterfinals, Semifinals). The automation stops for that stage until an organizer records the decision in `data/elimination.json`:
+
+```json
+"tieResolutions": {
+  "quarterfinals": {
+    "qualifiedTeamIds": ["…all 15 advancing team IDs…"],
+    "approvedBy": "organizer Lichess username",
+    "approvedAt": "2026-12-28T19:00:00Z",
+    "resultsFingerprint": "…fingerprint printed in the safety-stop message or preview…"
+  }
+}
+```
+
+Valid stage keys are `qualifier-1`, `qualifier-2`, `quarterfinals` and `semifinals`. The decision must contain every clearly qualified team, may add only teams from the tie, and must list exactly the number of advancing teams. It is bound to the stage's results fingerprint; if results change later, the decision becomes invalid and the automation stops again. The public standings show the decision as soon as it is committed. Then continue with the normal approval steps below (for the Qualifiers, re-run the preview to get the approval record).
 
 ## Team elimination and pre-joining
 
@@ -130,6 +153,19 @@ Run deterministic engine checks:
 
 ```bash
 node tests/engine-unit.test.mjs
+```
+
+Run the rule checks for teams without players and for manual tie decisions:
+
+```bash
+node tests/engine-rules.test.mjs
+```
+
+Run the elimination safety checks and the end-to-end synchronizer run against a local mock of the Lichess API (no request reaches lichess.org):
+
+```bash
+node tests/elimination.test.mjs
+node tests/sync-workflow.test.mjs
 ```
 
 Run the isolated live Lichess fixture checks:

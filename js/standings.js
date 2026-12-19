@@ -1,5 +1,19 @@
 loadUBWCData().then(engine => {
   const body = document.getElementById("standings-body");
+  const visibility = window.UBWC_CONFIG?.visibility || {};
+  if (visibility.standingsVisible !== true) {
+    // data/config.json -> visibility.standingsVisible controls publication.
+    const status = document.getElementById("import-status");
+    const selector = document.getElementById("stage-selector");
+    if (selector) selector.disabled = true;
+    if (status) status.textContent = "";
+    const message = window.UBWC_CONFIG?.messages?.standings ||
+      "Team standings will be published after official tournament results are imported.";
+    body.innerHTML = '<tr><td colspan="7">' + String(message).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char])) + '</td></tr>';
+    return;
+  }
   const selector = document.getElementById("stage-selector");
   const status = document.getElementById("import-status");
   const stages = window.UBWC_DATA.tournaments.schedule || [];

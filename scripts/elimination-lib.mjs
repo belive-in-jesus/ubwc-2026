@@ -19,7 +19,8 @@ export async function loadProject(root) {
       teams: teams.teams || [],
       players: players.players || [],
       results,
-      tournaments
+      tournaments,
+      tieResolutions: elimination?.tieResolutions || {}
     }
   };
   const engineSource = await fs.readFile(path.join(root, "js/engine.js"), "utf8");
@@ -139,6 +140,38 @@ export function fingerprintStages(project, stageIds) {
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 }
 
+// Validates an organizer's tie decision for one stage. The engine applies a
+// structurally valid decision; here it must additionally be signed off and
+// locked to the exact current results of that stage.
+export function assertTieResolution(project, stageId, rows) {
+  const resolution = project.elimination?.tieResolutions?.[stageId];
+  if (rows.some(row => row.tieAtCutoff)) {
+    throw new Error(
+      "A tie exists at the qualification boundary in " + stageId + ". Manual resolution is required: " +
+      "record the decision in data/elimination.json under tieResolutions[\"" + stageId + "\"] " +
+      "(qualifiedTeamIds, approvedBy, approvedAt, resultsFingerprint). " +
+      "Clearly qualified: " + rows.filter(row => row.qualified).map(row => row.teamId).join(", ") +
+      ". Tied for the remaining place(s): " + rows.filter(row => row.tieAtCutoff).map(row => row.teamId).join(", ") +
+      ". resultsFingerprint: " + fingerprintStages(project, [stageId]) + "." +
+      (resolution ? " The recorded decision is invalid: it must keep every clearly qualified team, " +
+        "add only tied teams and contain exactly the number of advancing teams." : "")
+    );
+  }
+  if (!rows.some(row => row.manualTieResolution)) return null;
+  const fingerprint = fingerprintStages(project, [stageId]);
+  if (!String(resolution?.approvedBy || "").trim() ||
+      !Number.isFinite(Date.parse(resolution?.approvedAt))) {
+    throw new Error("The tie resolution for " + stageId + " is missing an organizer name or a valid timestamp.");
+  }
+  if (resolution.resultsFingerprint !== fingerprint) {
+    throw new Error(
+      "The tie resolution for " + stageId + " does not match the current results fingerprint (" +
+      fingerprint + "). Results changed after the decision; manual re-approval is required."
+    );
+  }
+  return { stageId, fingerprint, qualifiedTeamIds: resolution.qualifiedTeamIds.map(String).sort() };
+}
+
 export function computeQualifierStageSelection(project, stageId) {
   const stage = stageById(project, stageId);
   if (!stage || !Number.isInteger(Number(stage.advance))) {
@@ -153,9 +186,7 @@ export function computeQualifierStageSelection(project, stageId) {
     );
   }
   const rows = Array.from(project.engine.qualification(stageId));
-  if (rows.some(row => row.tieAtCutoff)) {
-    throw new Error("A tie exists at the qualification boundary in " + stageId + ". Manual resolution is required.");
-  }
+  const tieResolution = assertTieResolution(project, stageId, rows);
   const selectedRows = rows.filter(row => row.qualified);
   const teamIds = selectedRows.map(row => String(row.teamId)).sort();
   if (teamIds.length !== Number(stage.advance) || new Set(teamIds).size !== teamIds.length) {
@@ -168,6 +199,7 @@ export function computeQualifierStageSelection(project, stageId) {
     stageId,
     teamIds,
     rows: selectedRows,
+    tieResolution,
     fingerprint: fingerprintStages(project, [stageId])
   };
 }
@@ -246,9 +278,7 @@ export function computeKnockoutTransition(project, stageId, activeTeamIds) {
   }
 
   const qualifiedRows = project.engine.qualification(stageId);
-  if (qualifiedRows.some(row => row.tieAtCutoff)) {
-    throw new Error("A tie exists at the " + stage.advance + "-team cutoff in " + stageId + ". Manual resolution is required.");
-  }
+  const tieResolution = assertTieResolution(project, stageId, qualifiedRows);
   const qualifiedTeamIds = qualifiedRows.filter(row => row.qualified)
     .map(row => row.teamId).sort();
   if (qualifiedTeamIds.length !== stage.advance) {
@@ -267,6 +297,7 @@ export function computeKnockoutTransition(project, stageId, activeTeamIds) {
     sourceStage: stageId,
     qualifiedTeamIds,
     eliminatedTeamIds,
+    tieResolution,
     fingerprint: fingerprintStages(project, [stageId]),
     rows
   };

@@ -44,19 +44,18 @@ async function requestJson(url, options = {}) {
       }
       if (!response.ok) {
         const message = data?.error || data?.message || ("HTTP " + response.status);
-        if ((response.status === 429 || response.status >= 500) && attempt < 4) {
-          await sleep(1000 * attempt);
-          continue;
-        }
-        throw new Error(message + " (" + response.status + ") for " + url);
+        const error = new Error(message + " (" + response.status + ") for " + url);
+        // Only rate limits and server errors are worth retrying. Any other
+        // client error (400, 401, 403, 404, ...) is final.
+        error.retryable = response.status === 429 || response.status >= 500;
+        throw error;
       }
       return data;
     } catch (error) {
       lastError = error;
-      if (attempt < 4 && !(error?.message || "").includes("(4")) {
-        await sleep(500 * attempt);
-        continue;
-      }
+      // Network failures and timeouts carry no `retryable` flag and are retried.
+      if (error?.retryable === false || attempt >= 4) throw error;
+      await sleep((error?.retryable ? 1000 : 500) * attempt);
     }
   }
   throw lastError || new Error("Request failed: " + url);
@@ -68,6 +67,12 @@ async function tournamentInfo(id) {
 
 async function tournamentTeams(id) {
   return requestJson(API + "/tournament/" + encodeURIComponent(id) + "/teams");
+}
+
+export function officialTeamRows(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.teams)) return payload.teams;
+  throw new Error("Lichess team standings response does not contain a teams array.");
 }
 
 function secondsUntilStart(info) {
@@ -129,7 +134,8 @@ async function officialStageCheck(project, stageId) {
     if (info.isFinished !== true) {
       return { ready: false, reason: part.id + " has not been confirmed finished by Lichess yet." };
     }
-    const officialRows = await tournamentTeams(part.id);
+    // GET /api/tournament/{id}/teams returns { id, teams: [...] }.
+    const officialRows = officialTeamRows(await tournamentTeams(part.id));
     const imported = project.results.battles.find(item => item.id === part.id);
     assertOfficialTeamResultsMatch(part.id, imported, officialRows);
   }
@@ -152,11 +158,14 @@ async function preflightAllExistingBattles(project) {
   }
   console.log("READ-ONLY PREFLIGHT PASSED: all 21 configured existing Team Battles were found.");
   console.log("No Lichess write request was sent; no tournament was created or modified.");
+  // rules.html (rule 04) states that the top 15 player scores count.
+  const RULES_NB_LEADERS = 15;
   for (const target of inspected) {
     console.log(
       target.id + " | " + target.stageName + " / " + target.partName +
       " | existing teams: " + target.currentIds.length +
-      " | nbLeaders: " + target.nbLeaders
+      " | nbLeaders: " + target.nbLeaders +
+      (target.nbLeaders !== RULES_NB_LEADERS ? " | WARNING: rules.html states " + RULES_NB_LEADERS : "")
     );
   }
 }
@@ -532,6 +541,7 @@ async function run() {
       at: timestamp,
       qualifiedTeamIds: q1Selection.teamIds,
       eligibleQualifier2TeamIds: qualifier2Ids,
+      manualTieResolution: q1Selection.tieResolution,
       tournamentIds: result.targets.map(target => target.id),
       resultsFingerprint: q1Selection.fingerprint
     });
@@ -618,10 +628,20 @@ async function run() {
     { source: "quarterfinals", targetKey: "quarterfinals" },
     { source: "semifinals", targetKey: "semifinals" }
   ];
-  for (const item of transitions) {
+  for (const [index, item] of transitions.entries()) {
     const record = state.transitions[item.targetKey];
     if (record.status === "completed") {
-      if (!sameIds(state.currentTeamIds, record.qualifiedTeamIds)) {
+      // Only the most recent completed transition defines the current pool.
+      // An earlier one must contain every team that a later one advanced.
+      const laterRecord = transitions.slice(index + 1)
+        .map(next => state.transitions[next.targetKey])
+        .find(next => next?.status === "completed");
+      if (laterRecord) {
+        const earlier = new Set((record.qualifiedTeamIds || []).map(String));
+        if (!(laterRecord.qualifiedTeamIds || []).every(id => earlier.has(String(id)))) {
+          throw new Error("Elimination state is inconsistent: a later stage advanced a team eliminated in " + item.source + ".");
+        }
+      } else if (!sameIds(state.currentTeamIds, record.qualifiedTeamIds)) {
         throw new Error("Elimination state is inconsistent after " + item.source + ".");
       }
       const currentFingerprint = fingerprintStages(project, [item.source]);
@@ -660,6 +680,7 @@ async function run() {
       at: timestamp,
       qualifiedTeamIds: transition.qualifiedTeamIds,
       eliminatedTeamIds: transition.eliminatedTeamIds,
+      manualTieResolution: transition.tieResolution,
       tournamentIds: sync.targets.map(target => target.id),
       resultsFingerprint: transition.fingerprint
     });
@@ -675,7 +696,7 @@ async function run() {
   if (!changed) console.log("No new completed transition is ready.");
 }
 
-run().catch(error => {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) run().catch(error => {
   console.error("ELIMINATION SAFETY STOP:", error.message);
   process.exitCode = 1;
 });

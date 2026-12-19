@@ -17,6 +17,7 @@ window.createUBWCEngine = () => (() => {
   const teamMap = Object.fromEntries(teams.map(t => [String(t.id), t]));
   const playerMap = Object.fromEntries(players.map(p => [String(p.id), p]));
   const schedules = tournamentData.schedule || [];
+  const tieResolutions = data.tieResolutions || {};
 
   const num = value => Number.isFinite(Number(value)) ? Number(value) : 0;
   const accountKey = value => String(value || "").trim().replace(/^@/, "").toLowerCase();
@@ -32,7 +33,10 @@ window.createUBWCEngine = () => (() => {
       teamId: String(row.teamId || ""),
       team: teamMap[String(row.teamId)]?.name || row.teamName || String(row.teamId || "Unknown team"),
       placement: Math.max(0, Math.floor(num(row.placement))),
-      score: num(row.score)
+      score: num(row.score),
+      // Lichess can list an enrolled team that fielded no player. The importer
+      // marks such rows with participated=false; only an explicit false counts.
+      participated: row.participated !== false
     })).filter(row => row.teamId);
   }
 
@@ -42,7 +46,7 @@ window.createUBWCEngine = () => (() => {
       playerId: String(row.playerId || ""),
       account: accountKey(row.account || row.username || row.playerId),
       player: playerMap[String(row.playerId)] || null,
-      name: row.name || playerMap[String(row.playerId)]?.name || row.account || row.username || row.playerId,
+      name: String(row.name || playerMap[String(row.playerId)]?.name || row.account || row.username || row.playerId),
       teamId: String(row.teamId || ""),
       score: num(row.score)
     })).filter(row => row.account);
@@ -68,6 +72,8 @@ window.createUBWCEngine = () => (() => {
         errors.push("Invalid placement for team " + row.teamId + ".");
       if (row.score == null || !Number.isFinite(Number(row.score)) || Number(row.score) < 0)
         errors.push("Invalid official team score for team " + row.teamId + ".");
+      if (row.participated === false && Number(row.score) !== 0)
+        errors.push("Team " + row.teamId + " is marked as not participating but has a non-zero score.");
     }
     const accounts = new Set();
     for (const row of battle.scores || []) {
@@ -173,9 +179,17 @@ window.createUBWCEngine = () => (() => {
         return !!battle && getBattleTeamResults(battle).length > 0;
       });
 
+    // In placement-ranked stages (Qualifiers) a team that fielded no player
+    // in a Battle is treated as having missed it, even if Lichess still lists
+    // it with score 0 and a placement. Score-ranked stages keep the row:
+    // a missed Battle simply contributes zero there.
+    const placementStage = advancementMetric(schedule) === "adjustedAveragePlacement";
+    const rowsFor = battle => getBattleTeamResults(battle)
+      .filter(row => !placementStage || row.participated);
+
     const partStats = expectedParts.map(part => {
       const battle = battleById.get(part.id);
-      const teamResults = battle ? getBattleTeamResults(battle) : [];
+      const teamResults = battle ? rowsFor(battle) : [];
       const lastPlacement = teamResults.reduce(
         (maximum, row) => Math.max(maximum, row.placement), 0
       );
@@ -190,7 +204,7 @@ window.createUBWCEngine = () => (() => {
 
     const aggregate = new Map();
     for (const battle of battles) {
-      for (const row of getBattleTeamResults(battle)) {
+      for (const row of rowsFor(battle)) {
         if (!aggregate.has(row.teamId)) aggregate.set(row.teamId, {
           teamId: row.teamId,
           team: row.team,
@@ -279,15 +293,53 @@ window.createUBWCEngine = () => (() => {
     const next = rows[limit];
     const tiedAtBoundary = !!boundary && !!next &&
       sameAdvancementResult(boundary, next, metric);
-    return rows.map(row => {
+    const ranked = rows.map(row => {
       const tieAtCutoff = tiedAtBoundary && boundary &&
         sameAdvancementResult(row, boundary, metric);
       return {
         ...row,
         qualified: row.rank <= limit && !tieAtCutoff,
-        tieAtCutoff
+        tieAtCutoff,
+        manualTieResolution: false
       };
     });
+    return applyTieResolution(stageId, ranked, limit);
+  }
+
+  // A tie at the qualification boundary is never decided automatically. An
+  // organizer may record the decision in data/elimination.json under
+  // tieResolutions[stageId].qualifiedTeamIds. It is applied only if it keeps
+  // every clearly qualified team, adds only tied teams and fills exactly the
+  // advancing places. The automation additionally verifies its results
+  // fingerprint before any Lichess team list is changed.
+  function tieResolutionStatus(stageId, rows, limit) {
+    const resolution = tieResolutions?.[stageId];
+    const tied = rows.filter(row => row.tieAtCutoff);
+    if (!tied.length) return { needed: false, valid: false, provided: !!resolution };
+    if (!resolution || !Array.isArray(resolution.qualifiedTeamIds)) {
+      return { needed: true, valid: false, provided: false };
+    }
+    const chosen = resolution.qualifiedTeamIds.map(String);
+    const chosenSet = new Set(chosen);
+    const tiedSet = new Set(tied.map(row => row.teamId));
+    const clear = rows.filter(row => row.qualified).map(row => row.teamId);
+    const valid = chosenSet.size === chosen.length &&
+      chosen.length === limit &&
+      clear.every(id => chosenSet.has(id)) &&
+      chosen.every(id => clear.includes(id) || tiedSet.has(id));
+    return { needed: true, valid, provided: true };
+  }
+
+  function applyTieResolution(stageId, rows, limit) {
+    const status = tieResolutionStatus(stageId, rows, limit);
+    if (!status.needed || !status.valid) return rows;
+    const chosen = new Set(tieResolutions[stageId].qualifiedTeamIds.map(String));
+    return rows.map(row => row.tieAtCutoff ? {
+      ...row,
+      qualified: chosen.has(row.teamId),
+      tieAtCutoff: false,
+      manualTieResolution: true
+    } : row);
   }
 
   function finalTeams() {
@@ -371,19 +423,23 @@ window.createUBWCEngine = () => (() => {
 window.UBWCEngine = window.createUBWCEngine();
 
 window.loadUBWCData = async function() {
-  const [config, teams, players, results, tournaments] = await Promise.all([
+  const [config, teams, players, results, tournaments, elimination] = await Promise.all([
     fetch("./data/config.json", { cache: "no-store" }).then(r => r.json()),
     fetch("./data/teams.json", { cache: "no-store" }).then(r => r.json()),
     fetch("./data/players.json", { cache: "no-store" }).then(r => r.json()),
     fetch("./data/results.json", { cache: "no-store" }).then(r => r.json()),
-    fetch("./data/tournaments.json", { cache: "no-store" }).then(r => r.json())
+    fetch("./data/tournaments.json", { cache: "no-store" }).then(r => r.json()),
+    // Optional: organizer decisions for ties at a qualification boundary.
+    fetch("./data/elimination.json", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : {}).catch(() => ({}))
   ]);
   window.UBWC_CONFIG = config;
   window.UBWC_DATA = {
     teams: teams.teams || [],
     players: players.players || [],
     results: results || { battles: [] },
-    tournaments
+    tournaments,
+    tieResolutions: elimination?.tieResolutions || {}
   };
   // Rebuild the engine after data loading so it closes over the loaded data,
   // not the empty placeholders present when this script first executed.
