@@ -28,7 +28,7 @@ on:
           - apply
 
 concurrency:
-  group: ubwc-elimination-sync
+  group: ubwc-data-updates
   cancel-in-progress: false
 
 permissions:
