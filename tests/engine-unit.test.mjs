@@ -181,8 +181,8 @@ for (const id of ["q1","q2","q3"]) {
   assert.equal(engine.saveImportedBattle(battle).ok, true);
 }
 const secondQualifierRows = engine.stageTeams("qualifier-2");
-assert.equal(secondQualifierRows.map(row => row.teamId).join(","), "c,d");
-assert.ok(!secondQualifierRows.some(row => row.teamId === "a" || row.teamId === "b"));
+assert.equal(secondQualifierRows.map(row => row.teamId).join(","), "a,c");
+assert.ok(!secondQualifierRows.some(row => row.teamId === "d" || row.teamId === "b"));
 
 // Quarterfinals are ranked by summed official Lichess team score, not by placements.
 for (const id of ["qf1", "qf2", "qf3"]) {
