@@ -144,6 +144,9 @@ export function computeQualifierStageSelection(project, stageId) {
   if (!stage || !Number.isInteger(Number(stage.advance))) {
     throw new Error("Unknown or invalid qualifier stage: " + stageId);
   }
+  if (stage.advancementMetric !== "score") {
+    throw new Error(stageId + " must explicitly use advancementMetric=score.");
+  }
   const status = project.engine.stageResultStatus(stageId);
   if (!status.complete) {
     throw new Error(
