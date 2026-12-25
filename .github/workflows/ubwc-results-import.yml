@@ -1,21 +1,27 @@
-name: UBWC approved Lichess results import
+name: UBWC automatic Lichess results import
 
 on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
   push:
+    branches: [main]
     paths:
-      - "data/pending-import.json"
+      - "data/tournaments.json"
+      - "scripts/auto-import-finished-battles.mjs"
+      - ".github/workflows/ubwc-results-import.yml"
 
 permissions:
   contents: write
 
 concurrency:
-  group: ubwc-approved-results-import
+  group: ubwc-data-updates
   cancel-in-progress: false
 
 jobs:
-  import:
+  import-finished-battles:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -27,18 +33,18 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Fetch and validate the approved Lichess Battle
-        run: node scripts/import-pending-battle.mjs
+      - name: Check every scheduled Lichess Battle and import finished events
+        run: node scripts/auto-import-finished-battles.mjs
 
-      - name: Commit and publish the imported results
+      - name: Commit and publish newly imported results
         run: |
           git diff --check
           if git diff --quiet -- data/results.json; then
-            echo "No results.json changes were needed."
+            echo "No new finished Battles to publish."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/results.json
-          git commit -m "Import approved UBWC Lichess results"
+          git commit -m "Automatically import finished UBWC Battles"
           git push
