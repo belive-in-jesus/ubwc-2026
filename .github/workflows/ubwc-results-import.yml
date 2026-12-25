@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "data/tournaments.json"
+      - "data/results.json"
       - "scripts/auto-import-finished-battles.mjs"
       - ".github/workflows/ubwc-results-import.yml"
 
