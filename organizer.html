@@ -11,14 +11,19 @@
 <main>
 <section class="page-hero"><div class="container"><p class="eyebrow">ORGANIZER TOOLS · V5</p><h1>Daily results import.</h1><p>Import the three official Lichess Battles of a stage, review the results and prepare an updated results.json file.</p></div></section>
 <section class="section"><div class="container">
-<div class="notice"><strong>Daily closeout workflow</strong><span>Select the stage and provide its three Lichess tournament links. The importer fetches official team standings and player results, validates all three Battles and shows a preview. Nothing is published automatically: download the reviewed results.json and commit it to the repository.</span></div>
+<div class="notice"><strong>Intermediate updates and daily closeout</strong><span>After any finished Battle, import that single Battle to publish provisional standings. At the end of the day, import all three Battles together for the final stage evaluation. Every export keeps previously imported Battles; only an import with the same tournament ID is replaced. Nothing is published automatically: download the reviewed results.json and commit it to the repository.</span></div>
 <div class="card-grid" id="stats"></div>
 
-<h2>1. Import a complete stage</h2>
-<p class="muted">Choose the stage. Its scheduled Lichess links are filled in automatically. Links that do not match the official tournament IDs for that stage are rejected; update data/tournaments.json first if an official link has changed.</p>
+<h2>1. Import results</h2>
+<p class="muted">Choose a stage, then import either one finished Battle for an intermediate update or all three Battles for the final daily closeout. Scheduled Lichess links are filled in automatically and checked against the official tournament IDs.</p>
 <div class="form-group">
   <label for="stage-select">Stage</label>
   <select id="stage-select"></select>
+</div>
+<div class="form-group">
+  <label for="battle-scope">Import scope</label>
+  <select id="battle-scope"></select>
+  <p id="scope-help" class="muted">Choose one Battle for an intermediate update, or all three for the daily closeout.</p>
 </div>
 <div id="battle-links" class="form-group"></div>
 <div class="hero-actions">
@@ -61,7 +66,7 @@
 </div></section>
 </main>
 <footer><div class="container footer-wrap"><div><strong>UBWC 2026</strong><span>Organizer tools — V5</span></div><span>Daily results preparation</span></div><div class="container site-credit">Website made via Vibecoding</div></footer>
-<script src="./js/app.js?v=20261219-utc-countdown"></script><script src="./js/engine.js"></script>
+<script src="./js/app.js?v=20261225-single-battle-import"></script><script src="./js/engine.js?v=20261225-single-battle-import"></script>
 <script>
 (async function() {
   const feedback = document.getElementById("import-feedback");
@@ -69,6 +74,8 @@
   const tbody = document.getElementById("imports-body");
   const fetchButton = document.getElementById("fetch-stage");
   const stageSelect = document.getElementById("stage-select");
+  const scopeSelect = document.getElementById("battle-scope");
+  const scopeHelp = document.getElementById("scope-help");
   const linksContainer = document.getElementById("battle-links");
   const preview = document.getElementById("preview");
   const manualInput = document.getElementById("battle-json");
@@ -91,6 +98,7 @@
       '<option value="'+escapeHtml(stage.id)+'">'+escapeHtml(stage.name)+'</option>'
     ).join("");
     stageSelect.addEventListener("change", renderStageLinks);
+    scopeSelect.addEventListener("change", updateScopeDescription);
     renderStageLinks();
     renderImports();
   } catch (error) {
@@ -108,6 +116,10 @@
   function renderStageLinks() {
     const stage = (window.UBWC_DATA.tournaments.schedule || []).find(item => item.id === stageSelect.value);
     const parts = stage?.parts || [];
+    scopeSelect.innerHTML = [
+      '<option value="all">Complete stage · all 3 Battles</option>',
+      ...parts.map(part => '<option value="'+escapeHtml(part.id)+'">Intermediate update · '+escapeHtml(part.name)+'</option>')
+    ].join("");
     linksContainer.innerHTML = parts.map((part, index) =>
       '<div style="margin:0 0 12px"><label for="battle-link-'+index+'">'+escapeHtml(part.name)+' · '+escapeHtml(part.id)+'</label>'+
       '<input id="battle-link-'+index+'" type="url" value="'+escapeHtml(part.url || ('https://lichess.org/tournament/'+part.id))+'" placeholder="https://lichess.org/tournament/…"></div>'
@@ -116,7 +128,27 @@
     candidateBattles = [];
     output = null;
     download.disabled = true;
-    feedback.textContent = "Links are ready. Fetch all scheduled Battles for this stage.";
+    updateScopeDescription();
+  }
+
+  function updateScopeDescription() {
+    const stage = (window.UBWC_DATA.tournaments.schedule || []).find(item => item.id === stageSelect.value);
+    const parts = stage?.parts || [];
+    const selected = scopeSelect.value;
+    if (selected === "all") {
+      fetchButton.textContent = "Fetch and validate all 3 Battles";
+      scopeHelp.textContent = "Daily closeout: all three official Battles are fetched together. Existing imports are preserved and matching tournament IDs are updated.";
+    } else {
+      const part = parts.find(item => item.id === selected);
+      fetchButton.textContent = part ? "Fetch and validate " + part.name : "Fetch selected Battle";
+      scopeHelp.textContent = part
+        ? "Intermediate update: fetch only " + part.name + ". The public standings remain provisional until all three Battles are imported; other saved results are preserved."
+        : "Select a Battle to import.";
+    }
+    preview.innerHTML = "";
+    candidateBattles = [];
+    output = null;
+    download.disabled = true;
   }
 
   function renderImports() {
@@ -222,7 +254,7 @@
     return battle;
   }
 
-  function showPreview(battles) {
+  function showPreview(battles, isFullStage) {
     const teamCount = battles.reduce((sum, battle) => sum + battle.teamResults.length, 0);
     const playerCount = battles.reduce((sum, battle) => sum + battle.scores.length, 0);
     const mappedPlayers = battles.reduce((sum, battle) =>
@@ -239,10 +271,13 @@
         '<p><strong>Unmatched accounts:</strong> '+unmappedAccounts.slice(0, 20).map(escapeHtml).join(", ")+
         (unmappedAccounts.length > 20 ? ' and '+(unmappedAccounts.length - 20)+' more.' : '')+'</p>'
       : '<p><strong>Team match review:</strong> All player result rows have a team match.</p>';
-    preview.innerHTML = '<h3>Import preview</h3><p>'+battles.length+' Battles · '+teamCount+' team-result rows · '+playerCount+' player-result rows. Existing imports with the same IDs will be replaced.</p>'+
+    const scopeNote = isFullStage
+      ? "All three Battles for this stage are included. Check that every Battle has finished before approval."
+      : "This is a single-Battle intermediate import. Only the displayed tournament ID will be added or replaced; every other previously imported Battle remains in results.json.";
+    preview.innerHTML = '<h3>Import preview</h3><p>'+battles.length+' Battle(s) · '+teamCount+' team-result rows · '+playerCount+' player-result rows. Existing imports with matching IDs will be replaced; all other saved results are preserved.</p>'+
       '<table><thead><tr><th>Tournament ID</th><th>Teams</th><th>Players</th><th>Team matches</th><th>Check</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       mappingNote+
-      '<p><strong>Review:</strong> Confirm that all three Battles are finished and the team/player counts look plausible. Download only after checking this preview.</p>';
+      '<p><strong>Review:</strong> '+scopeNote+' Confirm that the team/player counts look plausible before preparing the export.</p>';
   }
 
   fetchButton.addEventListener("click", async () => {
@@ -252,6 +287,16 @@
       feedback.textContent = "This stage does not contain exactly three scheduled Battles. Import is stopped.";
       return;
     }
+    const selectedScope = scopeSelect.value || "all";
+    const partsToFetch = selectedScope === "all"
+      ? parts
+      : parts.filter(part => part.id === selectedScope);
+    if (!partsToFetch.length) {
+      feedback.textContent = "Select a valid Battle or the complete stage before importing.";
+      return;
+    }
+
+    const isFullStage = partsToFetch.length === 3;
     fetchButton.disabled = true;
     download.disabled = true;
     output = null;
@@ -259,18 +304,24 @@
     preview.innerHTML = "";
     try {
       const fetched = [];
-      for (let index = 0; index < parts.length; index++) {
-        feedback.textContent = "Fetching "+parts[index].name+" ("+(index + 1)+"/3)…";
-        const input = document.getElementById("battle-link-"+index);
-        fetched.push(await fetchBattle(parts[index], stage.id, input.value));
+      for (let index = 0; index < partsToFetch.length; index++) {
+        const part = partsToFetch[index];
+        const partIndex = parts.findIndex(item => item.id === part.id);
+        feedback.textContent = isFullStage
+          ? "Fetching " + part.name + " (" + (index + 1) + "/3)…"
+          : "Fetching " + part.name + " for an intermediate update…";
+        const input = document.getElementById("battle-link-" + partIndex);
+        fetched.push(await fetchBattle(part, stage.id, input.value));
       }
       candidateBattles = fetched;
-      showPreview(fetched);
-      feedback.textContent = "All three Battles were fetched and passed structural validation. Review the preview, then prepare the export.";
+      showPreview(fetched, isFullStage);
+      feedback.textContent = isFullStage
+        ? "All three Battles were fetched and passed structural validation. Review the preview, then prepare the export."
+        : "The selected Battle was fetched and passed structural validation. Review the preview, then prepare the updated export.";
       const confirm = document.createElement("button");
       confirm.type = "button";
       confirm.className = "button primary";
-      confirm.textContent = "Approve preview and prepare results.json";
+      confirm.textContent = "Approve preview and prepare updated results.json";
       confirm.addEventListener("click", () => {
         try {
           for (const battle of candidateBattles) {
@@ -280,19 +331,21 @@
           output = { schemaVersion: 3, battles: window.UBWC_DATA.results.battles };
           download.disabled = false;
           renderImports();
-          feedback.textContent = "Preview approved. Download results.json and replace data/results.json in GitHub to publish.";
+          feedback.textContent = isFullStage
+            ? "Preview approved. Download results.json and replace data/results.json in GitHub to publish the complete daily results."
+            : "Intermediate preview approved. Download results.json and replace data/results.json in GitHub to publish the provisional standings. All other imported Battles have been preserved.";
           confirm.disabled = true;
         } catch (error) {
           output = null;
           download.disabled = true;
-          feedback.textContent = "Could not prepare export: "+error.message;
+          feedback.textContent = "Could not prepare export: " + error.message;
         }
       });
       preview.appendChild(confirm);
     } catch (error) {
       candidateBattles = [];
       output = null;
-      feedback.textContent = "Import stopped: "+error.message+" No new data was added. Check the links and try again.";
+      feedback.textContent = "Import stopped: " + error.message + " No new data was added. Check that the selected Battle has finished and try again.";
     } finally {
       fetchButton.disabled = false;
     }
@@ -311,7 +364,7 @@
       output = { schemaVersion: 3, battles: window.UBWC_DATA.results.battles };
       download.disabled = false;
       renderImports();
-      feedback.textContent = "Manual Battle validated and added to the export. Download results.json to publish.";
+      feedback.textContent = "Manual Battle validated and added to the export. Previously imported Battles are preserved; download results.json to publish.";
     } catch (error) {
       feedback.textContent = "Manual import not accepted: "+error.message;
       output = null;
