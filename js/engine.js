@@ -1,9 +1,9 @@
 /*
- UBWC Standing Engine V4
+ UBWC Standing Engine V5
  Canonical input: data/results.json
  Each battle stores official Lichess team results and player results separately.
- Qualifiers: adjusted average official placement (primary), summed team score (secondary).
- Quarterfinals and semifinals: summed official team score; cutoff ties require manual resolution.
+ Team stages: summed official Lichess team score is the only ranking criterion.
+ Missed Battles add zero team points. Cutoff ties require manual organizer review.
  Finals: summed official team score across all 9 final battles.
  Individual: summed official player score across all imported UBWC battles.
 */
@@ -91,21 +91,8 @@ window.createUBWCEngine = () => (() => {
   }
 
 
-  function advancementMetric(schedule) {
-    if (schedule?.advancementMetric === "score" ||
-        schedule?.advancementMetric === "adjustedAveragePlacement") {
-      return schedule.advancementMetric;
-    }
-    return /^qualifier/.test(String(schedule?.id || ""))
-      ? "adjustedAveragePlacement"
-      : "score";
-  }
-
-  function sameAdvancementResult(a, b, metric) {
-    if (!a || !b) return false;
-    if (metric === "score") return a.score === b.score;
-    return a.adjustedAveragePlacement === b.adjustedAveragePlacement &&
-      a.score === b.score;
+  function sameAdvancementResult(a, b) {
+    return !!a && !!b && a.score === b.score;
   }
 
   function stageResultStatus(stageId) {
@@ -165,8 +152,8 @@ window.createUBWCEngine = () => (() => {
     const battles = (results.battles || []).filter(battle => battle.stage === stageId);
     const battleById = new Map(battles.map(battle => [battle.id, battle]));
 
-    // A missing Battle is penalized only after every scheduled result has been
-    // imported. This keeps live standings provisional while imports are pending.
+    // Results are complete only when all scheduled Battle result files have
+    // been imported. Until then, current score totals remain provisional.
     const allBattleResultsImported = expectedParts.length > 0 &&
       expectedParts.every(part => {
         const battle = battleById.get(part.id);
@@ -176,15 +163,9 @@ window.createUBWCEngine = () => (() => {
     const partStats = expectedParts.map(part => {
       const battle = battleById.get(part.id);
       const teamResults = battle ? getBattleTeamResults(battle) : [];
-      const lastPlacement = teamResults.reduce(
-        (maximum, row) => Math.max(maximum, row.placement), 0
-      );
       return {
         id: part.id,
-        teamResults: new Map(teamResults.map(row => [row.teamId, row])),
-        // There is no placement 0. For the adjusted placement average, a
-        // missed Battle is therefore ranked one place below the last team.
-        missingPlacement: lastPlacement + 1
+        teamResults: new Map(teamResults.map(row => [row.teamId, row]))
       };
     });
 
@@ -200,7 +181,7 @@ window.createUBWCEngine = () => (() => {
           bestPlacement: Infinity
         });
         const item = aggregate.get(row.teamId);
-        item.score += row.score; // A missed Battle contributes zero team score.
+        item.score += row.score; // A missed Battle contributes zero team points.
         item.battles += 1;
         item.placements.push(row.placement);
         item.bestPlacement = Math.min(item.bestPlacement, row.placement);
@@ -217,26 +198,13 @@ window.createUBWCEngine = () => (() => {
         ? playedPlacements.reduce((sum, value) => sum + value, 0) / playedPlacements.length
         : null;
 
-      const applyMissingPenalty =
-        schedule.missingBattlePolicy === "zero-score-last-place-plus-one" &&
-        allBattleResultsImported;
-      const rankingPlacements = partStats.map(part => {
-        const result = part.teamResults.get(item.teamId);
-        if (result) return result.placement;
-        return applyMissingPenalty ? part.missingPlacement : null;
-      }).filter(Number.isFinite);
-      const adjustedAveragePlacement = rankingPlacements.length
-        ? rankingPlacements.reduce((sum, value) => sum + value, 0) / rankingPlacements.length
-        : null;
-
       return {
         ...item,
         placements: item.placements,
         battlePlacements,
         averagePlacement,
-        adjustedAveragePlacement,
         expectedBattles,
-        missingBattles: applyMissingPenalty ? expectedBattles - playedPlacements.length : null,
+        missingBattles: expectedBattles - item.battles,
         stageResultsComplete: allBattleResultsImported,
         complete: item.battles === expectedBattles
       };
@@ -249,20 +217,13 @@ window.createUBWCEngine = () => (() => {
       rows = rows.filter(row => !excluded.has(row.teamId));
     }
 
-    // Qualifiers rank by adjusted average placement, then team score.
-    // Quarterfinals and semifinals rank by the combined official team score.
-    // This follows the published stage rules and prevents an implicit
-    // placement-based tiebreak in knockout rounds.
-    const metric = advancementMetric(schedule);
-    rows.sort((a, b) => {
-      if (metric === "score") return b.score - a.score || a.team.localeCompare(b.team);
-      return a.adjustedAveragePlacement - b.adjustedAveragePlacement ||
-        b.score - a.score || a.team.localeCompare(b.team);
-    });
+    // Every team stage is ranked by total official Lichess team score only.
+    // Battle placements and number of Battles played do not change the score.
+    rows.sort((a, b) => b.score - a.score || a.team.localeCompare(b.team));
     let rank = 0;
     rows.forEach((row, index) => {
       const previous = rows[index - 1];
-      if (!previous || !sameAdvancementResult(previous, row, metric)) rank = index + 1;
+      if (!previous || !sameAdvancementResult(previous, row)) rank = index + 1;
       row.rank = rank;
       row.tieAtCutoff = false;
     });
@@ -274,14 +235,13 @@ window.createUBWCEngine = () => (() => {
     const limit = schedule?.advance;
     const rows = stageTeams(stageId);
     if (!Number.isInteger(limit)) return rows.map(row => ({ ...row, qualified: false }));
-    const metric = advancementMetric(schedule);
     const boundary = rows[limit - 1];
     const next = rows[limit];
     const tiedAtBoundary = !!boundary && !!next &&
-      sameAdvancementResult(boundary, next, metric);
+      sameAdvancementResult(boundary, next);
     return rows.map(row => {
       const tieAtCutoff = tiedAtBoundary && boundary &&
-        sameAdvancementResult(row, boundary, metric);
+        sameAdvancementResult(row, boundary);
       return {
         ...row,
         qualified: row.rank <= limit && !tieAtCutoff,
