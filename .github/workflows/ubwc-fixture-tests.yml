@@ -34,6 +34,8 @@ jobs:
           node-version: "22"
       - name: Check official schedule integrity
         run: node tests/schedule-integrity.test.mjs
+      - name: Test automatic Lichess import detection
+        run: node tests/auto-import.test.mjs
       - name: Run deterministic engine tests
         run: node tests/engine-unit.test.mjs
       - name: Run elimination safety tests
