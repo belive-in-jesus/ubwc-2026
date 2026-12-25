@@ -26,31 +26,20 @@ loadUBWCData().then(engine => {
       if (isFinalOverall) {
         stageLiveStatus.textContent = "Overall final standings combine all nine Final Battles. Results remain provisional while Final Battles are still being imported.";
       } else if (importStatus?.complete) {
-        stageLiveStatus.textContent = "Daily results complete: all " + importStatus.expected + " official Battles have been imported. The final qualification calculation includes penalties for missed Battles.";
+        stageLiveStatus.textContent = "Daily results complete: all " + importStatus.expected + " official Battles have been imported. Teams are ranked by their combined official Lichess team score; a missed Battle adds zero points.";
       } else if (importStatus?.imported > 0) {
-        stageLiveStatus.textContent = "Intermediate update: " + importStatus.imported + " of " + importStatus.expected + " official Battles imported. This ranking is provisional; missing-Battle penalties have not been applied yet.";
+        stageLiveStatus.textContent = "Intermediate update: " + importStatus.imported + " of " + importStatus.expected + " official Battles imported. This ranking is provisional while the remaining Battles can still add team points. A missed Battle adds zero points.";
       } else {
         stageLiveStatus.textContent = "No results imported for this stage yet. The standings will update after the first finished Battle is imported.";
       }
     }
     const advance = currentStage?.advance;
-    const isQualifier = !isFinalOverall && (
-      currentStage?.advancementMetric === "adjustedAveragePlacement" || /^qualifier/.test(stageId)
-    );
-    const usesScoreRanking = !isFinalOverall && !isQualifier;
 
     const headings = document.querySelectorAll("#standings-table thead th");
     headings[2].textContent = isFinalOverall ? "Final day scores" : "Battle placements";
-    headings[3].textContent = isFinalOverall
-      ? "Battles recorded"
-      : (usesScoreRanking ? "Battles played" : "Played average");
-    const usesMissingBattlePenalty = currentStage?.missingBattlePolicy === "zero-score-last-place-plus-one";
-    headings[4].textContent = isQualifier
-      ? (stageComplete ? "Adjusted average" : "Provisional adjusted average")
-      : "Adjusted average";
-    headings[4].hidden = isFinalOverall || usesScoreRanking;
-    headings[5].textContent = isFinalOverall ? "Total team score" : "Total Lichess score";
-    headings[6].textContent = isFinalOverall ? "Progress" : "Current outlook";
+    headings[3].textContent = isFinalOverall ? "Battles recorded" : "Battles played";
+    headings[4].textContent = isFinalOverall ? "Total team score" : "Total Lichess score";
+    headings[5].textContent = isFinalOverall ? "Progress" : "Current outlook";
 
     body.innerHTML = rows.length ? rows.map(row => {
       const detail = isFinalOverall
@@ -59,10 +48,6 @@ loadUBWCData().then(engine => {
             return `${escapeHtml(stage?.name || id)}: ${Number(score).toLocaleString()}`;
           }).join("<br>")
         : (row.battlePlacements || row.placements).map(value => value == null ? "—" : value).join(", ");
-
-      const adjustedAverageCell = isQualifier
-        ? `<td>${row.adjustedAveragePlacement.toFixed(2)}</td>`
-        : "";
 
       let outlook = "";
       let outlookClass = "";
@@ -98,12 +83,11 @@ loadUBWCData().then(engine => {
         <td>${row.rank}</td>
         <td>${escapeHtml(row.team)}</td>
         <td>${detail || "—"}</td>
-        <td>${isFinalOverall || usesScoreRanking ? row.battles : row.averagePlacement.toFixed(2)}</td>
-        ${adjustedAverageCell}
+        <td>${row.battles}</td>
         <td>${Number(row.score).toLocaleString()}</td>
         <td><span class="outlook-pill ${outlookClass}">${escapeHtml(outlook)}</span><small class="outlook-progress">${escapeHtml(progress)}</small></td>
       </tr>`;
-    }).join("") : `<tr><td colspan="${isFinalOverall || usesScoreRanking ? 6 : 7}">No results imported for this stage yet.</td></tr>`;
+    }).join("") : '<tr><td colspan="6">No results imported for this stage yet.</td></tr>';
   }
 
   function escapeHtml(value) {
@@ -116,6 +100,6 @@ loadUBWCData().then(engine => {
   render(options[0]?.id || "final-overall");
 }).catch(error => {
   const body = document.getElementById("standings-body");
-  if (body) body.innerHTML = '<tr><td colspan="7">Standings could not be loaded. Please try again later.</td></tr>';
+  if (body) body.innerHTML = '<tr><td colspan="6">Standings could not be loaded. Please try again later.</td></tr>';
   console.error(error);
 });
