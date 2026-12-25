@@ -24,19 +24,15 @@ for (const id of ["qualifier-1","qualifier-2"]) {
   const stage = stages.find(item => item.id === id);
   assert.ok(stage, `Missing ${id}.`);
   assert.equal(stage.advance, 10, `${id} should advance ten teams.`);
-  assert.equal(stage.missingBattlePolicy, "zero-score-last-place-plus-one",
-    `${id} must use the agreed missing-Battle policy.`);
+  assert.equal(stage.advancementMetric, "score",
+    `${id} must use total official Lichess team score as the only ranking criterion.`);
 }
 assert.equal(stages.find(stage => stage.id === "qualifier-1").excludeQualifiedTeamsFromNextQualifier, true,
   "Teams qualified in the first qualifier must be excluded from qualifier two.");
 
-for (const id of ["qualifier-1", "qualifier-2"]) {
-  assert.equal(stages.find(stage => stage.id === id).advancementMetric, "adjustedAveragePlacement",
-    `${id} must use the official adjusted-average placement metric.`);
-}
-for (const id of ["quarterfinals", "semifinals"]) {
+for (const id of ["qualifier-1", "qualifier-2", "quarterfinals", "semifinals"]) {
   assert.equal(stages.find(stage => stage.id === id).advancementMetric, "score",
-    `${id} must advance by combined official team score.`);
+    `${id} must advance by combined official team score only.`);
 }
 
 assert.equal(data.timezone, "Europe/Berlin",
@@ -98,7 +94,7 @@ assert.deepEqual(dates, dates.slice().sort(), "The schedule should be ordered by
 
 console.log("PASS: seven stage days and 21 scheduled Battles");
 console.log("PASS: unique tournament IDs and matching Lichess URLs");
-console.log("PASS: both qualifiers use the configured missing-Battle rule");
+console.log("PASS: both qualifiers and knockout stages use total official team score only");
 console.log("PASS: first-qualifier teams are excluded from qualifier two");
 console.log("PASS: stage dates are ordered");
 console.log("PASS: Best Ultra League name and all public schedule times are displayed in UTC");
