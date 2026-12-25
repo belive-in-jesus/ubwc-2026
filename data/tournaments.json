@@ -3,7 +3,7 @@
   "timezone": "Europe/Berlin",
   "schedulePublished": true,
   "eventStart": "2026-12-25",
-  "eventEnd": "2027-01-01",
+  "eventEnd": "2027-01-02",
   "lichessTeam": "https://lichess.org/team/ubwc",
   "format": {
     "partsPerStage": 3,
@@ -82,7 +82,7 @@
     {
       "id": "quarterfinals",
       "name": "UBWC Quarterfinals",
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "advance": 15,
       "parts": [
         {
@@ -118,7 +118,7 @@
     {
       "id": "semifinals",
       "name": "UBWC Semifinals",
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "advance": 10,
       "parts": [
         {
@@ -154,7 +154,7 @@
     {
       "id": "finals-day-1",
       "name": "UBWC Finals Day 1",
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "parts": [
         {
           "name": "Part 1",
@@ -188,7 +188,7 @@
     {
       "id": "finals-day-2",
       "name": "UBWC Finals Day 2",
-      "date": "2026-12-31",
+      "date": "2027-01-01",
       "parts": [
         {
           "name": "Part 1",
@@ -222,7 +222,7 @@
     {
       "id": "finals-day-3",
       "name": "UBWC Finals Day 3",
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "parts": [
         {
           "name": "Part 1",
