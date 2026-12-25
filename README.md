@@ -46,7 +46,7 @@ The standings engine is:
 
 `js/engine.js`
 
-Manual import and organizer controls are kept separate from public result views. Test fixtures never write to production result data.
+GitHub Actions polls the 21 scheduled Lichess Battles every five minutes. It checks each unimported tournament's official status and only downloads standings after Lichess reports `isFinished: true`. Each completed Battle is validated, appended to `data/results.json`, and committed automatically; already imported Battles are skipped. GitHub Pages then republishes the public standings. The Organizer Tools page retains manual import controls as a fallback and for corrections. Test fixtures never write to production result data.
 
 ### Qualifier scoring
 
