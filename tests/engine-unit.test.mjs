@@ -113,7 +113,23 @@ const fixtures = [
 for (const battle of fixtures.slice(0, 2)) {
   assert.equal(engine.validateBattle(battle).length, 0, `Validation failed for ${battle.id}`);
   assert.equal(engine.saveImportedBattle(battle).ok, true);
+
+  if (battle.id === "p1") {
+    const partOneStatus = engine.stageResultStatus("qualifier-1");
+    assert.equal(partOneStatus.imported, 1);
+    assert.equal(partOneStatus.expected, 3);
+    assert.equal(partOneStatus.complete, false);
+    const partOneRows = engine.qualification("qualifier-1");
+    assert.equal(partOneRows.length, 4);
+    assert.equal(partOneRows.every(row => row.stageResultsComplete === false), true);
+    assert.equal(partOneRows.find(row => row.teamId === "a").averagePlacement, 1);
+    assert.equal(window.UBWC_DATA.results.battles.length, 1);
+  }
 }
+assert.deepEqual(
+  window.UBWC_DATA.results.battles.map(battle => battle.id).sort(),
+  ["p1", "p2"]
+);
 const provisional = engine.stageTeams("qualifier-1");
 assert.equal(provisional.every(row => row.stageResultsComplete === false), true);
 assert.equal(provisional.find(row => row.teamId === "d").averagePlacement, 1);
