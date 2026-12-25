@@ -4,7 +4,7 @@
     "fullName": "UltraBullet World Championship",
     "status": "scheduled",
     "statusLabel": "Tournament Schedule Published",
-    "description": "The UBWC takes place from 25 December 2026 to 2 January 2027. All 21 Lichess tournament links are published. The event crowns both a Team Champion and an Individual Champion. There are no UBWC matches on 28 December because of the Lichess Winter Marathon."
+    "description": "The UBWC takes place from 25 December 2026 to 2 January 2027. All 21 Lichess tournament links are published. The event crowns both a Team Champion and an Individual Champion. There are no UBWC matches on 28 December to avoid a direct conflict with another major chess event."
   },
   "visibility": {
     "registrationOpen": false,
