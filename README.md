@@ -32,7 +32,7 @@ The site loads the configuration and published schedule dynamically. Lichess tou
 
 - **1st Qualifier (25 December) and 2nd Qualifier (27 December):** keep their existing Lichess start times and 30-minute breaks. Their tournament start settings are not changed.
 - **Separate Best Ultra League series:** 12:00–13:30 UTC on the five main-event days.
-- **28 December:** no UBWC stage is scheduled, leaving the day free for the 24-hour Lichess Winter Marathon.
+- **28 December:** no UBWC stage is scheduled, avoiding a direct conflict with another major chess event.
 - **Quarterfinals (29 December), Semifinals (30 December) and all three Finals days (31 December–2 January):** Part 1 runs 13:40–15:10 UTC, Part 2 runs 15:20–16:50 UTC and Part 3 runs 17:00–18:30 UTC. There are 10-minute breaks between UBWC Battles.
 - `timezone` in `data/tournaments.json` remains `Europe/Berlin` for the actual Lichess start-date conversion. The separate `displayTimezone` is `UTC`; public website times and countdowns are displayed in UTC. The `startTime` / `endTime` fields retain the German local times used to match the existing Lichess tournaments, while `displayStartTime` / `displayEndTime` contain the UTC display values.
 
