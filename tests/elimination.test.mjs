@@ -48,7 +48,8 @@ function ids(prefix, start, end) {
   return Array.from({length:end-start+1},(_,i)=>prefix+String(start+i).padStart(2,"0"));
 }
 function rankedRows(teamIds, startScore) {
-  return teamIds.map((teamId,index)=>[teamId,index+1,startScore-index*10]);
+  // Deliberately reverse placements: approvals must follow team points only.
+  return teamIds.map((teamId,index)=>[teamId,teamIds.length-index,startScore-index*10]);
 }
 
 const qualifier1Teams = ids("A",1,15);
@@ -83,10 +84,8 @@ assert.match(inspectorSource, /masterTeamIds = source\.teamIds\.slice\(\)\.sort\
 
 const schedule = {
   schedule: [
-    { id:"qualifier-1", advance:10, advancementMetric:"adjustedAveragePlacement",
-      missingBattlePolicy:"zero-score-last-place-plus-one", parts:[{id:"q1a"},{id:"q1b"},{id:"q1c"}] },
-    { id:"qualifier-2", advance:10, advancementMetric:"adjustedAveragePlacement",
-      missingBattlePolicy:"zero-score-last-place-plus-one", parts:[{id:"q2a"},{id:"q2b"},{id:"q2c"}] },
+    { id:"qualifier-1", advance:10, advancementMetric:"score", parts:[{id:"q1a"},{id:"q1b"},{id:"q1c"}] },
+    { id:"qualifier-2", advance:10, advancementMetric:"score", parts:[{id:"q2a"},{id:"q2b"},{id:"q2c"}] },
     { id:"quarterfinals", advance:15, advancementMetric:"score",
       parts:[{id:"f1"},{id:"f2"},{id:"f3"}] },
     { id:"semifinals", advance:10, advancementMetric:"score",
