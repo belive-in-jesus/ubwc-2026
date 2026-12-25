@@ -83,10 +83,6 @@ async function main() {
   if (!part) {
     throw new Error("Tournament ID is not scheduled in the selected stage.");
   }
-  if (pending.tournamentId !== "rxkv3IfU" || pending.stageId !== "qualifier-1") {
-    throw new Error("This one-time automated importer is currently restricted to the approved 1st Qualifier Part 1.");
-  }
-
   const base = "https://lichess.org/api/tournament/" + part.id;
   const teamPayload = await fetchJson(base + "/teams");
   const teams = Array.isArray(teamPayload.teams) ? teamPayload.teams : [];
