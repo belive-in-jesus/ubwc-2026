@@ -193,7 +193,7 @@ async function main() {
   const current = await readJson("data/results.json");
   const pending = listUnimportedBattles(tournaments, current);
 
-  console.log("UBWC automatic results check");
+  console.log("UBWC automatic results check (scheduled Battle refresh)");
   console.log("Scheduled Battles: " + (tournaments.schedule || []).reduce(
     (sum, stage) => sum + (stage.parts || []).length, 0
   ));
