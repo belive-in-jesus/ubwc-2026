@@ -53,8 +53,7 @@
           "url": "https://lichess.org/tournament/yiEJzhgN"
         }
       ],
-      "missingBattlePolicy": "zero-score-last-place-plus-one",
-      "advancementMetric": "adjustedAveragePlacement"
+      "advancementMetric": "score"
     },
     {
       "id": "qualifier-2",
@@ -78,8 +77,7 @@
           "url": "https://lichess.org/tournament/IXZos4Vf"
         }
       ],
-      "missingBattlePolicy": "zero-score-last-place-plus-one",
-      "advancementMetric": "adjustedAveragePlacement"
+      "advancementMetric": "score"
     },
     {
       "id": "quarterfinals",
