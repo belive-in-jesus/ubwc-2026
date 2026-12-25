@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/ubwc-main-event-times.yml"
       - "scripts/update-main-event-start-times.mjs"
+      - "data/tournaments.json"
   workflow_dispatch:
 
 permissions:
