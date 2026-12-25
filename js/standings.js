@@ -2,6 +2,7 @@ loadUBWCData().then(engine => {
   const body = document.getElementById("standings-body");
   const selector = document.getElementById("stage-selector");
   const status = document.getElementById("import-status");
+  const stageLiveStatus = document.getElementById("stage-live-status");
   const stages = window.UBWC_DATA.tournaments.schedule || [];
   const options = [
     ...stages.filter(stage => !/^finals-day-/.test(stage.id)).map(stage => ({ id: stage.id, name: stage.name })),
@@ -19,7 +20,19 @@ loadUBWCData().then(engine => {
     status.textContent = `${imported} of ${allBattles.length} Battles imported`;
 
     const currentStage = stages.find(stage => stage.id === stageId);
+    const importStatus = isFinalOverall ? null : engine.stageResultStatus(stageId);
     const stageComplete = rows.length > 0 && rows.every(row => row.stageResultsComplete);
+    if (stageLiveStatus) {
+      if (isFinalOverall) {
+        stageLiveStatus.textContent = "Overall final standings combine all nine Final Battles. Results remain provisional while Final Battles are still being imported.";
+      } else if (importStatus?.complete) {
+        stageLiveStatus.textContent = "Daily results complete: all " + importStatus.expected + " official Battles have been imported. The final qualification calculation includes penalties for missed Battles.";
+      } else if (importStatus?.imported > 0) {
+        stageLiveStatus.textContent = "Intermediate update: " + importStatus.imported + " of " + importStatus.expected + " official Battles imported. This ranking is provisional; missing-Battle penalties have not been applied yet.";
+      } else {
+        stageLiveStatus.textContent = "No results imported for this stage yet. The standings will update after the first finished Battle is imported.";
+      }
+    }
     const advance = currentStage?.advance;
     const isQualifier = !isFinalOverall && (
       currentStage?.advancementMetric === "adjustedAveragePlacement" || /^qualifier/.test(stageId)
