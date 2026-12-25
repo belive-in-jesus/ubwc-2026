@@ -93,7 +93,7 @@ assert.match(scheduleHtml, /13:40–15:10 UTC/);
 assert.match(scheduleHtml, /15:20–16:50 UTC/);
 assert.match(scheduleHtml, /17:00–18:30 UTC/);
 assert.ok(!scheduleHtml.includes("Daily UltraBullet Battle"));
-assert.match(scheduleHtml, /No UBWC stage is scheduled on 28 December/);
+assert.match(scheduleHtml, /No UBWC stage is scheduled on 28 December, avoiding a direct conflict with another major chess event/);
 assert.ok(!scheduleHtml.includes("All times are Europe/Berlin"));
 assert.ok(scheduleJs.includes("Daily timetable (UTC)"));
 assert.ok(scheduleJs.includes("The original Lichess start times are unchanged"));
