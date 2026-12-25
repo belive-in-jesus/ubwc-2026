@@ -50,13 +50,13 @@ GitHub Actions polls the 21 scheduled Lichess Battles every five minutes. It che
 
 ### Qualifier scoring
 
-For both qualifiers, a team may participate in one, two or all three Battles.
+For both qualifiers, the **sum of official Lichess team points is the only ranking criterion**.
 
-- Before all three result files are imported, the displayed ranking is provisional and does not apply missing-Battle penalties.
-- Once all three results are imported, a missed Battle contributes zero team score.
-- For the adjusted placement average, a missed Battle is assigned one place below the last officially ranked team in that Battle.
-- Qualification is ranked by adjusted average placement, then total official team score.
-- Missing a Battle does not automatically disqualify a team.
+- A team may participate in one, two or all three Battles.
+- Points from all played Battles are added together. A missed Battle contributes zero team points; it does not create an additional placement penalty or automatic disqualification.
+- Battle placements are displayed for reference only and do not affect the ranking.
+- The standings remain provisional until all three official Battle results have been imported.
+- A tie at the qualification boundary requires manual organizer review.
 
 ### Quarterfinals and semifinals scoring
 
