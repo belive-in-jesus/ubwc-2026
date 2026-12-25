@@ -10,6 +10,15 @@ assert.ok(stages.every(stage => (stage.parts || []).length === 3),
   "Every stage day should contain exactly three Battles.");
 assert.equal(parts.length, 21, "The public schedule should contain 21 Battles.");
 
+assert.equal(data.eventStart, "2026-12-25");
+assert.equal(data.eventEnd, "2027-01-02", "The event should now end after the third Final day.");
+assert.deepEqual(stages.map(stage => stage.date), [
+  "2026-12-25", "2026-12-27", "2026-12-29", "2026-12-30",
+  "2026-12-31", "2027-01-01", "2027-01-02"
+], "The schedule should leave 28 December free for the Lichess Winter Marathon.");
+assert.ok(!stages.some(stage => stage.date === "2026-12-28"),
+  "No UBWC stage may be scheduled on the Lichess Winter Marathon date.");
+
 const ids = parts.map(({part}) => part.id);
 assert.equal(new Set(ids).size, ids.length, "Every scheduled Lichess tournament ID must be unique.");
 
@@ -84,6 +93,7 @@ assert.match(scheduleHtml, /13:40–15:10 UTC/);
 assert.match(scheduleHtml, /15:20–16:50 UTC/);
 assert.match(scheduleHtml, /17:00–18:30 UTC/);
 assert.ok(!scheduleHtml.includes("Daily UltraBullet Battle"));
+assert.match(scheduleHtml, /No UBWC stage is scheduled on 28 December/);
 assert.ok(!scheduleHtml.includes("All times are Europe/Berlin"));
 assert.ok(scheduleJs.includes("Daily timetable (UTC)"));
 assert.ok(scheduleJs.includes("The original Lichess start times are unchanged"));
