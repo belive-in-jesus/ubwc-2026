@@ -9,13 +9,13 @@
 <body>
 <header class="site-header"><div class="container nav-wrap"><a class="brand" href="./index.html"><span>UBWC</span><small>2026</small></a><button class="nav-toggle" aria-expanded="false" aria-label="Toggle navigation">☰</button><nav id="main-nav"><a href="./index.html">Home</a><a href="./schedule.html">Schedule</a><a href="./standings.html">Standings</a><a href="./players.html">Players</a><a href="./rules.html">Rules</a><a class="active" href="./organizer.html">Organizer tools</a></nav></div></header>
 <main>
-<section class="page-hero"><div class="container"><p class="eyebrow">ORGANIZER TOOLS · V5</p><h1>Daily results import.</h1><p>Import the three official Lichess Battles of a stage, review the results and prepare an updated results.json file.</p></div></section>
+<section class="page-hero"><div class="container"><p class="eyebrow">ORGANIZER TOOLS · V5</p><h1>Daily results import.</h1><p>Monitor official Lichess results automatically and use these tools for manual imports or corrections when needed.</p></div></section>
 <section class="section"><div class="container">
-<div class="notice"><strong>Intermediate updates and daily closeout</strong><span>After any finished Battle, import that single Battle to publish provisional standings. At the end of the day, import all three Battles together for the final stage evaluation. Every export keeps previously imported Battles; only an import with the same tournament ID is replaced. Nothing is published automatically: download the reviewed results.json and commit it to the repository.</span></div>
+<div class="notice"><strong>Automatic results monitoring</strong><span>GitHub checks all scheduled UBWC Battles every five minutes. When Lichess marks a Battle as finished, its official team standings and player results are imported, validated and published automatically. Already imported Battles are skipped. The controls below remain available for manual imports, corrections and a complete daily re-check.</span></div>
 <div class="card-grid" id="stats"></div>
 
 <h2>1. Import results</h2>
-<p class="muted">Choose a stage, then import either one finished Battle for an intermediate update or all three Battles for the final daily closeout. Scheduled Lichess links are filled in automatically and checked against the official tournament IDs.</p>
+<p class="muted">The automatic monitor normally handles each finished Battle. Choose a stage here to run a manual import of one Battle or all three; scheduled Lichess links are filled in automatically and checked against the official tournament IDs.</p>
 <div class="form-group">
   <label for="stage-select">Stage</label>
   <select id="stage-select"></select>
@@ -60,13 +60,13 @@
   <li>The Adjusted average, including any missing-Battle penalties, is used for the final qualifier ranking; total official team score is the tie-breaker.</li>
   <li>Official team scores are summed across the stage. Player scores are summed by Lichess account.</li>
   <li>Player team labels are matched from Lichess team rosters when available; unmatched or conflicting rows are flagged in the preview and are not assigned to a team.</li>
-  <li>After review, download the file and replace <code>data/results.json</code> in the GitHub repository. The public standings update after the site deploys.</li>
+  <li>Automatic imports are committed to <code>data/results.json</code> by GitHub Actions. GitHub Pages then republishes the public standings. Manual exports can still be downloaded here when a correction is required.</li>
 </ul>
 <p class="muted">This page does not require or store a Lichess password or API token. It only reads public tournament results. The organizer page is not password-protected; publishing still requires access to the GitHub repository.</p>
 </div></section>
 </main>
-<footer><div class="container footer-wrap"><div><strong>UBWC 2026</strong><span>Organizer tools — V5</span></div><span>Daily results preparation</span></div><div class="container site-credit">Website made via Vibecoding</div></footer>
-<script src="./js/app.js?v=20261225-single-battle-import"></script><script src="./js/engine.js?v=20261225-single-battle-import"></script>
+<footer><div class="container footer-wrap"><div><strong>UBWC 2026</strong><span>Organizer tools — V5</span></div><span>Automatic monitoring · manual fallback</span></div><div class="container site-credit">Website made via Vibecoding</div></footer>
+<script src="./js/app.js?v=20261225-auto-results"></script><script src="./js/engine.js?v=20261225-auto-results"></script>
 <script>
 (async function() {
   const feedback = document.getElementById("import-feedback");
