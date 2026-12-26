@@ -555,7 +555,7 @@ async function synchronizeActualQualifierRoster(project, state) {
   if (refreshSummary.changedRows > 0) {
     await fs.writeFile(
       path.join(ROOT, "data/results.json"),
-      JSON.stringify(project.results, null, 2) + "\\n",
+      JSON.stringify(project.results, null, 2) + "\n",
       "utf8"
     );
   }
