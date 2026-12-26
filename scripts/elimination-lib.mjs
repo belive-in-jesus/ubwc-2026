@@ -94,6 +94,11 @@ export function fingerprintTeamIds(teamIds) {
 }
 
 export function assertOfficialTeamResultsMatch(tournamentId, importedBattle, officialRows) {
+  // Lichess wraps team standings as { teams: [...] } on the tournament API.
+  // Accept both the wrapper and a direct array for fixture and API compatibility.
+  if (!Array.isArray(officialRows) && Array.isArray(officialRows?.teams)) {
+    officialRows = officialRows.teams;
+  }
   if (!Array.isArray(officialRows) || !Array.isArray(importedBattle?.teamResults)) {
     throw new Error("Missing team-result arrays for " + tournamentId + ".");
   }
