@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { loadProject, computeQualifierPool, computeQualifierStageSelection, computeStageResultsRoster, computeQualifier2EligibleTeamIds, computeKnockoutTransition, fingerprintStages, assertOfficialTeamResultsMatch, readExistingTeamBattleConfig, readExistingTeamRoster } from "../scripts/elimination-lib.mjs";
+import { loadProject, computeQualifierPool, computeQualifierStageSelection, computeStageResultsRoster, computeQualifier2EligibleTeamIds, computeKnockoutTransition, fingerprintStages, assertOfficialTeamResultsMatch, readExistingTeamBattleConfig, readExistingTeamRoster, reconcileOfficialTeamResults } from "../scripts/elimination-lib.mjs";
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs/promises";
@@ -121,6 +121,14 @@ assert.equal(assertOfficialTeamResultsMatch("live-check", sampleBattle, {
     {id:"team-b",rank:2,score:80}
   ]
 }), true);
+const refreshedSample = reconcileOfficialTeamResults("live-check", sampleBattle, {
+  teams: [
+    {id:"team-a",rank:1,score:100},
+    {id:"team-b",rank:2,score:78}
+  ]
+});
+assert.equal(refreshedSample.changedRows,1);
+assert.equal(refreshedSample.teamResults.find(row=>row.teamId==="team-b").score,78);
 assert.throws(
   ()=>assertOfficialTeamResultsMatch("live-check", sampleBattle, [
     {id:"team-a",rank:1,score:99},
