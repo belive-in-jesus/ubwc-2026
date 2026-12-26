@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { loadProject, computeQualifierPool, computeQualifierStageSelection, computeQualifier2EligibleTeamIds, computeKnockoutTransition, fingerprintStages, assertOfficialTeamResultsMatch, readExistingTeamBattleConfig, readExistingTeamRoster } from "../scripts/elimination-lib.mjs";
+import { loadProject, computeQualifierPool, computeQualifierStageSelection, computeStageResultsRoster, computeQualifier2EligibleTeamIds, computeKnockoutTransition, fingerprintStages, assertOfficialTeamResultsMatch, readExistingTeamBattleConfig, readExistingTeamRoster } from "../scripts/elimination-lib.mjs";
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs/promises";
@@ -72,6 +72,7 @@ assert.doesNotMatch(
 );
 
 assert.match(synchronizerSource, /--initialize-master-roster/);
+assert.match(synchronizerSource, /--sync-results-roster/);
 assert.match(synchronizerSource, /sourceMode === "full-source-roster"/);
 assert.match(synchronizerSource, /teamIds: sourceIds/);
 assert.match(synchronizerSource, /PREFLIGHT_MIN_SECONDS_TO_START/);
@@ -150,6 +151,9 @@ await fs.writeFile(path.join(root,"js/engine.js"),engineSource);
 const project = await loadProject(root);
 const masterPool = [...qualifier1Teams, ...qualifier2Teams].sort();
 const firstQualifierSelection = computeQualifierStageSelection(project,"qualifier-1");
+const firstQualifierRoster = computeStageResultsRoster(project,"qualifier-1",15);
+assert.deepEqual([...firstQualifierRoster.teamIds],qualifier1Teams.slice().sort());
+assert.equal(firstQualifierRoster.partCounts.length,3);
 assert.equal(firstQualifierSelection.teamIds.length,10);
 assert.deepEqual([...firstQualifierSelection.teamIds],ids("A",1,10));
 const qualifier2Eligible = computeQualifier2EligibleTeamIds(masterPool,firstQualifierSelection.teamIds);
