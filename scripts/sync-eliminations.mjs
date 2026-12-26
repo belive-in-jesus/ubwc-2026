@@ -444,6 +444,10 @@ async function initializeMasterRoster(project, state) {
 
 
 async function synchronizeActualQualifierRoster(project, state) {
+  if (state.rosterExpansionRequest?.status !== "approved" ||
+      Number(state.rosterExpansionRequest?.expectedTeamCount) !== 189) {
+    throw new Error("The 189-team roster expansion has not been explicitly recorded as approved in data/elimination.json.");
+  }
   const stage = project.tournaments.schedule.find(item => item.id === "qualifier-1");
   if (!stage || !Array.isArray(stage.parts) || stage.parts.length !== 3) {
     throw new Error("The first qualifier must contain exactly three scheduled Battles.");
@@ -549,6 +553,15 @@ async function synchronizeActualQualifierRoster(project, state) {
     synchronizedTournamentIds: qualifier2Targets.map(target => target.id)
   };
   state.currentTeamIds = roster.teamIds;
+  state.rosterExpansionRequest = {
+    ...state.rosterExpansionRequest,
+    status: "completed",
+    completedAt: timestamp,
+    teamCount: roster.teamIds.length,
+    futureBattleCount: allTargets.length,
+    qualifier2EligibleTeamCount: qualifier2Ids.length,
+    resultsFingerprint: roster.fingerprint
+  };
 
   appendAudit(state, {
     type: "master-roster-expanded-to-qualifier-results-union",
