@@ -1386,5 +1386,11 @@
         "zkuJ0MHw"
       ]
     }
-  ]
+  ],
+  "rosterExpansionRequest": {
+    "status": "approved",
+    "expectedTeamCount": 189,
+    "approvedBy": "UBWC organizer (chat approval)",
+    "source": "Union of official team-result lists from all three first-qualifier Battles"
+  }
 }
