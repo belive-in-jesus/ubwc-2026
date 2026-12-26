@@ -11,6 +11,7 @@ import {
   fingerprintStages,
   fingerprintTeamIds,
   assertOfficialTeamResultsMatch,
+  reconcileOfficialTeamResults,
   readExistingTeamBattleConfig
 } from "./elimination-lib.mjs";
 
@@ -135,6 +136,43 @@ async function officialStageCheck(project, stageId) {
     assertOfficialTeamResultsMatch(part.id, imported, officialRows);
   }
   return { ready: true };
+}
+
+
+async function refreshOfficialStageTeamResults(project, stageId) {
+  const stage = project.tournaments.schedule.find(item => item.id === stageId);
+  if (!stage || !Array.isArray(stage.parts) || stage.parts.length !== 3) {
+    throw new Error(stageId + " must contain exactly three scheduled Battles.");
+  }
+
+  let changedRows = 0;
+  const refreshed = [];
+  for (const part of stage.parts) {
+    const info = await tournamentInfo(part.id);
+    if (info.isFinished !== true) {
+      throw new Error("Cannot refresh " + part.id + ": Lichess has not confirmed that it is finished.");
+    }
+    const imported = project.results.battles.find(item =>
+      item.id === part.id && item.stage === stageId
+    );
+    if (!imported) throw new Error("Missing imported result for " + part.id + ".");
+    const officialPayload = await tournamentTeams(part.id);
+    const reconciliation = reconcileOfficialTeamResults(part.id, imported, officialPayload);
+    imported.teamResults = reconciliation.teamResults;
+    changedRows += reconciliation.changedRows;
+    refreshed.push({
+      tournamentId: part.id,
+      teamCount: reconciliation.teamResults.length,
+      refreshedRows: reconciliation.changedRows
+    });
+  }
+
+  console.log("Official team standings refreshed from Lichess:");
+  for (const item of refreshed) {
+    console.log(item.tournamentId + " | official teams: " + item.teamCount +
+      " | corrected team rows: " + item.refreshedRows);
+  }
+  return { changedRows, battles: refreshed };
 }
 
 async function preflightAllExistingBattles(project) {
@@ -453,6 +491,7 @@ async function synchronizeActualQualifierRoster(project, state) {
     throw new Error("The first qualifier must contain exactly three scheduled Battles.");
   }
 
+  const refreshSummary = await refreshOfficialStageTeamResults(project, "qualifier-1");
   const official = await officialStageCheck(project, "qualifier-1");
   if (!official.ready) {
     throw new Error("The first qualifier is not ready for roster synchronization: " + official.reason);
@@ -511,6 +550,14 @@ async function synchronizeActualQualifierRoster(project, state) {
   for (const target of qualifier2Targets) {
     const result = await updateOneTarget(target, qualifier2Ids);
     console.log(result.status.toUpperCase() + " " + target.id + " (" + qualifier2Ids.length + " teams)");
+  }
+
+  if (refreshSummary.changedRows > 0) {
+    await fs.writeFile(
+      path.join(ROOT, "data/results.json"),
+      JSON.stringify(project.results, null, 2) + "\\n",
+      "utf8"
+    );
   }
 
   const timestamp = new Date().toISOString();
