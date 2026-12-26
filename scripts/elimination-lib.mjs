@@ -139,6 +139,51 @@ export function fingerprintStages(project, stageIds) {
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 }
 
+export function computeStageResultsRoster(project, stageId, expectedCount = null) {
+  const stage = stageById(project, stageId);
+  if (!stage || !Array.isArray(stage.parts) || stage.parts.length !== 3) {
+    throw new Error(stageId + " must contain exactly three scheduled Battles.");
+  }
+  const status = project.engine.stageResultStatus(stageId);
+  if (!status.complete) {
+    throw new Error(
+      stageId + " results are incomplete. Missing: " +
+      (status.missing.join(", ") || "none") +
+      ". Invalid: " + (status.invalid.join(" ") || "none")
+    );
+  }
+
+  const teamIds = new Set();
+  const partCounts = [];
+  for (const part of stage.parts) {
+    const battle = project.results.battles.find(item =>
+      item.id === part.id && item.stage === stageId
+    );
+    if (!battle) throw new Error("Missing imported result for " + part.id + ".");
+    const rows = stableTeamRows(battle);
+    const ids = rows.map(row => row.teamId);
+    if (!ids.length || ids.some(id => !id) || new Set(ids).size !== ids.length) {
+      throw new Error("Empty, missing or duplicate team IDs in " + part.id + ".");
+    }
+    for (const id of ids) teamIds.add(id);
+    partCounts.push({ tournamentId: part.id, teamCount: ids.length });
+  }
+
+  const sortedTeamIds = [...teamIds].sort();
+  if (expectedCount !== null && sortedTeamIds.length !== Number(expectedCount)) {
+    throw new Error(
+      stageId + " result union contains " + sortedTeamIds.length +
+      " unique teams; expected exactly " + expectedCount + "."
+    );
+  }
+  return {
+    stageId,
+    teamIds: sortedTeamIds,
+    fingerprint: fingerprintStages(project, [stageId]),
+    partCounts
+  };
+}
+
 export function computeQualifierStageSelection(project, stageId) {
   const stage = stageById(project, stageId);
   if (!stage || !Number.isInteger(Number(stage.advance))) {
