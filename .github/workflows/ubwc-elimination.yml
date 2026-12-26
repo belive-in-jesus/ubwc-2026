@@ -70,6 +70,12 @@ jobs:
           LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
         run: node scripts/sync-eliminations.mjs --sync-results-roster --apply
 
+      - name: Synchronize actual first-qualifier results roster and apply first elimination on approved push
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[sync-results-roster]')
+        env:
+          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
+        run: node scripts/sync-eliminations.mjs --sync-results-roster --apply
+
       - name: Prepare first qualifier approval preview
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'qualifier1-preview'
         run: node scripts/prepare-qualifier1-approval.mjs
