@@ -22,6 +22,7 @@ on:
           - existing-preflight
           - master-roster-preview
           - initialize-master-roster
+          - sync-results-roster
           - dry-run
           - qualifier1-preview
           - qualifier-preview
@@ -63,6 +64,12 @@ jobs:
           LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
         run: node scripts/sync-eliminations.mjs --initialize-master-roster --apply
 
+      - name: Synchronize actual first-qualifier results roster and apply first elimination
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'sync-results-roster'
+        env:
+          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
+        run: node scripts/sync-eliminations.mjs --sync-results-roster --apply
+
       - name: Prepare first qualifier approval preview
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'qualifier1-preview'
         run: node scripts/prepare-qualifier1-approval.mjs
@@ -76,7 +83,7 @@ jobs:
         run: node scripts/sync-eliminations.mjs
 
       - name: Apply approved team-list changes
-        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'apply'
+        if: (github.event_name != 'workflow_dispatch' && !contains(github.event.head_commit.message, '[sync-results-roster]')) || inputs.mode == 'apply'
         env:
           LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
         run: node scripts/sync-eliminations.mjs --apply
