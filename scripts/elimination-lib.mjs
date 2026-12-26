@@ -93,6 +93,52 @@ export function fingerprintTeamIds(teamIds) {
     .digest("hex");
 }
 
+export function reconcileOfficialTeamResults(tournamentId, importedBattle, officialRows) {
+  if (!Array.isArray(officialRows) && Array.isArray(officialRows?.teams)) {
+    officialRows = officialRows.teams;
+  }
+  if (!Array.isArray(officialRows) || !Array.isArray(importedBattle?.teamResults)) {
+    throw new Error("Missing team-result arrays for " + tournamentId + ".");
+  }
+
+  const officialById = new Map(officialRows.map(row => [String(row.id || ""), row]));
+  const importedById = new Map(importedBattle.teamResults.map(row => [String(row.teamId || ""), row]));
+  if (officialById.size !== officialRows.length || importedById.size !== importedBattle.teamResults.length) {
+    throw new Error("Duplicate or missing team IDs in official/imported results for " + tournamentId + ".");
+  }
+  if (officialById.size !== importedById.size ||
+      [...officialById.keys()].some(id => !importedById.has(id))) {
+    throw new Error("Official team IDs do not match imported results for " + tournamentId + ".");
+  }
+
+  const teamResults = officialRows.map(row => {
+    const teamId = String(row.id || "");
+    const placement = Number(row.rank);
+    const score = Number(row.score);
+    if (!teamId || !Number.isInteger(placement) || placement < 1 ||
+        !Number.isFinite(score) || score < 0) {
+      throw new Error("Invalid official team placement or score for " + teamId + " in " + tournamentId + ".");
+    }
+    return {
+      teamId,
+      teamName: String(row.name || teamId),
+      placement,
+      score
+    };
+  });
+
+  const previous = new Map(importedBattle.teamResults.map(row => [
+    String(row.teamId),
+    { placement: Number(row.placement), score: Number(row.score) }
+  ]));
+  const changedRows = teamResults.filter(row => {
+    const old = previous.get(row.teamId);
+    return !old || old.placement !== row.placement || old.score !== row.score;
+  }).length;
+
+  return { teamResults, changedRows };
+}
+
 export function assertOfficialTeamResultsMatch(tournamentId, importedBattle, officialRows) {
   // Lichess wraps team standings as { teams: [...] } on the tournament API.
   // Accept both the wrapper and a direct array for fixture and API compatibility.
