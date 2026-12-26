@@ -117,6 +117,10 @@ export function assertOfficialTeamResultsMatch(tournamentId, importedBattle, off
         Number(local.score) !== Number(official.score)) {
       throw new Error(
         "Team-result mismatch for " + teamId + " in " + tournamentId +
+        ": imported placement=" + String(local?.placement) +
+        ", score=" + String(local?.score) +
+        "; official placement=" + String(official?.rank) +
+        ", score=" + String(official?.score) +
         ". No team list will be changed. Re-import the official results."
       );
     }
