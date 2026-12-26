@@ -5,6 +5,7 @@ import {
   loadProject,
   computeQualifierPool,
   computeQualifierStageSelection,
+  computeStageResultsRoster,
   computeQualifier2EligibleTeamIds,
   computeKnockoutTransition,
   fingerprintStages,
@@ -441,12 +442,153 @@ async function initializeMasterRoster(project, state) {
   return true;
 }
 
+
+async function synchronizeActualQualifierRoster(project, state) {
+  const stage = project.tournaments.schedule.find(item => item.id === "qualifier-1");
+  if (!stage || !Array.isArray(stage.parts) || stage.parts.length !== 3) {
+    throw new Error("The first qualifier must contain exactly three scheduled Battles.");
+  }
+
+  const official = await officialStageCheck(project, "qualifier-1");
+  if (!official.ready) {
+    throw new Error("The first qualifier is not ready for roster synchronization: " + official.reason);
+  }
+
+  const roster = computeStageResultsRoster(project, "qualifier-1", 189);
+  const selection = computeQualifierStageSelection(project, "qualifier-1");
+  const qualifier2Ids = computeQualifier2EligibleTeamIds(roster.teamIds, selection.teamIds);
+  if (qualifier2Ids.length !== 179) {
+    throw new Error("Expected 179 eligible teams for the second qualifier, got " + qualifier2Ids.length + ".");
+  }
+
+  const qualifier2 = project.tournaments.schedule.find(item => item.id === "qualifier-2");
+  if (!qualifier2) throw new Error("The second qualifier is missing from the published schedule.");
+  const futureStages = project.tournaments.schedule.filter(item => item.id !== "qualifier-1");
+  const remainingStages = futureStages.filter(item => item.id !== "qualifier-2");
+  const futureBattleCount = futureStages.reduce((sum, item) => sum + (item.parts || []).length, 0);
+  const remainingBattleCount = remainingStages.reduce((sum, item) => sum + (item.parts || []).length, 0);
+  if (futureStages.length !== 6 || futureBattleCount !== 18 ||
+      remainingStages.length !== 5 || remainingBattleCount !== 15 ||
+      (qualifier2.parts || []).length !== 3) {
+    throw new Error("Expected 18 future Battles: three in Qualifier 2 and fifteen later UBWC Battles.");
+  }
+
+  // Preflight every future tournament before sending the first roster write.
+  const mainTargets = await preflightTargets(project, remainingStages, roster.teamIds);
+  const qualifier2Targets = await preflightTargets(project, [qualifier2], qualifier2Ids);
+  const allTargets = [...mainTargets, ...qualifier2Targets];
+  const targetIds = allTargets.map(target => target.id);
+  if (allTargets.length !== 18 || new Set(targetIds).size !== 18) {
+    throw new Error("The roster update did not resolve to exactly 18 unique existing future Battles.");
+  }
+
+  console.log("ACTUAL QUALIFIER RESULTS ROSTER — VERIFIED BEFORE WRITES");
+  console.log("Unique teams across all three first-qualifier result lists: " + roster.teamIds.length);
+  for (const part of roster.partCounts) {
+    console.log(part.tournamentId + " | teams in results: " + part.teamCount);
+  }
+  console.log("Top 10 by summed official Lichess team score:");
+  for (const row of selection.rows) {
+    console.log(row.rank + ". " + row.team + " | " + row.score + " points");
+  }
+  console.log("Future roster plan: 189 teams in 15 later Battles; 179 eligible teams in all 3 second-qualifier Battles.");
+  console.log("All 18 existing future Battles passed preflight. The 3 already-finished first-qualifier Battles will not be modified.");
+
+  if (!APPLY) {
+    console.log("DRY RUN ONLY: no Lichess team list was modified.");
+    return false;
+  }
+  if (!TOKEN) throw new Error("LICHESS_TOKEN is missing; API writes are disabled.");
+
+  for (const target of mainTargets) {
+    const result = await updateOneTarget(target, roster.teamIds);
+    console.log(result.status.toUpperCase() + " " + target.id + " (" + roster.teamIds.length + " teams)");
+  }
+  for (const target of qualifier2Targets) {
+    const result = await updateOneTarget(target, qualifier2Ids);
+    console.log(result.status.toUpperCase() + " " + target.id + " (" + qualifier2Ids.length + " teams)");
+  }
+
+  const timestamp = new Date().toISOString();
+  const previousIds = sortedIds(state.masterRoster?.teamIds || []);
+  const addedIds = roster.teamIds.filter(id => !previousIds.includes(id));
+
+  state.masterRoster = {
+    ...state.masterRoster,
+    status: "completed",
+    approved: true,
+    sourceMode: "qualifier-results-union",
+    sourceTournamentId: "qualifier-1-results-union",
+    sourceTournamentIds: stage.parts.map(part => part.id),
+    sourceTeamIds: roster.teamIds,
+    excludedTeamIds: [],
+    teamIds: roster.teamIds,
+    sourceFingerprint: fingerprintTeamIds(roster.teamIds),
+    sourceResultsFingerprint: roster.fingerprint,
+    approvedBy: "UBWC organizer (chat approval)",
+    approvedAt: timestamp,
+    completedAt: timestamp,
+    synchronizedTournamentIds: targetIds
+  };
+
+  state.qualifier1 = {
+    ...state.qualifier1,
+    approved: true,
+    approvedBy: "UBWC organizer (chat approval)",
+    approvedAt: timestamp,
+    approvedTeamIds: selection.teamIds,
+    resultsFingerprint: selection.fingerprint
+  };
+  state.qualifier1Sync = {
+    ...state.qualifier1Sync,
+    status: "completed",
+    completedAt: timestamp,
+    resultsFingerprint: selection.fingerprint,
+    qualifiedTeamIds: selection.teamIds,
+    eligibleQualifier2TeamIds: qualifier2Ids,
+    synchronizedTournamentIds: qualifier2Targets.map(target => target.id)
+  };
+  state.currentTeamIds = roster.teamIds;
+
+  appendAudit(state, {
+    type: "master-roster-expanded-to-qualifier-results-union",
+    at: timestamp,
+    sourceStage: "qualifier-1",
+    sourceTournamentIds: stage.parts.map(part => part.id),
+    previousTeamCount: previousIds.length,
+    addedTeamCount: addedIds.length,
+    teamCount: roster.teamIds.length,
+    laterBattleTeamCount: roster.teamIds.length,
+    secondQualifierTeamCount: qualifier2Ids.length,
+    synchronizedTournamentIds: targetIds,
+    resultsFingerprint: roster.fingerprint
+  });
+  appendAudit(state, {
+    type: "first-qualifier-exclusion",
+    at: timestamp,
+    qualifiedTeamIds: selection.teamIds,
+    eligibleQualifier2TeamIds: qualifier2Ids,
+    tournamentIds: qualifier2Targets.map(target => target.id),
+    resultsFingerprint: selection.fingerprint
+  });
+
+  await persistStateIfNeeded(state, true);
+  console.log("COMPLETED: expanded the UBWC roster to " + roster.teamIds.length +
+    " teams and applied the first-qualifier elimination to all three second-qualifier Battles.");
+  return true;
+}
+
 async function run() {
   const project = await loadProject(ROOT);
   const state = project.elimination;
   if (state.schemaVersion !== 1) throw new Error("Unsupported data/elimination.json schemaVersion.");
   const timestamp = new Date().toISOString();
   let changed = false;
+
+  if (process.argv.includes("--sync-results-roster")) {
+    await synchronizeActualQualifierRoster(project, state);
+    return;
+  }
 
   if (process.argv.includes("--preflight-existing")) {
     await preflightAllExistingBattles(project);
