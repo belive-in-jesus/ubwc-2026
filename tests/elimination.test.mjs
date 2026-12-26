@@ -115,6 +115,12 @@ assert.equal(assertOfficialTeamResultsMatch("live-check", sampleBattle, [
   {id:"team-a",rank:1,score:100},
   {id:"team-b",rank:2,score:80}
 ]), true);
+assert.equal(assertOfficialTeamResultsMatch("live-check", sampleBattle, {
+  teams: [
+    {id:"team-a",rank:1,score:100},
+    {id:"team-b",rank:2,score:80}
+  ]
+}), true);
 assert.throws(
   ()=>assertOfficialTeamResultsMatch("live-check", sampleBattle, [
     {id:"team-a",rank:1,score:99},
