@@ -486,7 +486,7 @@ async function synchronizeActualQualifierRoster(project, state) {
     throw new Error("The roster update did not resolve to exactly 18 unique existing future Battles.");
   }
 
-  console.log("ACTUAL QUALIFIER RESULTS ROSTER — VERIFIED BEFORE WRITES");
+  console.log("ACTUAL QUALIFIER RESULTS ROSTER — VERIFIED AGAINST OFFICIAL LICHESS DATA BEFORE WRITES");
   console.log("Unique teams across all three first-qualifier result lists: " + roster.teamIds.length);
   for (const part of roster.partCounts) {
     console.log(part.tournamentId + " | teams in results: " + part.teamCount);
