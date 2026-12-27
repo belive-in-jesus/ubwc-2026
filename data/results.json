@@ -9586,6 +9586,1664 @@
           "score": 0
         }
       ]
+    },
+    {
+      "id": "IXZos4Vf",
+      "stage": "qualifier-2",
+      "teamResults": [
+        {
+          "teamId": "darkonswiss-dos",
+          "teamName": "darkonswiss-dos",
+          "placement": 1,
+          "score": 1200
+        },
+        {
+          "teamId": "cupidust-realm",
+          "teamName": "cupidust-realm",
+          "placement": 2,
+          "score": 437
+        },
+        {
+          "teamId": "invictus-elite",
+          "teamName": "invictus-elite",
+          "placement": 3,
+          "score": 434
+        },
+        {
+          "teamId": "tonga_familie",
+          "teamName": "tonga_familie",
+          "placement": 4,
+          "score": 229
+        },
+        {
+          "teamId": "alex_denev-and-chessfriends",
+          "teamName": "alex_denev-and-chessfriends",
+          "placement": 5,
+          "score": 166
+        },
+        {
+          "teamId": "stalemate-legends",
+          "teamName": "stalemate-legends",
+          "placement": 6,
+          "score": 107
+        },
+        {
+          "teamId": "the-racing-dudes",
+          "teamName": "the-racing-dudes",
+          "placement": 7,
+          "score": 71
+        },
+        {
+          "teamId": "sampiyonlarn-kulubu",
+          "teamName": "sampiyonlarn-kulubu",
+          "placement": 8,
+          "score": 62
+        },
+        {
+          "teamId": "ashamstvm",
+          "teamName": "ashamstvm",
+          "placement": 9,
+          "score": 57
+        },
+        {
+          "teamId": "unauthorize-tacticians",
+          "teamName": "unauthorize-tacticians",
+          "placement": 10,
+          "score": 57
+        },
+        {
+          "teamId": "rook-rangers-op",
+          "teamName": "rook-rangers-op",
+          "placement": 11,
+          "score": 51
+        },
+        {
+          "teamId": "the-ultrabullets",
+          "teamName": "the-ultrabullets",
+          "placement": 12,
+          "score": 48
+        },
+        {
+          "teamId": "masterpiece-chess-club",
+          "teamName": "masterpiece-chess-club",
+          "placement": 13,
+          "score": 29
+        },
+        {
+          "teamId": "herkes-katlsn-please",
+          "teamName": "herkes-katlsn-please",
+          "placement": 14,
+          "score": 25
+        },
+        {
+          "teamId": "ultra_avengers",
+          "teamName": "ultra_avengers",
+          "placement": 15,
+          "score": 21
+        },
+        {
+          "teamId": "gikopianogikopia--roham_13912011-carlsen_magnus3-friends",
+          "teamName": "gikopianogikopia--roham_13912011-carlsen_magnus3-friends",
+          "placement": 16,
+          "score": 8
+        },
+        {
+          "teamId": "balkania",
+          "teamName": "balkania",
+          "placement": 17,
+          "score": 4
+        },
+        {
+          "teamId": "bullet-champions-pros",
+          "teamName": "bullet-champions-pros",
+          "placement": 18,
+          "score": 2
+        },
+        {
+          "teamId": "hWmlVuqg",
+          "teamName": "hWmlVuqg",
+          "placement": 19,
+          "score": 0
+        },
+        {
+          "teamId": "checkmatedrifters-fan-club",
+          "teamName": "checkmatedrifters-fan-club",
+          "placement": 20,
+          "score": 0
+        },
+        {
+          "teamId": "efsane-kulup",
+          "teamName": "efsane-kulup",
+          "placement": 21,
+          "score": 0
+        },
+        {
+          "teamId": "--elite-chess-players-union--",
+          "teamName": "--elite-chess-players-union--",
+          "placement": 22,
+          "score": 0
+        },
+        {
+          "teamId": "berserk-bandits",
+          "teamName": "berserk-bandits",
+          "placement": 23,
+          "score": 0
+        },
+        {
+          "teamId": "online-dragon",
+          "teamName": "online-dragon",
+          "placement": 24,
+          "score": 0
+        },
+        {
+          "teamId": "dragon-players-never-give-up",
+          "teamName": "dragon-players-never-give-up",
+          "placement": 25,
+          "score": 0
+        },
+        {
+          "teamId": "m0wZiI8Y",
+          "teamName": "m0wZiI8Y",
+          "placement": 26,
+          "score": 0
+        },
+        {
+          "teamId": "mihir250117-jet88-mihirchesscr7-mihir_friendsultra-cotm",
+          "teamName": "mihir250117-jet88-mihirchesscr7-mihir_friendsultra-cotm",
+          "placement": 27,
+          "score": 0
+        },
+        {
+          "teamId": "biryani-knights",
+          "teamName": "biryani-knights",
+          "placement": 28,
+          "score": 0
+        },
+        {
+          "teamId": "chess1905",
+          "teamName": "chess1905",
+          "placement": 29,
+          "score": 0
+        },
+        {
+          "teamId": "panda-nation",
+          "teamName": "panda-nation",
+          "placement": 30,
+          "score": 0
+        },
+        {
+          "teamId": "royal-checkmate-warriors",
+          "teamName": "royal-checkmate-warriors",
+          "placement": 31,
+          "score": 0
+        },
+        {
+          "teamId": "berserkers-brigade",
+          "teamName": "berserkers-brigade",
+          "placement": 32,
+          "score": 0
+        },
+        {
+          "teamId": "blitzingbishops",
+          "teamName": "blitzingbishops",
+          "placement": 33,
+          "score": 0
+        },
+        {
+          "teamId": "maggiefans-super-team",
+          "teamName": "maggiefans-super-team",
+          "placement": 34,
+          "score": 0
+        },
+        {
+          "teamId": "petrosian--friends",
+          "teamName": "petrosian--friends",
+          "placement": 35,
+          "score": 0
+        },
+        {
+          "teamId": "chess_farmer_club",
+          "teamName": "chess_farmer_club",
+          "placement": 36,
+          "score": 0
+        },
+        {
+          "teamId": "warriors-knight",
+          "teamName": "warriors-knight",
+          "placement": 37,
+          "score": 0
+        },
+        {
+          "teamId": "fedai-satranc",
+          "teamName": "fedai-satranc",
+          "placement": 38,
+          "score": 0
+        },
+        {
+          "teamId": "royalis",
+          "teamName": "royalis",
+          "placement": 39,
+          "score": 0
+        },
+        {
+          "teamId": "noble-knight-and-friends",
+          "teamName": "noble-knight-and-friends",
+          "placement": 40,
+          "score": 0
+        },
+        {
+          "teamId": "checkmate-champions-united",
+          "teamName": "checkmate-champions-united",
+          "placement": 41,
+          "score": 0
+        },
+        {
+          "teamId": "YfQDZTby",
+          "teamName": "YfQDZTby",
+          "placement": 42,
+          "score": 0
+        },
+        {
+          "teamId": "chess-777",
+          "teamName": "chess-777",
+          "placement": 43,
+          "score": 0
+        },
+        {
+          "teamId": "l1chess-ultrabullet-elite",
+          "teamName": "l1chess-ultrabullet-elite",
+          "placement": 44,
+          "score": 0
+        },
+        {
+          "teamId": "lucientupin-friends",
+          "teamName": "lucientupin-friends",
+          "placement": 45,
+          "score": 0
+        },
+        {
+          "teamId": "gdz",
+          "teamName": "gdz",
+          "placement": 46,
+          "score": 0
+        },
+        {
+          "teamId": "bullet-team-the-best",
+          "teamName": "bullet-team-the-best",
+          "placement": 47,
+          "score": 0
+        },
+        {
+          "teamId": "zakir-ve-arkadaslar-2026-ultrabullet",
+          "teamName": "zakir-ve-arkadaslar-2026-ultrabullet",
+          "placement": 48,
+          "score": 0
+        },
+        {
+          "teamId": "bA7yox4X",
+          "teamName": "bA7yox4X",
+          "placement": 49,
+          "score": 0
+        },
+        {
+          "teamId": "only-chess-go",
+          "teamName": "only-chess-go",
+          "placement": 50,
+          "score": 0
+        },
+        {
+          "teamId": "darkonultra",
+          "teamName": "darkonultra",
+          "placement": 51,
+          "score": 0
+        },
+        {
+          "teamId": "france-deutschland-group",
+          "teamName": "france-deutschland-group",
+          "placement": 52,
+          "score": 0
+        },
+        {
+          "teamId": "german11",
+          "teamName": "german11",
+          "placement": 53,
+          "score": 0
+        },
+        {
+          "teamId": "lets-dominate",
+          "teamName": "lets-dominate",
+          "placement": 54,
+          "score": 0
+        },
+        {
+          "teamId": "team-chess-variants",
+          "teamName": "team-chess-variants",
+          "placement": 55,
+          "score": 0
+        },
+        {
+          "teamId": "ukrainian-national-team",
+          "teamName": "ukrainian-national-team",
+          "placement": 56,
+          "score": 0
+        },
+        {
+          "teamId": "darkonwhatsapp",
+          "teamName": "darkonwhatsapp",
+          "placement": 57,
+          "score": 0
+        },
+        {
+          "teamId": "dynamic-chess-warriors",
+          "teamName": "dynamic-chess-warriors",
+          "placement": 58,
+          "score": 0
+        },
+        {
+          "teamId": "574bt5Gj",
+          "teamName": "574bt5Gj",
+          "placement": 59,
+          "score": 0
+        },
+        {
+          "teamId": "che947-and-friends",
+          "teamName": "che947-and-friends",
+          "placement": 60,
+          "score": 0
+        },
+        {
+          "teamId": "tigersroges",
+          "teamName": "tigersroges",
+          "placement": 61,
+          "score": 0
+        },
+        {
+          "teamId": "flag-fighters",
+          "teamName": "flag-fighters",
+          "placement": 62,
+          "score": 0
+        },
+        {
+          "teamId": "zerking-carries",
+          "teamName": "zerking-carries",
+          "placement": 63,
+          "score": 0
+        },
+        {
+          "teamId": "gamechangersofchess",
+          "teamName": "gamechangersofchess",
+          "placement": 64,
+          "score": 0
+        },
+        {
+          "teamId": "vidyutchess-and-friends",
+          "teamName": "vidyutchess-and-friends",
+          "placement": 65,
+          "score": 0
+        },
+        {
+          "teamId": "indicheck-_hu",
+          "teamName": "indicheck-_hu",
+          "placement": 66,
+          "score": 0
+        },
+        {
+          "teamId": "lms-lions",
+          "teamName": "lms-lions",
+          "placement": 67,
+          "score": 0
+        },
+        {
+          "teamId": "rush-just-the-beginning",
+          "teamName": "rush-just-the-beginning",
+          "placement": 68,
+          "score": 0
+        },
+        {
+          "teamId": "bharat-royals",
+          "teamName": "bharat-royals",
+          "placement": 69,
+          "score": 0
+        },
+        {
+          "teamId": "colegas-de-kike",
+          "teamName": "colegas-de-kike",
+          "placement": 70,
+          "score": 0
+        },
+        {
+          "teamId": "spartakmos-fan-club",
+          "teamName": "spartakmos-fan-club",
+          "placement": 71,
+          "score": 0
+        },
+        {
+          "teamId": "bishops-dungeon",
+          "teamName": "bishops-dungeon",
+          "placement": 72,
+          "score": 0
+        },
+        {
+          "teamId": "chess-warriors-lead",
+          "teamName": "chess-warriors-lead",
+          "placement": 73,
+          "score": 0
+        },
+        {
+          "teamId": "bullet-2300-rated-power",
+          "teamName": "bullet-2300-rated-power",
+          "placement": 74,
+          "score": 0
+        },
+        {
+          "teamId": "the-malkieri",
+          "teamName": "the-malkieri",
+          "placement": 75,
+          "score": 0
+        },
+        {
+          "teamId": "the-federation-of-united-forces",
+          "teamName": "the-federation-of-united-forces",
+          "placement": 76,
+          "score": 0
+        },
+        {
+          "teamId": "legendary-chess-players-union",
+          "teamName": "legendary-chess-players-union",
+          "placement": 77,
+          "score": 0
+        },
+        {
+          "teamId": "rampage-winners",
+          "teamName": "rampage-winners",
+          "placement": 78,
+          "score": 0
+        },
+        {
+          "teamId": "afghanistan-power",
+          "teamName": "afghanistan-power",
+          "placement": 79,
+          "score": 0
+        },
+        {
+          "teamId": "the-recusants",
+          "teamName": "the-recusants",
+          "placement": 80,
+          "score": 0
+        },
+        {
+          "teamId": "dimastup--friends",
+          "teamName": "dimastup--friends",
+          "placement": 81,
+          "score": 0
+        },
+        {
+          "teamId": "berserking_kings",
+          "teamName": "berserking_kings",
+          "placement": 82,
+          "score": 0
+        },
+        {
+          "teamId": "armaan-c-jains-team",
+          "teamName": "armaan-c-jains-team",
+          "placement": 83,
+          "score": 0
+        },
+        {
+          "teamId": "unbeatable-champs",
+          "teamName": "unbeatable-champs",
+          "placement": 84,
+          "score": 0
+        },
+        {
+          "teamId": "gambit-kings-_friends-and-new",
+          "teamName": "gambit-kings-_friends-and-new",
+          "placement": 85,
+          "score": 0
+        },
+        {
+          "teamId": "turtle-timers",
+          "teamName": "turtle-timers",
+          "placement": 86,
+          "score": 0
+        },
+        {
+          "teamId": "real-humans",
+          "teamName": "real-humans",
+          "placement": 87,
+          "score": 0
+        },
+        {
+          "teamId": "rats-of-nimh",
+          "teamName": "rats-of-nimh",
+          "placement": 88,
+          "score": 0
+        },
+        {
+          "teamId": "learningchess6-and-friends",
+          "teamName": "learningchess6-and-friends",
+          "placement": 89,
+          "score": 0
+        },
+        {
+          "teamId": "black_bishop_kh",
+          "teamName": "black_bishop_kh",
+          "placement": 90,
+          "score": 0
+        },
+        {
+          "teamId": "moon-club",
+          "teamName": "moon-club",
+          "placement": 91,
+          "score": 0
+        },
+        {
+          "teamId": "chess-lovers-united",
+          "teamName": "chess-lovers-united",
+          "placement": 92,
+          "score": 0
+        },
+        {
+          "teamId": "los-amigos-de-ajedrez-mrhs",
+          "teamName": "los-amigos-de-ajedrez-mrhs",
+          "placement": 93,
+          "score": 0
+        },
+        {
+          "teamId": "octopus-knight",
+          "teamName": "octopus-knight",
+          "placement": 94,
+          "score": 0
+        },
+        {
+          "teamId": "the-beserking-warriors",
+          "teamName": "the-beserking-warriors",
+          "placement": 95,
+          "score": 0
+        },
+        {
+          "teamId": "like-to-chess",
+          "teamName": "like-to-chess",
+          "placement": 96,
+          "score": 0
+        },
+        {
+          "teamId": "basebot-and-friends",
+          "teamName": "basebot-and-friends",
+          "placement": 97,
+          "score": 0
+        },
+        {
+          "teamId": "ICvKo3rB",
+          "teamName": "ICvKo3rB",
+          "placement": 98,
+          "score": 0
+        },
+        {
+          "teamId": "the-sneaky-knights",
+          "teamName": "the-sneaky-knights",
+          "placement": 99,
+          "score": 0
+        },
+        {
+          "teamId": "hartjearthur-fan-club",
+          "teamName": "hartjearthur-fan-club",
+          "placement": 100,
+          "score": 0
+        },
+        {
+          "teamId": "SQKGwxJZ",
+          "teamName": "SQKGwxJZ",
+          "placement": 101,
+          "score": 0
+        },
+        {
+          "teamId": "rostislav-petkovs-fan-club",
+          "teamName": "rostislav-petkovs-fan-club",
+          "placement": 102,
+          "score": 0
+        },
+        {
+          "teamId": "IXbPUh3l",
+          "teamName": "IXbPUh3l",
+          "placement": 103,
+          "score": 0
+        },
+        {
+          "teamId": "chess-mondial-team",
+          "teamName": "chess-mondial-team",
+          "placement": 104,
+          "score": 0
+        },
+        {
+          "teamId": "ultrabullet-bullet-tournaments",
+          "teamName": "ultrabullet-bullet-tournaments",
+          "placement": 105,
+          "score": 0
+        },
+        {
+          "teamId": "turtle-squirt",
+          "teamName": "turtle-squirt",
+          "placement": 106,
+          "score": 0
+        },
+        {
+          "teamId": "ultrabullet-league-legend",
+          "teamName": "ultrabullet-league-legend",
+          "placement": 107,
+          "score": 0
+        },
+        {
+          "teamId": "takticprochess",
+          "teamName": "takticprochess",
+          "placement": 108,
+          "score": 0
+        },
+        {
+          "teamId": "zavras-and-friends",
+          "teamName": "zavras-and-friends",
+          "placement": 109,
+          "score": 0
+        },
+        {
+          "teamId": "the-elitev-team",
+          "teamName": "the-elitev-team",
+          "placement": 110,
+          "score": 0
+        },
+        {
+          "teamId": "fearless_king-arena",
+          "teamName": "fearless_king-arena",
+          "placement": 111,
+          "score": 0
+        },
+        {
+          "teamId": "phantom-phoenix",
+          "teamName": "phantom-phoenix",
+          "placement": 112,
+          "score": 0
+        },
+        {
+          "teamId": "unsurpassed-ultra-bullets",
+          "teamName": "unsurpassed-ultra-bullets",
+          "placement": 113,
+          "score": 0
+        },
+        {
+          "teamId": "chessexpertsteam",
+          "teamName": "chessexpertsteam",
+          "placement": 114,
+          "score": 0
+        },
+        {
+          "teamId": "timur_chess-2012--chess-friends",
+          "teamName": "timur_chess-2012--chess-friends",
+          "placement": 115,
+          "score": 0
+        },
+        {
+          "teamId": "ultrabullet_pro_boy-n-friends",
+          "teamName": "ultrabullet_pro_boy-n-friends",
+          "placement": 116,
+          "score": 0
+        },
+        {
+          "teamId": "rolexchess-and-friends",
+          "teamName": "rolexchess-and-friends",
+          "placement": 117,
+          "score": 0
+        },
+        {
+          "teamId": "funny-games-tv",
+          "teamName": "funny-games-tv",
+          "placement": 118,
+          "score": 0
+        },
+        {
+          "teamId": "berserking-outlaws",
+          "teamName": "berserking-outlaws",
+          "placement": 119,
+          "score": 0
+        },
+        {
+          "teamId": "zoot-army",
+          "teamName": "zoot-army",
+          "placement": 120,
+          "score": 0
+        },
+        {
+          "teamId": "malaysiaonians",
+          "teamName": "malaysiaonians",
+          "placement": 121,
+          "score": 0
+        },
+        {
+          "teamId": "chill-chess-league-ccl",
+          "teamName": "chill-chess-league-ccl",
+          "placement": 122,
+          "score": 0
+        },
+        {
+          "teamId": "tactical-tacticians",
+          "teamName": "tactical-tacticians",
+          "placement": 123,
+          "score": 0
+        },
+        {
+          "teamId": "world-chess-conquerors",
+          "teamName": "world-chess-conquerors",
+          "placement": 124,
+          "score": 0
+        },
+        {
+          "teamId": "cVeEtFgt",
+          "teamName": "cVeEtFgt",
+          "placement": 125,
+          "score": 0
+        },
+        {
+          "teamId": "city-tolyatti",
+          "teamName": "city-tolyatti",
+          "placement": 126,
+          "score": 0
+        },
+        {
+          "teamId": "dhruva2015-and-friends",
+          "teamName": "dhruva2015-and-friends",
+          "placement": 127,
+          "score": 0
+        },
+        {
+          "teamId": "ultracomandant",
+          "teamName": "ultracomandant",
+          "placement": 128,
+          "score": 0
+        },
+        {
+          "teamId": "de-chess",
+          "teamName": "de-chess",
+          "placement": 129,
+          "score": 0
+        },
+        {
+          "teamId": "players-that-play-chess",
+          "teamName": "players-that-play-chess",
+          "placement": 130,
+          "score": 0
+        },
+        {
+          "teamId": "bersek-mastersmasters-of-berseking",
+          "teamName": "bersek-mastersmasters-of-berseking",
+          "placement": 131,
+          "score": 0
+        },
+        {
+          "teamId": "los-mejores-amigos-jugando-ajedres",
+          "teamName": "los-mejores-amigos-jugando-ajedres",
+          "placement": 132,
+          "score": 0
+        },
+        {
+          "teamId": "calculated-chaos-",
+          "teamName": "calculated-chaos-",
+          "placement": 133,
+          "score": 0
+        },
+        {
+          "teamId": "alpha-zero-ibm",
+          "teamName": "alpha-zero-ibm",
+          "placement": 134,
+          "score": 0
+        },
+        {
+          "teamId": "thezerkingkingfriends",
+          "teamName": "thezerkingkingfriends",
+          "placement": 135,
+          "score": 0
+        },
+        {
+          "teamId": "vaPgcGgt",
+          "teamName": "vaPgcGgt",
+          "placement": 136,
+          "score": 0
+        },
+        {
+          "teamId": "the-fire-friends",
+          "teamName": "the-fire-friends",
+          "placement": 137,
+          "score": 0
+        },
+        {
+          "teamId": "slay-chess",
+          "teamName": "slay-chess",
+          "placement": 138,
+          "score": 0
+        },
+        {
+          "teamId": "money-smp",
+          "teamName": "money-smp",
+          "placement": 139,
+          "score": 0
+        },
+        {
+          "teamId": "france-groupe",
+          "teamName": "france-groupe",
+          "placement": 140,
+          "score": 0
+        },
+        {
+          "teamId": "xERTltuD",
+          "teamName": "xERTltuD",
+          "placement": 141,
+          "score": 0
+        },
+        {
+          "teamId": "iran-midnight-superblitz-chess-team",
+          "teamName": "iran-midnight-superblitz-chess-team",
+          "placement": 142,
+          "score": 0
+        },
+        {
+          "teamId": "xaU0EdS4",
+          "teamName": "xaU0EdS4",
+          "placement": 143,
+          "score": 0
+        },
+        {
+          "teamId": "herkes-katlabilir-everyone-can-join",
+          "teamName": "herkes-katlabilir-everyone-can-join",
+          "placement": 144,
+          "score": 0
+        },
+        {
+          "teamId": "chess-hummer",
+          "teamName": "chess-hummer",
+          "placement": 145,
+          "score": 0
+        },
+        {
+          "teamId": "zooz-zero-team",
+          "teamName": "zooz-zero-team",
+          "placement": 146,
+          "score": 0
+        },
+        {
+          "teamId": "attack-on-titan-2023",
+          "teamName": "attack-on-titan-2023",
+          "placement": 147,
+          "score": 0
+        },
+        {
+          "teamId": "perenna-enemies",
+          "teamName": "perenna-enemies",
+          "placement": 148,
+          "score": 0
+        },
+        {
+          "teamId": "blitz-fan-lovers",
+          "teamName": "blitz-fan-lovers",
+          "placement": 149,
+          "score": 0
+        },
+        {
+          "teamId": "official-ultrabullet-teambattles",
+          "teamName": "official-ultrabullet-teambattles",
+          "placement": 150,
+          "score": 0
+        },
+        {
+          "teamId": "b3-champs",
+          "teamName": "b3-champs",
+          "placement": 151,
+          "score": 0
+        },
+        {
+          "teamId": "shadow-knights-op",
+          "teamName": "shadow-knights-op",
+          "placement": 152,
+          "score": 0
+        },
+        {
+          "teamId": "bharat-bullet-team",
+          "teamName": "bharat-bullet-team",
+          "placement": 153,
+          "score": 0
+        },
+        {
+          "teamId": "mihir250117-and-friends",
+          "teamName": "mihir250117-and-friends",
+          "placement": 154,
+          "score": 0
+        },
+        {
+          "teamId": "world-antichess-front",
+          "teamName": "world-antichess-front",
+          "placement": 155,
+          "score": 0
+        },
+        {
+          "teamId": "vihaan-n-friends",
+          "teamName": "vihaan-n-friends",
+          "placement": 156,
+          "score": 0
+        },
+        {
+          "teamId": "berserking-nightmares",
+          "teamName": "berserking-nightmares",
+          "placement": 157,
+          "score": 0
+        },
+        {
+          "teamId": "flagging-enforcement",
+          "teamName": "flagging-enforcement",
+          "placement": 158,
+          "score": 0
+        },
+        {
+          "teamId": "mice-friends",
+          "teamName": "mice-friends",
+          "placement": 159,
+          "score": 0
+        },
+        {
+          "teamId": "VrtvdAZP",
+          "teamName": "VrtvdAZP",
+          "placement": 160,
+          "score": 0
+        },
+        {
+          "teamId": "zerk-club",
+          "teamName": "zerk-club",
+          "placement": 161,
+          "score": 0
+        },
+        {
+          "teamId": "the-unstoppable-demolishers",
+          "teamName": "the-unstoppable-demolishers",
+          "placement": 162,
+          "score": 0
+        },
+        {
+          "teamId": "the-roo-o-ok",
+          "teamName": "the-roo-o-ok",
+          "placement": 163,
+          "score": 0
+        },
+        {
+          "teamId": "bSKLxQfk",
+          "teamName": "bSKLxQfk",
+          "placement": 164,
+          "score": 0
+        },
+        {
+          "teamId": "xaj9uK9X",
+          "teamName": "xaj9uK9X",
+          "placement": 165,
+          "score": 0
+        },
+        {
+          "teamId": "bengal-chess-fans-club",
+          "teamName": "bengal-chess-fans-club",
+          "placement": 166,
+          "score": 0
+        },
+        {
+          "teamId": "many-variations",
+          "teamName": "many-variations",
+          "placement": 167,
+          "score": 0
+        },
+        {
+          "teamId": "malabar-gms",
+          "teamName": "malabar-gms",
+          "placement": 168,
+          "score": 0
+        },
+        {
+          "teamId": "worldrecord-ultrabullet-points-wup",
+          "teamName": "worldrecord-ultrabullet-points-wup",
+          "placement": 169,
+          "score": 0
+        },
+        {
+          "teamId": "yunqiz-friends",
+          "teamName": "yunqiz-friends",
+          "placement": 170,
+          "score": 0
+        },
+        {
+          "teamId": "hectoteam",
+          "teamName": "hectoteam",
+          "placement": 171,
+          "score": 0
+        },
+        {
+          "teamId": "lIvsLRAU",
+          "teamName": "lIvsLRAU",
+          "placement": 172,
+          "score": 0
+        },
+        {
+          "teamId": "time-is-battle",
+          "teamName": "time-is-battle",
+          "placement": 173,
+          "score": 0
+        },
+        {
+          "teamId": "dark-pawn-go-for-win",
+          "teamName": "dark-pawn-go-for-win",
+          "placement": 174,
+          "score": 0
+        },
+        {
+          "teamId": "ygHYfInY",
+          "teamName": "ygHYfInY",
+          "placement": 175,
+          "score": 0
+        },
+        {
+          "teamId": "penguinsunited",
+          "teamName": "penguinsunited",
+          "placement": 176,
+          "score": 0
+        },
+        {
+          "teamId": "the-chess-fan-club",
+          "teamName": "the-chess-fan-club",
+          "placement": 177,
+          "score": 0
+        },
+        {
+          "teamId": "satranc-herkes-katilabilir",
+          "teamName": "satranc-herkes-katilabilir",
+          "placement": 178,
+          "score": 0
+        },
+        {
+          "teamId": "turkiyemiz-icin",
+          "teamName": "turkiyemiz-icin",
+          "placement": 179,
+          "score": 0
+        },
+        {
+          "teamId": "checkmate-hunters",
+          "teamName": "checkmate-hunters",
+          "placement": 180,
+          "score": 0
+        },
+        {
+          "teamId": "soz4zv5K",
+          "teamName": "soz4zv5K",
+          "placement": 181,
+          "score": 0
+        },
+        {
+          "teamId": "aarha-n-friends",
+          "teamName": "aarha-n-friends",
+          "placement": 182,
+          "score": 0
+        },
+        {
+          "teamId": "this-is-us",
+          "teamName": "this-is-us",
+          "placement": 183,
+          "score": 0
+        }
+      ],
+      "scores": [
+        {
+          "account": "AndiPeak",
+          "name": "AndiPeak",
+          "teamId": "darkonswiss-dos",
+          "score": 364
+        },
+        {
+          "account": "EmanuelLasker2027",
+          "name": "EmanuelLasker2027",
+          "teamId": "invictus-elite",
+          "score": 238
+        },
+        {
+          "account": "king_of_zerk",
+          "name": "king_of_zerk",
+          "teamId": "darkonswiss-dos",
+          "score": 201
+        },
+        {
+          "account": "Chess_Master_1985",
+          "name": "Chess_Master_1985",
+          "teamId": "cupidust-realm",
+          "score": 174
+        },
+        {
+          "account": "SchachBasti",
+          "name": "SchachBasti",
+          "teamId": "tonga_familie",
+          "score": 165
+        },
+        {
+          "account": "Miwaa_i",
+          "name": "Miwaa_i",
+          "teamId": "darkonswiss-dos",
+          "score": 160
+        },
+        {
+          "account": "Cupidust123",
+          "name": "Cupidust123",
+          "teamId": "cupidust-realm",
+          "score": 128
+        },
+        {
+          "account": "Fele007",
+          "name": "Fele007",
+          "teamId": "alex_denev-and-chessfriends",
+          "score": 116
+        },
+        {
+          "account": "Tipchess",
+          "name": "Tipchess",
+          "teamId": "stalemate-legends",
+          "score": 107
+        },
+        {
+          "account": "ElBasmgy",
+          "name": "ElBasmgy",
+          "teamId": "darkonswiss-dos",
+          "score": 106
+        },
+        {
+          "account": "ItsmeNiranjan1",
+          "name": "ItsmeNiranjan1",
+          "teamId": "cupidust-realm",
+          "score": 105
+        },
+        {
+          "account": "bibizara",
+          "name": "bibizara",
+          "teamId": "invictus-elite",
+          "score": 82
+        },
+        {
+          "account": "Racing2800",
+          "name": "Racing2800",
+          "teamId": "invictus-elite",
+          "score": 76
+        },
+        {
+          "account": "TacticalChipmunk",
+          "name": "TacticalChipmunk",
+          "teamId": "darkonswiss-dos",
+          "score": 75
+        },
+        {
+          "account": "weissachzerk",
+          "name": "weissachzerk",
+          "teamId": "darkonswiss-dos",
+          "score": 65
+        },
+        {
+          "account": "jONAdI",
+          "name": "jONAdI",
+          "teamId": "tonga_familie",
+          "score": 64
+        },
+        {
+          "account": "checknight1",
+          "name": "checknight1",
+          "teamId": "darkonswiss-dos",
+          "score": 62
+        },
+        {
+          "account": "Chess_King54",
+          "name": "Chess_King54",
+          "teamId": "darkonswiss-dos",
+          "score": 52
+        },
+        {
+          "account": "KevinDeBruyMe17",
+          "name": "KevinDeBruyMe17",
+          "teamId": "the-ultrabullets",
+          "score": 48
+        },
+        {
+          "account": "DDvineJoviality",
+          "name": "DDvineJoviality",
+          "teamId": "the-racing-dudes",
+          "score": 43
+        },
+        {
+          "account": "jet88",
+          "name": "jet88",
+          "teamId": "alex_denev-and-chessfriends",
+          "score": 40
+        },
+        {
+          "account": "Legendary_11",
+          "name": "Legendary_11",
+          "teamId": "invictus-elite",
+          "score": 38
+        },
+        {
+          "account": "fifa_09",
+          "name": "fifa_09",
+          "teamId": "rook-rangers-op",
+          "score": 35
+        },
+        {
+          "account": "KantIllya",
+          "name": "KantIllya",
+          "teamId": "darkonswiss-dos",
+          "score": 32
+        },
+        {
+          "account": "TacticalReaperX",
+          "name": "TacticalReaperX",
+          "teamId": "unauthorize-tacticians",
+          "score": 30
+        },
+        {
+          "account": "ZerkOut3000",
+          "name": "ZerkOut3000",
+          "teamId": "darkonswiss-dos",
+          "score": 29
+        },
+        {
+          "account": "kotlcfp",
+          "name": "kotlcfp",
+          "teamId": "masterpiece-chess-club",
+          "score": 29
+        },
+        {
+          "account": "RK74",
+          "name": "RK74",
+          "teamId": "the-racing-dudes",
+          "score": 28
+        },
+        {
+          "account": "NTNthienphuc",
+          "name": "NTNthienphuc",
+          "teamId": "unauthorize-tacticians",
+          "score": 27
+        },
+        {
+          "account": "kingofchessa",
+          "name": "kingofchessa",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 25
+        },
+        {
+          "account": "Danya-Chan_2009",
+          "name": "Danya-Chan_2009",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 24
+        },
+        {
+          "account": "ISHANDILEESH",
+          "name": "ISHANDILEESH",
+          "teamId": "ashamstvm",
+          "score": 23
+        },
+        {
+          "account": "Yes_Wolf_5",
+          "name": "Yes_Wolf_5",
+          "teamId": "cupidust-realm",
+          "score": 21
+        },
+        {
+          "account": "sari_papa",
+          "name": "sari_papa",
+          "teamId": "herkes-katlsn-please",
+          "score": 21
+        },
+        {
+          "account": "Aaryansh67",
+          "name": "Aaryansh67",
+          "teamId": "ultra_avengers",
+          "score": 21
+        },
+        {
+          "account": "Labubuhere",
+          "name": "Labubuhere",
+          "teamId": "ashamstvm",
+          "score": 19
+        },
+        {
+          "account": "Tactical_Game_Master",
+          "name": "Tactical_Game_Master",
+          "teamId": "darkonswiss-dos",
+          "score": 18
+        },
+        {
+          "account": "Divitmotwani",
+          "name": "Divitmotwani",
+          "teamId": "rook-rangers-op",
+          "score": 16
+        },
+        {
+          "account": "Aadhil_Ahmed",
+          "name": "Aadhil_Ahmed",
+          "teamId": "darkonswiss-dos",
+          "score": 11
+        },
+        {
+          "account": "alex_denev",
+          "name": "alex_denev",
+          "teamId": "alex_denev-and-chessfriends",
+          "score": 10
+        },
+        {
+          "account": "LittleChessFriend",
+          "name": "LittleChessFriend",
+          "teamId": "darkonswiss-dos",
+          "score": 10
+        },
+        {
+          "account": "MourNINStar",
+          "name": "MourNINStar",
+          "teamId": "ashamstvm",
+          "score": 10
+        },
+        {
+          "account": "grobisgoat11",
+          "name": "grobisgoat11",
+          "teamId": "darkonswiss-dos",
+          "score": 9
+        },
+        {
+          "account": "TheLittleLegend",
+          "name": "TheLittleLegend",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 8
+        },
+        {
+          "account": "THOMAS0523",
+          "name": "THOMAS0523",
+          "teamId": "cupidust-realm",
+          "score": 7
+        },
+        {
+          "account": "RockyBeTTiaH",
+          "name": "RockyBeTTiaH",
+          "teamId": "darkonswiss-dos",
+          "score": 6
+        },
+        {
+          "account": "DarkOffDepression",
+          "name": "DarkOffDepression",
+          "teamId": "darkonswiss-dos",
+          "score": 6
+        },
+        {
+          "account": "IldarN",
+          "name": "IldarN",
+          "teamId": "gikopianogikopia--roham_13912011-carlsen_magnus3-friends",
+          "score": 5
+        },
+        {
+          "account": "NURALIII",
+          "name": "NURALIII",
+          "teamId": "darkonswiss-dos",
+          "score": 5
+        },
+        {
+          "account": "knepachi",
+          "name": "knepachi",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 5
+        },
+        {
+          "account": "ashamstvm",
+          "name": "ashamstvm",
+          "teamId": "ashamstvm",
+          "score": 5
+        },
+        {
+          "account": "Rush_to_E_File",
+          "name": "Rush_to_E_File",
+          "teamId": "balkania",
+          "score": 4
+        },
+        {
+          "account": "Kuzey_KIRIMLI",
+          "name": "Kuzey_KIRIMLI",
+          "teamId": "herkes-katlsn-please",
+          "score": 4
+        },
+        {
+          "account": "DarkOnCrack",
+          "name": "DarkOnCrack",
+          "teamId": "darkonswiss-dos",
+          "score": 3
+        },
+        {
+          "account": "victory55_55",
+          "name": "victory55_55",
+          "teamId": "gikopianogikopia--roham_13912011-carlsen_magnus3-friends",
+          "score": 3
+        },
+        {
+          "account": "Nathanael01",
+          "name": "Nathanael01",
+          "teamId": "bullet-champions-pros",
+          "score": 2
+        },
+        {
+          "account": "LC_Aanjaneya",
+          "name": "LC_Aanjaneya",
+          "teamId": "cupidust-realm",
+          "score": 2
+        },
+        {
+          "account": "VariantsMain",
+          "name": "VariantsMain",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        },
+        {
+          "account": "Chess_Training_2021",
+          "name": "Chess_Training_2021",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        },
+        {
+          "account": "pancakes3",
+          "name": "pancakes3",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        },
+        {
+          "account": "Checkmate_Drifters",
+          "name": "Checkmate_Drifters",
+          "teamId": "checkmatedrifters-fan-club",
+          "score": 0
+        },
+        {
+          "account": "mi5ryinyoureyes",
+          "name": "mi5ryinyoureyes",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        },
+        {
+          "account": "JohnyNowsko",
+          "name": "JohnyNowsko",
+          "teamId": "hWmlVuqg",
+          "score": 0
+        },
+        {
+          "account": "AFM_Troll",
+          "name": "AFM_Troll",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        },
+        {
+          "account": "SkysparkS",
+          "name": "SkysparkS",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        },
+        {
+          "account": "Despairing",
+          "name": "Despairing",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        },
+        {
+          "account": "Mataberk",
+          "name": "Mataberk",
+          "teamId": "efsane-kulup",
+          "score": 0
+        },
+        {
+          "account": "LAMB0RGH1N1_GALLARD0",
+          "name": "LAMB0RGH1N1_GALLARD0",
+          "teamId": "the-racing-dudes",
+          "score": 0
+        },
+        {
+          "account": "peshe4ka67",
+          "name": "peshe4ka67",
+          "teamId": "gikopianogikopia--roham_13912011-carlsen_magnus3-friends",
+          "score": 0
+        },
+        {
+          "account": "CyberShredder",
+          "name": "CyberShredder",
+          "teamId": "--elite-chess-players-union--",
+          "score": 0
+        },
+        {
+          "account": "Thepaw-Patrolsquad",
+          "name": "Thepaw-Patrolsquad",
+          "teamId": "hWmlVuqg",
+          "score": 0
+        },
+        {
+          "account": "XxxMEGATRONxxX",
+          "name": "XxxMEGATRONxxX",
+          "teamId": "berserk-bandits",
+          "score": 0
+        },
+        {
+          "account": "mysterycard121",
+          "name": "mysterycard121",
+          "teamId": "gikopianogikopia--roham_13912011-carlsen_magnus3-friends",
+          "score": 0
+        },
+        {
+          "account": "MAGICAL_FALCON",
+          "name": "MAGICAL_FALCON",
+          "teamId": "online-dragon",
+          "score": 0
+        },
+        {
+          "account": "Gikopiano",
+          "name": "Gikopiano",
+          "teamId": "gikopianogikopia--roham_13912011-carlsen_magnus3-friends",
+          "score": 0
+        },
+        {
+          "account": "parmida26",
+          "name": "parmida26",
+          "teamId": "gikopianogikopia--roham_13912011-carlsen_magnus3-friends",
+          "score": 0
+        },
+        {
+          "account": "Nigar_Ganbarli13",
+          "name": "Nigar_Ganbarli13",
+          "teamId": "dragon-players-never-give-up",
+          "score": 0
+        },
+        {
+          "account": "Amir_chess2012a",
+          "name": "Amir_chess2012a",
+          "teamId": "m0wZiI8Y",
+          "score": 0
+        },
+        {
+          "account": "CaturraggamX19",
+          "name": "CaturraggamX19",
+          "teamId": "ashamstvm",
+          "score": 0
+        },
+        {
+          "account": "EkraamFolad",
+          "name": "EkraamFolad",
+          "teamId": "gikopianogikopia--roham_13912011-carlsen_magnus3-friends",
+          "score": 0
+        },
+        {
+          "account": "Mihir250117",
+          "name": "Mihir250117",
+          "teamId": "mihir250117-jet88-mihirchesscr7-mihir_friendsultra-cotm",
+          "score": 0
+        },
+        {
+          "account": "Arnav-Aayush",
+          "name": "Arnav-Aayush",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 0
+        },
+        {
+          "account": "ChiniOpening2",
+          "name": "ChiniOpening2",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        },
+        {
+          "account": "Charin2022",
+          "name": "Charin2022",
+          "teamId": "invictus-elite",
+          "score": 0
+        },
+        {
+          "account": "Virat000",
+          "name": "Virat000",
+          "teamId": "biryani-knights",
+          "score": 0
+        },
+        {
+          "account": "Alper100",
+          "name": "Alper100",
+          "teamId": "the-racing-dudes",
+          "score": 0
+        },
+        {
+          "account": "AGM23032011",
+          "name": "AGM23032011",
+          "teamId": "chess1905",
+          "score": 0
+        },
+        {
+          "account": "ThreeSadPandas",
+          "name": "ThreeSadPandas",
+          "teamId": "panda-nation",
+          "score": 0
+        },
+        {
+          "account": "Advik10201",
+          "name": "Advik10201",
+          "teamId": "checkmatedrifters-fan-club",
+          "score": 0
+        },
+        {
+          "account": "MightyMilad",
+          "name": "MightyMilad",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        },
+        {
+          "account": "Haaland_21",
+          "name": "Haaland_21",
+          "teamId": "efsane-kulup",
+          "score": 0
+        },
+        {
+          "account": "shahriyar2027",
+          "name": "shahriyar2027",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        }
+      ]
     }
   ],
   "refreshRequestedAt": "2026-12-27T16:01:00Z",
