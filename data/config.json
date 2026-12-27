@@ -11,7 +11,7 @@
     "schedulePublished": true,
     "qualifiersPublished": true,
     "playersPublished": false,
-    "standingsVisible": false,
+    "standingsVisible": true,
     "resultsVisible": false,
     "finalPublished": true,
     "countdownEnabled": true
@@ -25,7 +25,7 @@
     "schedule": "The full tournament schedule and all 21 Lichess links are now published. There are no UBWC matches on 28 December because of the Lichess Winter Marathon.",
     "qualifiers": "The 1st Qualifier is on 25 December and the 2nd Qualifier is on 27 December 2026. The top 10 teams from each round qualify; teams qualified in the first round do not enter the second.",
     "players": "The participant list and individual ranking will be published when official tournament results are available.",
-    "standings": "Team standings will be published after official tournament results are imported.",
+    "standings": "Provisional team standings for the 2nd Qualifier are now available. Parts 1 and 2 have been imported; the ranking remains provisional until Part 3 is complete.",
     "results": "Official results will be published during and after the competition.",
     "final": "The 10 finalists compete on 31 December 2026, 1 January 2027 and 2 January 2027. The highest combined team score over all three final days wins the UBWC Team Championship."
   }
