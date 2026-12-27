@@ -6553,5 +6553,10 @@
         }
       ]
     }
+  ],
+  "refreshRequestedAt": "2026-12-27T14:58:00Z",
+  "refreshRequestedBattles": [
+    "XAUPCnwz",
+    "PLtCiRCL"
   ]
 }
