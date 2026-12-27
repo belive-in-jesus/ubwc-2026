@@ -10,6 +10,9 @@ loadUBWCData().then(engine => {
   ];
 
   selector.innerHTML = options.map(stage => `<option value="${escapeHtml(stage.id)}">${escapeHtml(stage.name)}</option>`).join("");
+  // Open the standings page on the currently active qualifier. Results remain provisional until all three Battles are imported.
+  const defaultStage = options.find(stage => stage.id === "qualifier-2")?.id || options[0]?.id || "final-overall";
+  selector.value = defaultStage;
 
   function render(stageId) {
     const isFinalOverall = stageId === "final-overall";
@@ -29,6 +32,8 @@ loadUBWCData().then(engine => {
         stageLiveStatus.textContent = "Daily results complete: all " + importStatus.expected + " official Battles have been imported. Teams are ranked by their combined official Lichess team score; a missed Battle adds zero points.";
       } else if (importStatus?.imported > 0) {
         stageLiveStatus.textContent = "Intermediate update: " + importStatus.imported + " of " + importStatus.expected + " official Battles imported. This ranking is provisional while the remaining Battles can still add team points. A missed Battle adds zero points.";
+      } else if (stageId === "qualifier-2") {
+        stageLiveStatus.textContent = "Part 1 has been reported complete. Its official Lichess result is still awaiting import. The standings will appear once Lichess confirms the Battle as finished; all positions remain provisional until Parts 2 and 3 are imported.";
       } else {
         stageLiveStatus.textContent = "No results imported for this stage yet. The standings will update after the first finished Battle is imported.";
       }
@@ -41,6 +46,9 @@ loadUBWCData().then(engine => {
     headings[4].textContent = isFinalOverall ? "Total team score" : "Total Lichess score";
     headings[5].textContent = isFinalOverall ? "Progress" : "Current outlook";
 
+    const emptyMessage = stageId === "qualifier-2"
+      ? "Part 1 has been reported complete. Waiting for its official Lichess result to be imported."
+      : "No results imported for this stage yet.";
     body.innerHTML = rows.length ? rows.map(row => {
       const detail = isFinalOverall
         ? Object.entries(row.stages).map(([id, score]) => {
@@ -87,7 +95,7 @@ loadUBWCData().then(engine => {
         <td>${Number(row.score).toLocaleString()}</td>
         <td><span class="outlook-pill ${outlookClass}">${escapeHtml(outlook)}</span><small class="outlook-progress">${escapeHtml(progress)}</small></td>
       </tr>`;
-    }).join("") : '<tr><td colspan="6">No results imported for this stage yet.</td></tr>';
+    }).join("") : `<tr><td colspan="6">${escapeHtml(emptyMessage)}</td></tr>`;
   }
 
   function escapeHtml(value) {
@@ -97,7 +105,7 @@ loadUBWCData().then(engine => {
   }
 
   selector.addEventListener("change", event => render(event.target.value));
-  render(options[0]?.id || "final-overall");
+  render(defaultStage);
 }).catch(error => {
   const body = document.getElementById("standings-body");
   if (body) body.innerHTML = '<tr><td colspan="6">Standings could not be loaded. Please try again later.</td></tr>';
