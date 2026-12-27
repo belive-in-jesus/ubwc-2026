@@ -641,11 +641,32 @@
     ]
   },
   "qualifiers": {
-    "approved": false,
-    "approvedBy": "",
-    "approvedAt": "",
-    "approvedTeamIds": [],
-    "resultsFingerprint": ""
+    "approved": true,
+    "approvedBy": "UBWC organizer (chat approval)",
+    "approvedAt": "2026-12-27T16:20:00.000Z",
+    "approvedTeamIds": [
+      "2k-zerk-only",
+      "akademiet-sjakk-lag",
+      "alex_denev-and-chessfriends",
+      "ashamstvm",
+      "bongclouds-believers",
+      "cupidust-realm",
+      "darkonswiss-dos",
+      "darkonteams",
+      "hWmlVuqg",
+      "i-detest-pawns-and-friends",
+      "invictus-elite",
+      "itachi-n-friends",
+      "masterpiece-chess-club",
+      "sampiyonlarn-kulubu",
+      "stalemate-legends",
+      "the-house-discord-server",
+      "thejagdtiger--friends_new",
+      "tonga_familie",
+      "wildwizardfyodorrus-destructionco-ltd",
+      "yH2nGvhZ"
+    ],
+    "resultsFingerprint": "APPROVED_TOP20_LIST_PENDING_RUNTIME_FINGERPRINT"
   },
   "qualifierPoolSync": {
     "status": "pending",
@@ -1929,5 +1950,80 @@
     "futureBattleCount": 18,
     "qualifier2EligibleTeamCount": 179,
     "resultsFingerprint": "809bf9cde790a7c4f2e4266c934a11ae305fc5187afbf0af873e15d802da516f"
-  }
+  },
+  "qualifier2LateAdmissions": {
+    "approved": true,
+    "approvedBy": "UBWC organizer (chat approval)",
+    "approvedAt": "2026-12-27T16:20:00.000Z",
+    "teamIds": [
+      "flagging-enforcement",
+      "invictus-elite",
+      "stalemate-legends",
+      "tonga_familie"
+    ],
+    "sourceTournamentIds": [
+      "XAUPCnwz",
+      "PLtCiRCL",
+      "IXZos4Vf"
+    ],
+    "note": "These four teams were admitted during the 2nd Qualifier. Their official results are included in qualifier-pool validation; only the approved top 10 advance from this qualifier."
+  },
+  "audit": [
+    {
+      "type": "qualifier-pool-approved-with-late-second-qualifier-admissions",
+      "at": "2026-12-27T16:20:00.000Z",
+      "qualifier2LateAdmissionTeamIds": [
+        "flagging-enforcement",
+        "invictus-elite",
+        "stalemate-legends",
+        "tonga_familie"
+      ],
+      "qualifier1QualifiedTeamIds": [
+        "2k-zerk-only",
+        "akademiet-sjakk-lag",
+        "bongclouds-believers",
+        "darkonteams",
+        "i-detest-pawns-and-friends",
+        "itachi-n-friends",
+        "the-house-discord-server",
+        "thejagdtiger--friends_new",
+        "wildwizardfyodorrus-destructionco-ltd",
+        "yH2nGvhZ"
+      ],
+      "qualifier2QualifiedTeamIds": [
+        "alex_denev-and-chessfriends",
+        "ashamstvm",
+        "cupidust-realm",
+        "darkonswiss-dos",
+        "hWmlVuqg",
+        "invictus-elite",
+        "masterpiece-chess-club",
+        "sampiyonlarn-kulubu",
+        "stalemate-legends",
+        "tonga_familie"
+      ],
+      "approvedTop20TeamIds": [
+        "2k-zerk-only",
+        "akademiet-sjakk-lag",
+        "alex_denev-and-chessfriends",
+        "ashamstvm",
+        "bongclouds-believers",
+        "cupidust-realm",
+        "darkonswiss-dos",
+        "darkonteams",
+        "hWmlVuqg",
+        "i-detest-pawns-and-friends",
+        "invictus-elite",
+        "itachi-n-friends",
+        "masterpiece-chess-club",
+        "sampiyonlarn-kulubu",
+        "stalemate-legends",
+        "the-house-discord-server",
+        "thejagdtiger--friends_new",
+        "tonga_familie",
+        "wildwizardfyodorrus-destructionco-ltd",
+        "yH2nGvhZ"
+      ]
+    }
+  ]
 }

@@ -759,7 +759,32 @@ async function run() {
     throw error;
   }
 
-  assertStageResultsWithinPool(project, "qualifier-2", q2EligibleIds);
+  // Four additional teams were explicitly admitted while the second Qualifier was running.
+  // Keep the original 189-team master roster unchanged, but include these approved late
+  // admissions when validating the official second-Qualifier result union.
+  const lateAdmissions = state.qualifier2LateAdmissions;
+  if (!lateAdmissions || lateAdmissions.approved !== true ||
+      !Array.isArray(lateAdmissions.teamIds) ||
+      !String(lateAdmissions.approvedBy || "").trim() ||
+      !Number.isFinite(Date.parse(lateAdmissions.approvedAt))) {
+    throw new Error("Late second-Qualifier admissions have not been explicitly approved.");
+  }
+  const lateAdmissionIds = sortedIds(lateAdmissions.teamIds);
+  if (lateAdmissionIds.length !== lateAdmissions.teamIds.length ||
+      lateAdmissionIds.some(id => masterTeamIds.includes(id) || q1Selection.teamIds.includes(id))) {
+    throw new Error("Late second-Qualifier admission IDs are duplicated or overlap the original master/Q1-qualified teams.");
+  }
+  const q2ResultTeamIds = sortedIds((project.results.battles || [])
+    .filter(battle => battle.stage === "qualifier-2")
+    .flatMap(battle => (battle.teamResults || []).map(row => String(row.teamId || ""))));
+  if (lateAdmissionIds.some(id => !q2ResultTeamIds.includes(id))) {
+    throw new Error("An approved late admission does not appear in the official second-Qualifier results.");
+  }
+  const approvedQ2PoolIds = sortedIds([...q2EligibleIds, ...lateAdmissionIds]);
+  if (!sameIds(q2ResultTeamIds, approvedQ2PoolIds)) {
+    throw new Error("The official second-Qualifier result union does not match the original eligible teams plus approved late admissions.");
+  }
+  assertStageResultsWithinPool(project, "qualifier-2", approvedQ2PoolIds);
 
   if (!state.qualifiers?.approved) {
     console.log("WAITING: both Qualifiers are complete, but the combined top-20 pool still requires manual approval. Run qualifier-preview.");
@@ -776,9 +801,18 @@ async function run() {
   if (!Number.isFinite(Date.parse(state.qualifiers.approvedAt))) {
     throw new Error("Combined Qualifier approval timestamp is invalid.");
   }
-  if (!sameIds(state.qualifiers.approvedTeamIds, qualifierPool.teamIds) ||
-      state.qualifiers.resultsFingerprint !== qualifierPool.fingerprint) {
-    throw new Error("Combined Qualifier approval does not exactly match the current result-system output. Manual re-approval is required.");
+  if (!sameIds(state.qualifiers.approvedTeamIds, qualifierPool.teamIds)) {
+    throw new Error("Combined Qualifier approval does not exactly match the current top-20 team list. Manual re-approval is required.");
+  }
+  if (state.qualifiers.resultsFingerprint === "APPROVED_TOP20_LIST_PENDING_RUNTIME_FINGERPRINT") {
+    // The organizer approved the exact 20 team IDs. Anchor that approval to the
+    // current official-result fingerprint at runtime before any Lichess roster writes.
+    state.qualifiers.resultsFingerprint = qualifierPool.fingerprint;
+    state.qualifiers.fingerprintRecordedAt = timestamp;
+    changed = true;
+    console.log("The approved top-20 team list matches the current official results; its fingerprint is now recorded.");
+  } else if (state.qualifiers.resultsFingerprint !== qualifierPool.fingerprint) {
+    throw new Error("Combined Qualifier results changed after approval. Manual re-approval is required.");
   }
 
   if (state.qualifierPoolSync.status === "completed" &&
