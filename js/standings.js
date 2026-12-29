@@ -10,8 +10,8 @@ loadUBWCData().then(engine => {
   ];
 
   selector.innerHTML = options.map(stage => `<option value="${escapeHtml(stage.id)}">${escapeHtml(stage.name)}</option>`).join("");
-  // Open the standings page on the currently active qualifier. Results remain provisional until all three Battles are imported.
-  const defaultStage = options.find(stage => stage.id === "qualifier-2")?.id || options[0]?.id || "final-overall";
+  // Open the standings page on the currently active knockout stage. Results remain provisional until all three Battles are imported.
+  const defaultStage = options.find(stage => stage.id === "quarterfinals")?.id || options[0]?.id || "final-overall";
   selector.value = defaultStage;
 
   function render(stageId) {
