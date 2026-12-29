@@ -715,35 +715,65 @@
   },
   "currentTeamIds": [
     "2k-zerk-only",
-    "akademiet-sjakk-lag",
     "alex_denev-and-chessfriends",
     "ashamstvm",
     "bongclouds-believers",
-    "cupidust-realm",
     "darkonswiss-dos",
     "darkonteams",
-    "hWmlVuqg",
     "i-detest-pawns-and-friends",
     "invictus-elite",
     "itachi-n-friends",
     "masterpiece-chess-club",
     "sampiyonlarn-kulubu",
-    "stalemate-legends",
     "the-house-discord-server",
     "thejagdtiger--friends_new",
     "tonga_familie",
-    "wildwizardfyodorrus-destructionco-ltd",
     "yH2nGvhZ"
   ],
   "transitions": {
     "quarterfinals": {
-      "status": "pending",
+      "status": "completed",
       "sourceStage": "quarterfinals",
-      "qualifiedTeamIds": [],
-      "eliminatedTeamIds": [],
-      "resultsFingerprint": "",
-      "completedAt": "",
-      "synchronizedTournamentIds": []
+      "qualifiedTeamIds": [
+        "2k-zerk-only",
+        "alex_denev-and-chessfriends",
+        "ashamstvm",
+        "bongclouds-believers",
+        "darkonswiss-dos",
+        "darkonteams",
+        "i-detest-pawns-and-friends",
+        "invictus-elite",
+        "itachi-n-friends",
+        "masterpiece-chess-club",
+        "sampiyonlarn-kulubu",
+        "the-house-discord-server",
+        "thejagdtiger--friends_new",
+        "tonga_familie",
+        "yH2nGvhZ"
+      ],
+      "eliminatedTeamIds": [
+        "akademiet-sjakk-lag",
+        "cupidust-realm",
+        "hWmlVuqg",
+        "stalemate-legends",
+        "wildwizardfyodorrus-destructionco-ltd"
+      ],
+      "resultsFingerprint": "6cf05efbfe6a835475a19fd57b9a75696012298b2038305754071c7ef6e9f059",
+      "completedAt": "2026-12-29T20:10:30.082Z",
+      "synchronizedTournamentIds": [
+        "RRBTT7eI",
+        "k7JlEBQi",
+        "jud0icfm",
+        "6I8ajpaT",
+        "JgKPrPqM",
+        "bQLBHJp5",
+        "oqHk4HzB",
+        "WLzWjhld",
+        "jetAzugl",
+        "JzL3cztu",
+        "UrGza2dg",
+        "zkuJ0MHw"
+      ]
     },
     "semifinals": {
       "status": "pending",
@@ -1851,6 +1881,50 @@
         "zkuJ0MHw"
       ],
       "resultsFingerprint": "c5c69666710795dfb08ef4e7a4044e271a7d6c66ae6f95cfe67cba9fe68e9518"
+    },
+    {
+      "type": "knockout-elimination",
+      "sourceStage": "quarterfinals",
+      "at": "2026-12-29T20:10:30.082Z",
+      "qualifiedTeamIds": [
+        "2k-zerk-only",
+        "alex_denev-and-chessfriends",
+        "ashamstvm",
+        "bongclouds-believers",
+        "darkonswiss-dos",
+        "darkonteams",
+        "i-detest-pawns-and-friends",
+        "invictus-elite",
+        "itachi-n-friends",
+        "masterpiece-chess-club",
+        "sampiyonlarn-kulubu",
+        "the-house-discord-server",
+        "thejagdtiger--friends_new",
+        "tonga_familie",
+        "yH2nGvhZ"
+      ],
+      "eliminatedTeamIds": [
+        "akademiet-sjakk-lag",
+        "cupidust-realm",
+        "hWmlVuqg",
+        "stalemate-legends",
+        "wildwizardfyodorrus-destructionco-ltd"
+      ],
+      "tournamentIds": [
+        "RRBTT7eI",
+        "k7JlEBQi",
+        "jud0icfm",
+        "6I8ajpaT",
+        "JgKPrPqM",
+        "bQLBHJp5",
+        "oqHk4HzB",
+        "WLzWjhld",
+        "jetAzugl",
+        "JzL3cztu",
+        "UrGza2dg",
+        "zkuJ0MHw"
+      ],
+      "resultsFingerprint": "6cf05efbfe6a835475a19fd57b9a75696012298b2038305754071c7ef6e9f059"
     }
   ],
   "rosterExpansionRequest": {
