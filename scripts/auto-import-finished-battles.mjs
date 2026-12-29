@@ -194,6 +194,7 @@ async function main() {
   const pending = listUnimportedBattles(tournaments, current);
 
   console.log("UBWC automatic results check (scheduled Battle refresh)");
+  console.log("Checked at UTC: " + new Date().toISOString());
   console.log("Scheduled Battles: " + (tournaments.schedule || []).reduce(
     (sum, stage) => sum + (stage.parts || []).length, 0
   ));
