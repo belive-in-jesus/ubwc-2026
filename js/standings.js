@@ -96,7 +96,7 @@ loadUBWCData().then(engine => {
         } else if (!row.hasFinalResults) {
           outlook = "Awaiting first result";
           outlookClass = "outlook-neutral";
-        } else if (row.finalResultsComplete && row.battles === 9) {
+        } else if (row.finalResultsComplete) {
           outlook = "Complete";
           outlookClass = "outlook-on-track";
         } else {
