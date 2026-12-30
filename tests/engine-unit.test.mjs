@@ -81,7 +81,7 @@ assert.equal(unstartedFinalProgress.completedDays, 0);
 assert.equal(unstartedFinalProgress.complete, false);
 const unstartedFinalRows = engine.finalTeams();
 assert.equal(unstartedFinalRows.length, 3);
-assert.deepEqual(unstartedFinalRows.map(row => row.teamId).sort(), ["finalA", "finalB", "finalC"]);
+assert.equal(Array.from(unstartedFinalRows, row => row.teamId).sort().join(","), "finalA,finalB,finalC");
 assert.equal(unstartedFinalRows.every(row => row.score === 0 && row.rank === null), true);
 assert.equal(unstartedFinalRows.every(row => row.hasFinalResults === false), true);
 
@@ -344,7 +344,7 @@ const loadedFixtureBattle = {
 assert.equal(window.UBWCEngine.validateBattle(loadedFixtureBattle).length, 0);
 assert.equal(window.UBWCEngine.saveImportedBattle(loadedFixtureBattle).ok, true);
 assert.equal(window.UBWCEngine.stageResultStatus("test-qualifier").imported, 1);
-assert.deepEqual(window.UBWCEngine.finalTeams().map(row => row.teamId), ["loaded-final-team"]);
+assert.equal(Array.from(window.UBWCEngine.finalTeams(), row => row.teamId).join(","), "loaded-final-team");
 assert.equal(window.UBWCEngine.finalTeams()[0].rank, null);
 
 console.log("PASS: battle validation and scheduled tournament ID checks");
