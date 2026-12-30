@@ -714,21 +714,16 @@
     ]
   },
   "currentTeamIds": [
-    "2k-zerk-only",
-    "alex_denev-and-chessfriends",
-    "ashamstvm",
     "bongclouds-believers",
     "darkonswiss-dos",
     "darkonteams",
     "i-detest-pawns-and-friends",
-    "invictus-elite",
     "itachi-n-friends",
     "masterpiece-chess-club",
     "sampiyonlarn-kulubu",
     "the-house-discord-server",
     "thejagdtiger--friends_new",
-    "tonga_familie",
-    "yH2nGvhZ"
+    "tonga_familie"
   ],
   "transitions": {
     "quarterfinals": {
@@ -776,13 +771,40 @@
       ]
     },
     "semifinals": {
-      "status": "pending",
+      "status": "completed",
       "sourceStage": "semifinals",
-      "qualifiedTeamIds": [],
-      "eliminatedTeamIds": [],
-      "resultsFingerprint": "",
-      "completedAt": "",
-      "synchronizedTournamentIds": []
+      "qualifiedTeamIds": [
+        "bongclouds-believers",
+        "darkonswiss-dos",
+        "darkonteams",
+        "i-detest-pawns-and-friends",
+        "itachi-n-friends",
+        "masterpiece-chess-club",
+        "sampiyonlarn-kulubu",
+        "the-house-discord-server",
+        "thejagdtiger--friends_new",
+        "tonga_familie"
+      ],
+      "eliminatedTeamIds": [
+        "2k-zerk-only",
+        "alex_denev-and-chessfriends",
+        "ashamstvm",
+        "invictus-elite",
+        "yH2nGvhZ"
+      ],
+      "resultsFingerprint": "1d314c2d1103b78af9956a214d021c1962e005094bc9fd6ba912d0c4419f2d69",
+      "completedAt": "2026-12-30T18:43:36.228Z",
+      "synchronizedTournamentIds": [
+        "6I8ajpaT",
+        "JgKPrPqM",
+        "bQLBHJp5",
+        "oqHk4HzB",
+        "WLzWjhld",
+        "jetAzugl",
+        "JzL3cztu",
+        "UrGza2dg",
+        "zkuJ0MHw"
+      ]
     }
   },
   "auditLog": [
@@ -1947,6 +1969,42 @@
         "jud0icfm"
       ],
       "reason": "All nine final rosters were updated and verified in the prior run; its audit-state push was rejected after main advanced concurrently. Re-run to persist the transition."
+    },
+    {
+      "type": "knockout-elimination",
+      "sourceStage": "semifinals",
+      "at": "2026-12-30T18:43:36.228Z",
+      "qualifiedTeamIds": [
+        "bongclouds-believers",
+        "darkonswiss-dos",
+        "darkonteams",
+        "i-detest-pawns-and-friends",
+        "itachi-n-friends",
+        "masterpiece-chess-club",
+        "sampiyonlarn-kulubu",
+        "the-house-discord-server",
+        "thejagdtiger--friends_new",
+        "tonga_familie"
+      ],
+      "eliminatedTeamIds": [
+        "2k-zerk-only",
+        "alex_denev-and-chessfriends",
+        "ashamstvm",
+        "invictus-elite",
+        "yH2nGvhZ"
+      ],
+      "tournamentIds": [
+        "6I8ajpaT",
+        "JgKPrPqM",
+        "bQLBHJp5",
+        "oqHk4HzB",
+        "WLzWjhld",
+        "jetAzugl",
+        "JzL3cztu",
+        "UrGza2dg",
+        "zkuJ0MHw"
+      ],
+      "resultsFingerprint": "1d314c2d1103b78af9956a214d021c1962e005094bc9fd6ba912d0c4419f2d69"
     }
   ],
   "rosterExpansionRequest": {
