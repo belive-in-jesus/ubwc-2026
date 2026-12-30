@@ -44,7 +44,8 @@ const window = {
     teams: [],
     players: [],
     results: { schemaVersion: 3, battles: [] },
-    tournaments: schedule
+    tournaments: schedule,
+    elimination: { currentTeamIds: ["finalA", "finalB", "finalC"] }
   }
 };
 const source = await fs.readFile("js/engine.js", "utf8");
@@ -59,7 +60,8 @@ const reloadedData = {
       name: "Loaded test qualifier",
       parts: [{id:"test-battle-1"},{id:"test-battle-2"},{id:"test-battle-3"}]
     }]
-  }
+  },
+  "./data/elimination.json": { currentTeamIds: ["loaded-final-team"] }
 };
 vm.runInNewContext(source, {
   window,
@@ -69,6 +71,19 @@ vm.runInNewContext(source, {
   })
 });
 const engine = window.UBWCEngine;
+
+// The approved final roster appears immediately, even before any Final result
+// has been imported. With no scored Battles there is no provisional rank yet.
+const unstartedFinalProgress = engine.finalProgress();
+assert.equal(unstartedFinalProgress.importedBattles, 0);
+assert.equal(unstartedFinalProgress.expectedBattles, 9);
+assert.equal(unstartedFinalProgress.completedDays, 0);
+assert.equal(unstartedFinalProgress.complete, false);
+const unstartedFinalRows = engine.finalTeams();
+assert.equal(unstartedFinalRows.length, 3);
+assert.deepEqual(unstartedFinalRows.map(row => row.teamId).sort(), ["finalA", "finalB", "finalC"]);
+assert.equal(unstartedFinalRows.every(row => row.score === 0 && row.rank === null), true);
+assert.equal(unstartedFinalRows.every(row => row.hasFinalResults === false), true);
 
 const fixtures = [
   {
@@ -246,10 +261,33 @@ for (const stage of schedule.schedule.filter(item => /^finals-day-/.test(item.id
     };
     assert.equal(engine.validateBattle(battle).length, 0);
     assert.equal(engine.saveImportedBattle(battle).ok, true);
+
+    const progress = engine.finalProgress();
+    if (part.id === "f11") {
+      assert.equal(progress.importedBattles, 1);
+      assert.equal(progress.completedDays, 0);
+      assert.equal(progress.complete, false);
+      assert.equal(engine.finalTeams().find(row => row.teamId === "finalA").score, 10);
+    }
+    if (part.id === "f13") {
+      assert.equal(progress.importedBattles, 3);
+      assert.equal(progress.completedDays, 1);
+      assert.equal(progress.byDay[0].complete, true);
+    }
   }
 }
+const finalProgress = engine.finalProgress();
+assert.equal(finalProgress.importedBattles, 9);
+assert.equal(finalProgress.expectedBattles, 9);
+assert.equal(finalProgress.completedDays, 3);
+assert.equal(finalProgress.expectedDays, 3);
+assert.equal(finalProgress.complete, true);
 const finalRows = engine.finalTeams();
 assert.equal(finalRows[0].teamId, "finalA");
+assert.equal(finalRows.length, 3);
+assert.equal(finalRows.find(row => row.teamId === "finalA").finalResultsComplete, true);
+assert.equal(finalRows.find(row => row.teamId === "finalA").finalBattlesImported, 9);
+assert.equal(finalRows.find(row => row.teamId === "finalA").finalDaysCompleted, 3);
 assert.equal(finalRows.find(row => row.teamId === "finalA").score, 90);
 assert.equal(finalRows.find(row => row.teamId === "finalA").battles, 9);
 assert.equal(finalRows.find(row => row.teamId === "finalB").score, 54);
@@ -306,6 +344,8 @@ const loadedFixtureBattle = {
 assert.equal(window.UBWCEngine.validateBattle(loadedFixtureBattle).length, 0);
 assert.equal(window.UBWCEngine.saveImportedBattle(loadedFixtureBattle).ok, true);
 assert.equal(window.UBWCEngine.stageResultStatus("test-qualifier").imported, 1);
+assert.deepEqual(window.UBWCEngine.finalTeams().map(row => row.teamId), ["loaded-final-team"]);
+assert.equal(window.UBWCEngine.finalTeams()[0].rank, null);
 
 console.log("PASS: battle validation and scheduled tournament ID checks");
 console.log("PASS: provisional standings do not penalize results not imported yet");
@@ -314,6 +354,8 @@ console.log("PASS: teams with one or two Battles remain eligible but do not get 
 console.log("PASS: first-qualifier teams are excluded from the second qualifier");
 console.log("PASS: quarterfinals rank by total official team score, not battle placements");
 console.log("PASS: semifinal cutoff ties are flagged for manual review");
+console.log("PASS: all approved finalists appear before the first Final result is imported");
+console.log("PASS: provisional Final standings track imported Battles and completed days");
 console.log("PASS: final team ranking sums all nine final Battles");
 console.log("PASS: a tie for the Team Champion title shares first place and is flagged for review");
 console.log("PASS: equal individual totals share the same competition rank");
