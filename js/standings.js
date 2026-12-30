@@ -10,8 +10,9 @@ loadUBWCData().then(engine => {
   ];
 
   selector.innerHTML = options.map(stage => `<option value="${escapeHtml(stage.id)}">${escapeHtml(stage.name)}</option>`).join("");
-  // Open the standings page on the currently active knockout stage. Results remain provisional until all three Battles are imported.
-  const defaultStage = options.find(stage => stage.id === "semifinals")?.id || options[0]?.id || "final-overall";
+  // Open directly on the three-day Team Championship total. The approved
+  // finalist roster is seeded, so all ten teams appear before the first result.
+  const defaultStage = options.find(stage => stage.id === "final-overall")?.id || options[0]?.id;
   selector.value = defaultStage;
 
   function render(stageId) {
@@ -27,7 +28,22 @@ loadUBWCData().then(engine => {
     const stageComplete = rows.length > 0 && rows.every(row => row.stageResultsComplete);
     if (stageLiveStatus) {
       if (isFinalOverall) {
-        stageLiveStatus.textContent = "Overall final standings combine all nine Final Battles. Results remain provisional while Final Battles are still being imported.";
+        const finalProgress = engine.finalProgress();
+        if (finalProgress.complete) {
+          stageLiveStatus.textContent =
+            "Final results complete: all " + finalProgress.expectedBattles +
+            " official Battles across all " + finalProgress.expectedDays +
+            " Final days have been imported. This is the completed overall team ranking.";
+        } else if (finalProgress.importedBattles > 0) {
+          stageLiveStatus.textContent =
+            "Provisional overall standings: " + finalProgress.importedBattles +
+            " of " + finalProgress.expectedBattles + " Final Battles imported; " +
+            finalProgress.completedDays + " of " + finalProgress.expectedDays +
+            " full Final days complete. Totals update as official Lichess results are imported; pending Battles are not included yet.";
+        } else {
+          stageLiveStatus.textContent =
+            "The ten qualified finalists are listed below. No official Final results have been imported yet; totals are waiting for the first Battle and positions are not ranked.";
+        }
       } else if (importStatus?.complete) {
         stageLiveStatus.textContent = "Daily results complete: all " + importStatus.expected + " official Battles have been imported. Teams are ranked by their combined official Lichess team score; a missed Battle adds zero points.";
       } else if (importStatus?.imported > 0) {
@@ -46,14 +62,26 @@ loadUBWCData().then(engine => {
     headings[4].textContent = isFinalOverall ? "Total team score" : "Total Lichess score";
     headings[5].textContent = isFinalOverall ? "Progress" : "Current outlook";
 
-    const emptyMessage = stageId === "qualifier-2"
-      ? "Part 1 has been reported complete. Waiting for its official Lichess result to be imported."
-      : "No results imported for this stage yet.";
+    const emptyMessage = isFinalOverall
+      ? "The finalist roster is not available yet. The standings will appear after semifinal qualification is published."
+      : stageId === "qualifier-2"
+        ? "Part 1 has been reported complete. Waiting for its official Lichess result to be imported."
+        : "No results imported for this stage yet.";
+    const explanation = document.querySelector(".outlook-explanation");
+    if (explanation) {
+      explanation.textContent = isFinalOverall
+        ? "The provisional Final ranking adds official Lichess team points from all nine Battles across the three Final days. Each day column shows its current subtotal and how many of that day's three Battles have been imported. Totals update automatically as new finished Battles are imported; the Team Champion is confirmed only when all nine results are available."
+        : "The ranking stays provisional until all three official Battle results for the selected stage have been imported. Teams are ranked only by the sum of their official Lichess team points. A missed Battle adds zero points. Battle placements are displayed for reference only and do not affect qualification or ranking.";
+    }
+
     body.innerHTML = rows.length ? rows.map(row => {
       const detail = isFinalOverall
-        ? Object.entries(row.stages).map(([id, score]) => {
-            const stage = stages.find(item => item.id === id);
-            return `${escapeHtml(stage?.name || id)}: ${Number(score).toLocaleString()}`;
+        ? engine.finalProgress().byDay.map(day => {
+            const score = Number(row.stages[day.stageId] || 0).toLocaleString();
+            const value = day.importedBattles > 0
+              ? `${score} (${day.importedBattles}/${day.expectedBattles})`
+              : "—";
+            return `${escapeHtml(day.name)}: ${value}`;
           }).join("<br>")
         : (row.battlePlacements || row.placements).map(value => value == null ? "—" : value).join(", ");
 
@@ -65,11 +93,17 @@ loadUBWCData().then(engine => {
         if (row.tieForFirst) {
           outlook = "Tie for 1st · review";
           outlookClass = "outlook-review";
+        } else if (!row.hasFinalResults) {
+          outlook = "Awaiting first result";
+          outlookClass = "outlook-neutral";
+        } else if (row.finalResultsComplete && row.battles === 9) {
+          outlook = "Complete";
+          outlookClass = "outlook-on-track";
         } else {
-          outlook = row.battles === 9 ? "Complete" : "In progress";
-          outlookClass = row.battles === 9 ? "outlook-on-track" : "outlook-neutral";
+          outlook = "Provisional";
+          outlookClass = "outlook-neutral";
         }
-        progress = `${row.battles}/9 Battles recorded`;
+        progress = `${row.battles}/9 team results recorded`;
       } else {
         progress = `${row.battles}/${row.expectedBattles} Battles played`;
         if (row.tieAtCutoff) {
@@ -88,7 +122,7 @@ loadUBWCData().then(engine => {
       }
 
       return `<tr class="${row.qualified ? "qualified" : ""}">
-        <td>${row.rank}</td>
+        <td>${row.rank == null ? "—" : row.rank}</td>
         <td>${escapeHtml(row.team)}</td>
         <td>${detail || "—"}</td>
         <td>${row.battles}</td>
