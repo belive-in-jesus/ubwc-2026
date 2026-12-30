@@ -14,6 +14,7 @@ window.createUBWCEngine = () => (() => {
   const players = data.players || [];
   const results = data.results || { battles: [] };
   const tournamentData = data.tournaments || { schedule: [] };
+  const elimination = data.elimination || {};
   const teamMap = Object.fromEntries(teams.map(t => [String(t.id), t]));
   const playerMap = Object.fromEntries(players.map(p => [String(p.id), p]));
   const schedules = tournamentData.schedule || [];
@@ -250,35 +251,105 @@ window.createUBWCEngine = () => (() => {
     });
   }
 
+  function finalProgress() {
+    const finalStages = schedules.filter(stage => /^finals-day-/.test(stage.id));
+    const byDay = finalStages.map(stage => {
+      const parts = stage.parts || [];
+      const importedBattles = parts.filter(part => {
+        const battle = battleById(part.id);
+        return !!battle && getBattleTeamResults(battle).length > 0;
+      }).length;
+      return {
+        stageId: stage.id,
+        name: stage.name,
+        importedBattles,
+        expectedBattles: parts.length,
+        complete: parts.length > 0 && importedBattles === parts.length
+      };
+    });
+    const expectedBattles = byDay.reduce((sum, day) => sum + day.expectedBattles, 0);
+    const importedBattles = byDay.reduce((sum, day) => sum + day.importedBattles, 0);
+    return {
+      importedBattles,
+      expectedBattles,
+      completedDays: byDay.filter(day => day.complete).length,
+      expectedDays: byDay.length,
+      complete: expectedBattles > 0 && importedBattles === expectedBattles &&
+        byDay.every(day => day.complete),
+      byDay
+    };
+  }
+
   function finalTeams() {
-    const finalStages = schedules.filter(s => /^finals-day-/.test(s.id));
+    const finalStages = schedules.filter(stage => /^finals-day-/.test(stage.id));
+    const progress = finalProgress();
+    const approvedFinalists = Array.isArray(elimination.currentTeamIds)
+      ? elimination.currentTeamIds
+      : (elimination.transitions?.semifinals?.qualifiedTeamIds || []);
+    const roster = [...new Set(approvedFinalists.map(id => String(id || "")).filter(Boolean))];
     const aggregate = new Map();
+
+    // Seed all approved finalists so the provisional table is visible before
+    // the first Final result is imported. A zero total is not treated as a tie.
+    for (const teamId of roster) {
+      aggregate.set(teamId, {
+        teamId,
+        team: teamMap[teamId]?.name || teamId,
+        score: 0,
+        battles: 0,
+        stages: {},
+        stageBattleCounts: {}
+      });
+    }
+
     for (const stage of finalStages) {
-      for (const battle of (results.battles || []).filter(b => b.stage === stage.id)) {
+      for (const battle of (results.battles || []).filter(item => item.stage === stage.id)) {
         for (const row of getBattleTeamResults(battle)) {
           if (!aggregate.has(row.teamId)) aggregate.set(row.teamId, {
-            teamId: row.teamId, team: row.team, score: 0, battles: 0, stages: {}
+            teamId: row.teamId,
+            team: row.team,
+            score: 0,
+            battles: 0,
+            stages: {},
+            stageBattleCounts: {}
           });
           const item = aggregate.get(row.teamId);
           item.score += row.score;
           item.battles += 1;
           item.stages[stage.id] = (item.stages[stage.id] || 0) + row.score;
+          item.stageBattleCounts[stage.id] = (item.stageBattleCounts[stage.id] || 0) + 1;
+          if (!item.team || item.team === item.teamId) item.team = row.team;
         }
       }
     }
-    const sorted = [...aggregate.values()].sort((a, b) => b.score - a.score || a.team.localeCompare(b.team));
-    const tiedForFirst = sorted.length > 1 && sorted[0].score === sorted[1].score;
+
+    const sorted = [...aggregate.values()].sort((a, b) =>
+      b.score - a.score || a.team.localeCompare(b.team)
+    );
+    const hasFinalResults = progress.importedBattles > 0;
+    const tiedForFirst = hasFinalResults && sorted.length > 1 &&
+      sorted[0].score > 0 && sorted[0].score === sorted[1].score;
     let rank = 0;
+
     return sorted.map((row, index) => {
-      if (index === 0 || row.score !== sorted[index - 1].score) rank = index + 1;
+      if (!hasFinalResults) {
+        rank = null;
+      } else {
+        if (index === 0 || row.score !== sorted[index - 1].score) rank = index + 1;
+      }
       return {
         ...row,
         rank,
-        tieForFirst: tiedForFirst && row.score === sorted[0].score
+        tieForFirst: tiedForFirst && row.score === sorted[0].score,
+        hasFinalResults,
+        finalResultsComplete: progress.complete,
+        finalBattlesImported: progress.importedBattles,
+        expectedFinalBattles: progress.expectedBattles,
+        finalDaysCompleted: progress.completedDays,
+        expectedFinalDays: progress.expectedDays
       };
     });
   }
-
   function individualTotals() {
     const totals = new Map();
     for (const battle of (results.battles || [])) {
@@ -325,25 +396,27 @@ window.createUBWCEngine = () => (() => {
     validateBattle, saveImportedBattle, battleStatus,
     getBattleTeamResults, getBattlePlayerScores, stageResultStatus,
     teamScoresForBattle: getBattleTeamResults,
-    stageTeams, qualification, finalTeams, individualTotals
+    stageTeams, qualification, finalTeams, finalProgress, individualTotals
   };
 })();
 window.UBWCEngine = window.createUBWCEngine();
 
 window.loadUBWCData = async function() {
-  const [config, teams, players, results, tournaments] = await Promise.all([
+  const [config, teams, players, results, tournaments, elimination] = await Promise.all([
     fetch("./data/config.json", { cache: "no-store" }).then(r => r.json()),
     fetch("./data/teams.json", { cache: "no-store" }).then(r => r.json()),
     fetch("./data/players.json", { cache: "no-store" }).then(r => r.json()),
     fetch("./data/results.json", { cache: "no-store" }).then(r => r.json()),
-    fetch("./data/tournaments.json", { cache: "no-store" }).then(r => r.json())
+    fetch("./data/tournaments.json", { cache: "no-store" }).then(r => r.json()),
+    fetch("./data/elimination.json", { cache: "no-store" }).then(r => r.json())
   ]);
   window.UBWC_CONFIG = config;
   window.UBWC_DATA = {
     teams: teams.teams || [],
     players: players.players || [],
     results: results || { battles: [] },
-    tournaments
+    tournaments,
+    elimination
   };
   // Rebuild the engine after data loading so it closes over the loaded data,
   // not the empty placeholders present when this script first executed.
