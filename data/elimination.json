@@ -1925,6 +1925,17 @@
         "zkuJ0MHw"
       ],
       "resultsFingerprint": "6cf05efbfe6a835475a19fd57b9a75696012298b2038305754071c7ef6e9f059"
+    },
+    {
+      "type": "semifinal-results-refresh-requested",
+      "at": "2026-12-30T18:44:00.000Z",
+      "sourceStage": "semifinals",
+      "tournamentIds": [
+        "RRBTT7eI",
+        "k7JlEBQi",
+        "jud0icfm"
+      ],
+      "reason": "All three official semifinal Battles were imported after the previous elimination run."
     }
   ],
   "rosterExpansionRequest": {
