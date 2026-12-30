@@ -1936,6 +1936,17 @@
         "jud0icfm"
       ],
       "reason": "All three official semifinal Battles were imported after the previous elimination run."
+    },
+    {
+      "type": "semifinal-elimination-audit-retry",
+      "at": "2026-12-30T18:46:00.000Z",
+      "sourceStage": "semifinals",
+      "tournamentIds": [
+        "RRBTT7eI",
+        "k7JlEBQi",
+        "jud0icfm"
+      ],
+      "reason": "All nine final rosters were updated and verified in the prior run; its audit-state push was rejected after main advanced concurrently. Re-run to persist the transition."
     }
   ],
   "rosterExpansionRequest": {
