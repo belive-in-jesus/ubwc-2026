@@ -14058,6 +14058,2424 @@
           "score": 0
         }
       ]
+    },
+    {
+      "id": "RRBTT7eI",
+      "stage": "semifinals",
+      "teamResults": [
+        {
+          "teamId": "darkonteams",
+          "teamName": "darkonteams",
+          "placement": 1,
+          "score": 1859
+        },
+        {
+          "teamId": "sampiyonlarn-kulubu",
+          "teamName": "sampiyonlarn-kulubu",
+          "placement": 2,
+          "score": 667
+        },
+        {
+          "teamId": "thejagdtiger--friends_new",
+          "teamName": "thejagdtiger--friends_new",
+          "placement": 3,
+          "score": 522
+        },
+        {
+          "teamId": "bongclouds-believers",
+          "teamName": "bongclouds-believers",
+          "placement": 4,
+          "score": 403
+        },
+        {
+          "teamId": "the-house-discord-server",
+          "teamName": "the-house-discord-server",
+          "placement": 5,
+          "score": 347
+        },
+        {
+          "teamId": "itachi-n-friends",
+          "teamName": "itachi-n-friends",
+          "placement": 6,
+          "score": 271
+        },
+        {
+          "teamId": "darkonswiss-dos",
+          "teamName": "darkonswiss-dos",
+          "placement": 7,
+          "score": 200
+        },
+        {
+          "teamId": "2k-zerk-only",
+          "teamName": "2k-zerk-only",
+          "placement": 8,
+          "score": 155
+        },
+        {
+          "teamId": "masterpiece-chess-club",
+          "teamName": "masterpiece-chess-club",
+          "placement": 9,
+          "score": 141
+        },
+        {
+          "teamId": "tonga_familie",
+          "teamName": "tonga_familie",
+          "placement": 10,
+          "score": 107
+        },
+        {
+          "teamId": "ashamstvm",
+          "teamName": "ashamstvm",
+          "placement": 11,
+          "score": 102
+        },
+        {
+          "teamId": "alex_denev-and-chessfriends",
+          "teamName": "alex_denev-and-chessfriends",
+          "placement": 12,
+          "score": 96
+        },
+        {
+          "teamId": "i-detest-pawns-and-friends",
+          "teamName": "i-detest-pawns-and-friends",
+          "placement": 13,
+          "score": 91
+        },
+        {
+          "teamId": "invictus-elite",
+          "teamName": "invictus-elite",
+          "placement": 14,
+          "score": 26
+        },
+        {
+          "teamId": "yH2nGvhZ",
+          "teamName": "yH2nGvhZ",
+          "placement": 15,
+          "score": 0
+        }
+      ],
+      "scores": [
+        {
+          "account": "Iamkblagger",
+          "name": "Iamkblagger",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 369
+        },
+        {
+          "account": "AndiPeak",
+          "name": "AndiPeak",
+          "teamId": "darkonteams",
+          "score": 333
+        },
+        {
+          "account": "DarkOnCrack",
+          "name": "DarkOnCrack",
+          "teamId": "darkonteams",
+          "score": 322
+        },
+        {
+          "account": "zanycolourfulwindow",
+          "name": "zanycolourfulwindow",
+          "teamId": "darkonteams",
+          "score": 253
+        },
+        {
+          "account": "FatalicBlitz",
+          "name": "FatalicBlitz",
+          "teamId": "darkonteams",
+          "score": 178
+        },
+        {
+          "account": "BabyMagnus_BOSS_2016",
+          "name": "BabyMagnus_BOSS_2016",
+          "teamId": "darkonteams",
+          "score": 168
+        },
+        {
+          "account": "Nikitosik1708",
+          "name": "Nikitosik1708",
+          "teamId": "2k-zerk-only",
+          "score": 152
+        },
+        {
+          "account": "XaleZ",
+          "name": "XaleZ",
+          "teamId": "darkonswiss-dos",
+          "score": 144
+        },
+        {
+          "account": "Chess_Master_1985",
+          "name": "Chess_Master_1985",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 116
+        },
+        {
+          "account": "chessisgood72",
+          "name": "chessisgood72",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 107
+        },
+        {
+          "account": "king_of_zerk",
+          "name": "king_of_zerk",
+          "teamId": "darkonteams",
+          "score": 103
+        },
+        {
+          "account": "Legend316972",
+          "name": "Legend316972",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 95
+        },
+        {
+          "account": "I-adore-pawns",
+          "name": "I-adore-pawns",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 91
+        },
+        {
+          "account": "ItsmeNiranjan1",
+          "name": "ItsmeNiranjan1",
+          "teamId": "itachi-n-friends",
+          "score": 89
+        },
+        {
+          "account": "NURALIII",
+          "name": "NURALIII",
+          "teamId": "darkonteams",
+          "score": 81
+        },
+        {
+          "account": "annassymi",
+          "name": "annassymi",
+          "teamId": "bongclouds-believers",
+          "score": 80
+        },
+        {
+          "account": "YakovlevRuslan",
+          "name": "YakovlevRuslan",
+          "teamId": "darkonteams",
+          "score": 74
+        },
+        {
+          "account": "pknm",
+          "name": "pknm",
+          "teamId": "the-house-discord-server",
+          "score": 74
+        },
+        {
+          "account": "zooz-zerk100",
+          "name": "zooz-zerk100",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 73
+        },
+        {
+          "account": "useless_kid",
+          "name": "useless_kid",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 72
+        },
+        {
+          "account": "alex_denev",
+          "name": "alex_denev",
+          "teamId": "alex_denev-and-chessfriends",
+          "score": 72
+        },
+        {
+          "account": "THIS-USERNAME-IS-GOD",
+          "name": "THIS-USERNAME-IS-GOD",
+          "teamId": "masterpiece-chess-club",
+          "score": 70
+        },
+        {
+          "account": "TheFinnisher",
+          "name": "TheFinnisher",
+          "teamId": "the-house-discord-server",
+          "score": 68
+        },
+        {
+          "account": "SchachBasti",
+          "name": "SchachBasti",
+          "teamId": "tonga_familie",
+          "score": 61
+        },
+        {
+          "account": "Arashz1994",
+          "name": "Arashz1994",
+          "teamId": "itachi-n-friends",
+          "score": 61
+        },
+        {
+          "account": "unknown_0710",
+          "name": "unknown_0710",
+          "teamId": "bongclouds-believers",
+          "score": 60
+        },
+        {
+          "account": "kingofchessa",
+          "name": "kingofchessa",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 60
+        },
+        {
+          "account": "An-IQ-Too-High",
+          "name": "An-IQ-Too-High",
+          "teamId": "masterpiece-chess-club",
+          "score": 59
+        },
+        {
+          "account": "TimoBjornson",
+          "name": "TimoBjornson",
+          "teamId": "darkonteams",
+          "score": 58
+        },
+        {
+          "account": "elena200408",
+          "name": "elena200408",
+          "teamId": "darkonswiss-dos",
+          "score": 56
+        },
+        {
+          "account": "checknight1",
+          "name": "checknight1",
+          "teamId": "darkonteams",
+          "score": 55
+        },
+        {
+          "account": "Miwaa_i",
+          "name": "Miwaa_i",
+          "teamId": "darkonteams",
+          "score": 54
+        },
+        {
+          "account": "Fele007",
+          "name": "Fele007",
+          "teamId": "itachi-n-friends",
+          "score": 52
+        },
+        {
+          "account": "Oktostartchess",
+          "name": "Oktostartchess",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 51
+        },
+        {
+          "account": "Nathanael01",
+          "name": "Nathanael01",
+          "teamId": "itachi-n-friends",
+          "score": 50
+        },
+        {
+          "account": "IvanSergeevich2012",
+          "name": "IvanSergeevich2012",
+          "teamId": "darkonteams",
+          "score": 49
+        },
+        {
+          "account": "zooz-Zerk",
+          "name": "zooz-Zerk",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 48
+        },
+        {
+          "account": "F1sher_0N_T0P",
+          "name": "F1sher_0N_T0P",
+          "teamId": "ashamstvm",
+          "score": 47
+        },
+        {
+          "account": "JAKSON_0635",
+          "name": "JAKSON_0635",
+          "teamId": "bongclouds-believers",
+          "score": 47
+        },
+        {
+          "account": "jONAdI",
+          "name": "jONAdI",
+          "teamId": "tonga_familie",
+          "score": 46
+        },
+        {
+          "account": "affections",
+          "name": "affections",
+          "teamId": "darkonteams",
+          "score": 46
+        },
+        {
+          "account": "TheLittleLegend",
+          "name": "TheLittleLegend",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 45
+        },
+        {
+          "account": "Aladdin_33",
+          "name": "Aladdin_33",
+          "teamId": "darkonteams",
+          "score": 43
+        },
+        {
+          "account": "KantIllya",
+          "name": "KantIllya",
+          "teamId": "darkonteams",
+          "score": 42
+        },
+        {
+          "account": "magicman_12",
+          "name": "magicman_12",
+          "teamId": "darkonteams",
+          "score": 41
+        },
+        {
+          "account": "EricCantona37",
+          "name": "EricCantona37",
+          "teamId": "bongclouds-believers",
+          "score": 40
+        },
+        {
+          "account": "HALLOWASSUP",
+          "name": "HALLOWASSUP",
+          "teamId": "bongclouds-believers",
+          "score": 40
+        },
+        {
+          "account": "DMC_Nevidu2",
+          "name": "DMC_Nevidu2",
+          "teamId": "darkonteams",
+          "score": 36
+        },
+        {
+          "account": "Mikuso-KB",
+          "name": "Mikuso-KB",
+          "teamId": "darkonteams",
+          "score": 33
+        },
+        {
+          "account": "Muqri2009",
+          "name": "Muqri2009",
+          "teamId": "bongclouds-believers",
+          "score": 33
+        },
+        {
+          "account": "Chess_prodigy_1234",
+          "name": "Chess_prodigy_1234",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 31
+        },
+        {
+          "account": "sigamguy8",
+          "name": "sigamguy8",
+          "teamId": "the-house-discord-server",
+          "score": 30
+        },
+        {
+          "account": "eicyuu1_1",
+          "name": "eicyuu1_1",
+          "teamId": "the-house-discord-server",
+          "score": 28
+        },
+        {
+          "account": "CRGCAChessDhrupad",
+          "name": "CRGCAChessDhrupad",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 27
+        },
+        {
+          "account": "variantsmainly",
+          "name": "variantsmainly",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 26
+        },
+        {
+          "account": "JavokhirSindarovWC",
+          "name": "JavokhirSindarovWC",
+          "teamId": "bongclouds-believers",
+          "score": 26
+        },
+        {
+          "account": "jet88",
+          "name": "jet88",
+          "teamId": "alex_denev-and-chessfriends",
+          "score": 24
+        },
+        {
+          "account": "Dark_Oracle_off",
+          "name": "Dark_Oracle_off",
+          "teamId": "the-house-discord-server",
+          "score": 22
+        },
+        {
+          "account": "Mango123456789",
+          "name": "Mango123456789",
+          "teamId": "bongclouds-believers",
+          "score": 22
+        },
+        {
+          "account": "Plaskad",
+          "name": "Plaskad",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 21
+        },
+        {
+          "account": "TzurGavra",
+          "name": "TzurGavra",
+          "teamId": "the-house-discord-server",
+          "score": 20
+        },
+        {
+          "account": "elmundofuero",
+          "name": "elmundofuero",
+          "teamId": "darkonteams",
+          "score": 20
+        },
+        {
+          "account": "danny_danny",
+          "name": "danny_danny",
+          "teamId": "darkonteams",
+          "score": 20
+        },
+        {
+          "account": "kotlcfp",
+          "name": "kotlcfp",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 19
+        },
+        {
+          "account": "MoonDrift",
+          "name": "MoonDrift",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 19
+        },
+        {
+          "account": "ashamstvm",
+          "name": "ashamstvm",
+          "teamId": "ashamstvm",
+          "score": 18
+        },
+        {
+          "account": "Adityanarayan2",
+          "name": "Adityanarayan2",
+          "teamId": "the-house-discord-server",
+          "score": 18
+        },
+        {
+          "account": "skyblue5",
+          "name": "skyblue5",
+          "teamId": "invictus-elite",
+          "score": 16
+        },
+        {
+          "account": "Artem_Yarov",
+          "name": "Artem_Yarov",
+          "teamId": "darkonteams",
+          "score": 16
+        },
+        {
+          "account": "HarutyunHov",
+          "name": "HarutyunHov",
+          "teamId": "the-house-discord-server",
+          "score": 16
+        },
+        {
+          "account": "Dhaksh_67",
+          "name": "Dhaksh_67",
+          "teamId": "the-house-discord-server",
+          "score": 15
+        },
+        {
+          "account": "DmytroPozharskyi",
+          "name": "DmytroPozharskyi",
+          "teamId": "the-house-discord-server",
+          "score": 15
+        },
+        {
+          "account": "Ashvashan",
+          "name": "Ashvashan",
+          "teamId": "itachi-n-friends",
+          "score": 14
+        },
+        {
+          "account": "TheOnlyChessSasha",
+          "name": "TheOnlyChessSasha",
+          "teamId": "darkonteams",
+          "score": 13
+        },
+        {
+          "account": "Jiranhikaru",
+          "name": "Jiranhikaru",
+          "teamId": "bongclouds-believers",
+          "score": 12
+        },
+        {
+          "account": "JL_Wong",
+          "name": "JL_Wong",
+          "teamId": "bongclouds-believers",
+          "score": 12
+        },
+        {
+          "account": "Veryhappy48",
+          "name": "Veryhappy48",
+          "teamId": "the-house-discord-server",
+          "score": 12
+        },
+        {
+          "account": "MourNINStar",
+          "name": "MourNINStar",
+          "teamId": "ashamstvm",
+          "score": 12
+        },
+        {
+          "account": "pompitarelojerita",
+          "name": "pompitarelojerita",
+          "teamId": "the-house-discord-server",
+          "score": 11
+        },
+        {
+          "account": "SilverUnicorn2014",
+          "name": "SilverUnicorn2014",
+          "teamId": "ashamstvm",
+          "score": 11
+        },
+        {
+          "account": "Devanshjain22",
+          "name": "Devanshjain22",
+          "teamId": "darkonteams",
+          "score": 11
+        },
+        {
+          "account": "Vlad20904",
+          "name": "Vlad20904",
+          "teamId": "invictus-elite",
+          "score": 10
+        },
+        {
+          "account": "Alexander28013",
+          "name": "Alexander28013",
+          "teamId": "darkonteams",
+          "score": 10
+        },
+        {
+          "account": "Seko50",
+          "name": "Seko50",
+          "teamId": "the-house-discord-server",
+          "score": 10
+        },
+        {
+          "account": "Arkhipmx",
+          "name": "Arkhipmx",
+          "teamId": "darkonteams",
+          "score": 10
+        },
+        {
+          "account": "Riyan_111",
+          "name": "Riyan_111",
+          "teamId": "darkonteams",
+          "score": 10
+        },
+        {
+          "account": "ChiniOpening2",
+          "name": "ChiniOpening2",
+          "teamId": "bongclouds-believers",
+          "score": 9
+        },
+        {
+          "account": "IamfromIndia25",
+          "name": "IamfromIndia25",
+          "teamId": "masterpiece-chess-club",
+          "score": 9
+        },
+        {
+          "account": "AantarikSaha",
+          "name": "AantarikSaha",
+          "teamId": "darkonteams",
+          "score": 8
+        },
+        {
+          "account": "ISHANDILEESH",
+          "name": "ISHANDILEESH",
+          "teamId": "ashamstvm",
+          "score": 8
+        },
+        {
+          "account": "Zerk_Account373",
+          "name": "Zerk_Account373",
+          "teamId": "bongclouds-believers",
+          "score": 7
+        },
+        {
+          "account": "Tipchess",
+          "name": "Tipchess",
+          "teamId": "darkonteams",
+          "score": 7
+        },
+        {
+          "account": "Ayanhota",
+          "name": "Ayanhota",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 6
+        },
+        {
+          "account": "CaturraggamX19",
+          "name": "CaturraggamX19",
+          "teamId": "ashamstvm",
+          "score": 6
+        },
+        {
+          "account": "SaMaR0407",
+          "name": "SaMaR0407",
+          "teamId": "darkonteams",
+          "score": 6
+        },
+        {
+          "account": "Brandom2016",
+          "name": "Brandom2016",
+          "teamId": "darkonteams",
+          "score": 6
+        },
+        {
+          "account": "unknown_1609",
+          "name": "unknown_1609",
+          "teamId": "bongclouds-believers",
+          "score": 6
+        },
+        {
+          "account": "schachzerker_4",
+          "name": "schachzerker_4",
+          "teamId": "bongclouds-believers",
+          "score": 5
+        },
+        {
+          "account": "Mr_Board_Master",
+          "name": "Mr_Board_Master",
+          "teamId": "darkonteams",
+          "score": 5
+        },
+        {
+          "account": "ChessFlyingStar123",
+          "name": "ChessFlyingStar123",
+          "teamId": "the-house-discord-server",
+          "score": 4
+        },
+        {
+          "account": "Lorenzo123455",
+          "name": "Lorenzo123455",
+          "teamId": "the-house-discord-server",
+          "score": 4
+        },
+        {
+          "account": "superlightning",
+          "name": "superlightning",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 4
+        },
+        {
+          "account": "Tournament-Warrior",
+          "name": "Tournament-Warrior",
+          "teamId": "darkonteams",
+          "score": 4
+        },
+        {
+          "account": "dcwaha",
+          "name": "dcwaha",
+          "teamId": "bongclouds-believers",
+          "score": 4
+        },
+        {
+          "account": "Engin_Ali",
+          "name": "Engin_Ali",
+          "teamId": "the-house-discord-server",
+          "score": 3
+        },
+        {
+          "account": "Carokannlover1",
+          "name": "Carokannlover1",
+          "teamId": "darkonteams",
+          "score": 3
+        },
+        {
+          "account": "ozgun10",
+          "name": "ozgun10",
+          "teamId": "masterpiece-chess-club",
+          "score": 3
+        },
+        {
+          "account": "BVB_0994",
+          "name": "BVB_0994",
+          "teamId": "2k-zerk-only",
+          "score": 3
+        },
+        {
+          "account": "Aaryansh67",
+          "name": "Aaryansh67",
+          "teamId": "itachi-n-friends",
+          "score": 3
+        },
+        {
+          "account": "sumanscience",
+          "name": "sumanscience",
+          "teamId": "the-house-discord-server",
+          "score": 3
+        },
+        {
+          "account": "zerker_maniak",
+          "name": "zerker_maniak",
+          "teamId": "darkonteams",
+          "score": 3
+        },
+        {
+          "account": "markmus17",
+          "name": "markmus17",
+          "teamId": "darkonteams",
+          "score": 3
+        },
+        {
+          "account": "GorkemOrdu",
+          "name": "GorkemOrdu",
+          "teamId": "darkonteams",
+          "score": 2
+        },
+        {
+          "account": "BerserkMode1",
+          "name": "BerserkMode1",
+          "teamId": "darkonteams",
+          "score": 2
+        },
+        {
+          "account": "AronKhan7860",
+          "name": "AronKhan7860",
+          "teamId": "darkonteams",
+          "score": 2
+        },
+        {
+          "account": "SarvanshA",
+          "name": "SarvanshA",
+          "teamId": "darkonteams",
+          "score": 2
+        },
+        {
+          "account": "RaviShankar66",
+          "name": "RaviShankar66",
+          "teamId": "the-house-discord-server",
+          "score": 2
+        },
+        {
+          "account": "vi_haa_20",
+          "name": "vi_haa_20",
+          "teamId": "itachi-n-friends",
+          "score": 2
+        },
+        {
+          "account": "VariantsMain",
+          "name": "VariantsMain",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "HyperGgs",
+          "name": "HyperGgs",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "I-detest-pawns",
+          "name": "I-detest-pawns",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 0
+        },
+        {
+          "account": "Cupidust123",
+          "name": "Cupidust123",
+          "teamId": "itachi-n-friends",
+          "score": 0
+        },
+        {
+          "account": "sling16",
+          "name": "sling16",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "arangupta12",
+          "name": "arangupta12",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 0
+        },
+        {
+          "account": "Agamveer_007",
+          "name": "Agamveer_007",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 0
+        },
+        {
+          "account": "L1vely_Shadow10",
+          "name": "L1vely_Shadow10",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 0
+        },
+        {
+          "account": "sChAcH4",
+          "name": "sChAcH4",
+          "teamId": "bongclouds-believers",
+          "score": 0
+        },
+        {
+          "account": "khadis2016",
+          "name": "khadis2016",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "David13S",
+          "name": "David13S",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "Feb1900",
+          "name": "Feb1900",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 0
+        },
+        {
+          "account": "victory55_55",
+          "name": "victory55_55",
+          "teamId": "ashamstvm",
+          "score": 0
+        },
+        {
+          "account": "IAM_aLIEN",
+          "name": "IAM_aLIEN",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "FootyAddict",
+          "name": "FootyAddict",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 0
+        },
+        {
+          "account": "haziq67",
+          "name": "haziq67",
+          "teamId": "bongclouds-believers",
+          "score": 0
+        },
+        {
+          "account": "Loki2026-Doomsday",
+          "name": "Loki2026-Doomsday",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "ChampAj100",
+          "name": "ChampAj100",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "Tjoma2014",
+          "name": "Tjoma2014",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "gzmy666",
+          "name": "gzmy666",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "Voron111",
+          "name": "Voron111",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "reyhane002",
+          "name": "reyhane002",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "MateWolf",
+          "name": "MateWolf",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "ThEJaGdTIGeR",
+          "name": "ThEJaGdTIGeR",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 0
+        },
+        {
+          "account": "qrcodecchege",
+          "name": "qrcodecchege",
+          "teamId": "bongclouds-believers",
+          "score": 0
+        },
+        {
+          "account": "AFEEZFX",
+          "name": "AFEEZFX",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "scaccomatto222",
+          "name": "scaccomatto222",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "EzzMateen",
+          "name": "EzzMateen",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 0
+        },
+        {
+          "account": "Montagemrugadafunk6",
+          "name": "Montagemrugadafunk6",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "NIDEESHREDDY",
+          "name": "NIDEESHREDDY",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "id": "k7JlEBQi",
+      "stage": "semifinals",
+      "teamResults": [
+        {
+          "teamId": "darkonteams",
+          "teamName": "darkonteams",
+          "placement": 1,
+          "score": 890
+        },
+        {
+          "teamId": "thejagdtiger--friends_new",
+          "teamName": "thejagdtiger--friends_new",
+          "placement": 2,
+          "score": 734
+        },
+        {
+          "teamId": "the-house-discord-server",
+          "teamName": "the-house-discord-server",
+          "placement": 3,
+          "score": 500
+        },
+        {
+          "teamId": "itachi-n-friends",
+          "teamName": "itachi-n-friends",
+          "placement": 4,
+          "score": 301
+        },
+        {
+          "teamId": "sampiyonlarn-kulubu",
+          "teamName": "sampiyonlarn-kulubu",
+          "placement": 5,
+          "score": 279
+        },
+        {
+          "teamId": "masterpiece-chess-club",
+          "teamName": "masterpiece-chess-club",
+          "placement": 6,
+          "score": 262
+        },
+        {
+          "teamId": "tonga_familie",
+          "teamName": "tonga_familie",
+          "placement": 7,
+          "score": 204
+        },
+        {
+          "teamId": "bongclouds-believers",
+          "teamName": "bongclouds-believers",
+          "placement": 8,
+          "score": 187
+        },
+        {
+          "teamId": "i-detest-pawns-and-friends",
+          "teamName": "i-detest-pawns-and-friends",
+          "placement": 9,
+          "score": 185
+        },
+        {
+          "teamId": "ashamstvm",
+          "teamName": "ashamstvm",
+          "placement": 10,
+          "score": 178
+        },
+        {
+          "teamId": "invictus-elite",
+          "teamName": "invictus-elite",
+          "placement": 11,
+          "score": 144
+        },
+        {
+          "teamId": "alex_denev-and-chessfriends",
+          "teamName": "alex_denev-and-chessfriends",
+          "placement": 12,
+          "score": 106
+        },
+        {
+          "teamId": "2k-zerk-only",
+          "teamName": "2k-zerk-only",
+          "placement": 13,
+          "score": 54
+        },
+        {
+          "teamId": "yH2nGvhZ",
+          "teamName": "yH2nGvhZ",
+          "placement": 14,
+          "score": 37
+        },
+        {
+          "teamId": "darkonswiss-dos",
+          "teamName": "darkonswiss-dos",
+          "placement": 15,
+          "score": 0
+        }
+      ],
+      "scores": [
+        {
+          "account": "AndiPeak",
+          "name": "AndiPeak",
+          "teamId": "darkonteams",
+          "score": 435
+        },
+        {
+          "account": "Chess_Master_1985",
+          "name": "Chess_Master_1985",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 247
+        },
+        {
+          "account": "Chess_player_12134",
+          "name": "Chess_player_12134",
+          "teamId": "the-house-discord-server",
+          "score": 143
+        },
+        {
+          "account": "ozgun10",
+          "name": "ozgun10",
+          "teamId": "masterpiece-chess-club",
+          "score": 129
+        },
+        {
+          "account": "SchachBasti",
+          "name": "SchachBasti",
+          "teamId": "tonga_familie",
+          "score": 108
+        },
+        {
+          "account": "jONAdI",
+          "name": "jONAdI",
+          "teamId": "tonga_familie",
+          "score": 96
+        },
+        {
+          "account": "jmjbless",
+          "name": "jmjbless",
+          "teamId": "itachi-n-friends",
+          "score": 96
+        },
+        {
+          "account": "BabyMagnus_BOSS_2016",
+          "name": "BabyMagnus_BOSS_2016",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 94
+        },
+        {
+          "account": "kwiwi_II",
+          "name": "kwiwi_II",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 92
+        },
+        {
+          "account": "chessisgood72",
+          "name": "chessisgood72",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 88
+        },
+        {
+          "account": "marcodeieso",
+          "name": "marcodeieso",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 87
+        },
+        {
+          "account": "EricCantona37",
+          "name": "EricCantona37",
+          "teamId": "bongclouds-believers",
+          "score": 86
+        },
+        {
+          "account": "Mataberk",
+          "name": "Mataberk",
+          "teamId": "masterpiece-chess-club",
+          "score": 78
+        },
+        {
+          "account": "KantIllya",
+          "name": "KantIllya",
+          "teamId": "darkonteams",
+          "score": 75
+        },
+        {
+          "account": "kotlcfp",
+          "name": "kotlcfp",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 75
+        },
+        {
+          "account": "TzurGavra",
+          "name": "TzurGavra",
+          "teamId": "the-house-discord-server",
+          "score": 74
+        },
+        {
+          "account": "KantLuka",
+          "name": "KantLuka",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 74
+        },
+        {
+          "account": "I-adore-pawns",
+          "name": "I-adore-pawns",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 70
+        },
+        {
+          "account": "Legend316972",
+          "name": "Legend316972",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 66
+        },
+        {
+          "account": "king_of_zerk",
+          "name": "king_of_zerk",
+          "teamId": "darkonteams",
+          "score": 64
+        },
+        {
+          "account": "EmanuelLasker2027",
+          "name": "EmanuelLasker2027",
+          "teamId": "invictus-elite",
+          "score": 62
+        },
+        {
+          "account": "affections",
+          "name": "affections",
+          "teamId": "darkonteams",
+          "score": 62
+        },
+        {
+          "account": "jet88",
+          "name": "jet88",
+          "teamId": "alex_denev-and-chessfriends",
+          "score": 61
+        },
+        {
+          "account": "Siddhu_CCS",
+          "name": "Siddhu_CCS",
+          "teamId": "darkonteams",
+          "score": 57
+        },
+        {
+          "account": "Nikitosik1708",
+          "name": "Nikitosik1708",
+          "teamId": "2k-zerk-only",
+          "score": 54
+        },
+        {
+          "account": "tacticaltornado2209",
+          "name": "tacticaltornado2209",
+          "teamId": "itachi-n-friends",
+          "score": 52
+        },
+        {
+          "account": "kingofchessa",
+          "name": "kingofchessa",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 50
+        },
+        {
+          "account": "BishopStrategist",
+          "name": "BishopStrategist",
+          "teamId": "itachi-n-friends",
+          "score": 49
+        },
+        {
+          "account": "JsCrossPC",
+          "name": "JsCrossPC",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 47
+        },
+        {
+          "account": "Miwaa_i",
+          "name": "Miwaa_i",
+          "teamId": "darkonteams",
+          "score": 47
+        },
+        {
+          "account": "Dark_Oracle_off",
+          "name": "Dark_Oracle_off",
+          "teamId": "the-house-discord-server",
+          "score": 47
+        },
+        {
+          "account": "Desandu123",
+          "name": "Desandu123",
+          "teamId": "the-house-discord-server",
+          "score": 46
+        },
+        {
+          "account": "Nathanael01",
+          "name": "Nathanael01",
+          "teamId": "itachi-n-friends",
+          "score": 45
+        },
+        {
+          "account": "TheLittleLegend",
+          "name": "TheLittleLegend",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 45
+        },
+        {
+          "account": "alex_denev",
+          "name": "alex_denev",
+          "teamId": "alex_denev-and-chessfriends",
+          "score": 45
+        },
+        {
+          "account": "YouJustLostToMe",
+          "name": "YouJustLostToMe",
+          "teamId": "bongclouds-believers",
+          "score": 44
+        },
+        {
+          "account": "SilverUnicorn2014",
+          "name": "SilverUnicorn2014",
+          "teamId": "ashamstvm",
+          "score": 44
+        },
+        {
+          "account": "bibizara",
+          "name": "bibizara",
+          "teamId": "invictus-elite",
+          "score": 42
+        },
+        {
+          "account": "Dxrk_on_zerkk",
+          "name": "Dxrk_on_zerkk",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 40
+        },
+        {
+          "account": "Legendary_11",
+          "name": "Legendary_11",
+          "teamId": "invictus-elite",
+          "score": 40
+        },
+        {
+          "account": "Berserker_bobra",
+          "name": "Berserker_bobra",
+          "teamId": "yH2nGvhZ",
+          "score": 37
+        },
+        {
+          "account": "Scion_Kin",
+          "name": "Scion_Kin",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 37
+        },
+        {
+          "account": "Pirata1986",
+          "name": "Pirata1986",
+          "teamId": "the-house-discord-server",
+          "score": 36
+        },
+        {
+          "account": "MaksGreat2019",
+          "name": "MaksGreat2019",
+          "teamId": "ashamstvm",
+          "score": 35
+        },
+        {
+          "account": "NewZerkKidManiac2016",
+          "name": "NewZerkKidManiac2016",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 30
+        },
+        {
+          "account": "ashamstvm",
+          "name": "ashamstvm",
+          "teamId": "ashamstvm",
+          "score": 30
+        },
+        {
+          "account": "MourNINStar",
+          "name": "MourNINStar",
+          "teamId": "ashamstvm",
+          "score": 30
+        },
+        {
+          "account": "TheFinnisher",
+          "name": "TheFinnisher",
+          "teamId": "the-house-discord-server",
+          "score": 28
+        },
+        {
+          "account": "ItsmeNiranjan1",
+          "name": "ItsmeNiranjan1",
+          "teamId": "masterpiece-chess-club",
+          "score": 28
+        },
+        {
+          "account": "juani30",
+          "name": "juani30",
+          "teamId": "darkonteams",
+          "score": 28
+        },
+        {
+          "account": "sumanscience",
+          "name": "sumanscience",
+          "teamId": "the-house-discord-server",
+          "score": 27
+        },
+        {
+          "account": "annassymi",
+          "name": "annassymi",
+          "teamId": "bongclouds-believers",
+          "score": 26
+        },
+        {
+          "account": "arangupta12",
+          "name": "arangupta12",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 24
+        },
+        {
+          "account": "I-detest-pawns",
+          "name": "I-detest-pawns",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 23
+        },
+        {
+          "account": "Inampudi",
+          "name": "Inampudi",
+          "teamId": "ashamstvm",
+          "score": 23
+        },
+        {
+          "account": "yildizhayrettin35",
+          "name": "yildizhayrettin35",
+          "teamId": "the-house-discord-server",
+          "score": 22
+        },
+        {
+          "account": "Ultra_Player001",
+          "name": "Ultra_Player001",
+          "teamId": "the-house-discord-server",
+          "score": 21
+        },
+        {
+          "account": "ashvashakti",
+          "name": "ashvashakti",
+          "teamId": "itachi-n-friends",
+          "score": 21
+        },
+        {
+          "account": "JL_Wong",
+          "name": "JL_Wong",
+          "teamId": "bongclouds-believers",
+          "score": 20
+        },
+        {
+          "account": "IlovetheReti",
+          "name": "IlovetheReti",
+          "teamId": "the-house-discord-server",
+          "score": 20
+        },
+        {
+          "account": "Platon_Stupin",
+          "name": "Platon_Stupin",
+          "teamId": "darkonteams",
+          "score": 20
+        },
+        {
+          "account": "Aladdin_33",
+          "name": "Aladdin_33",
+          "teamId": "darkonteams",
+          "score": 19
+        },
+        {
+          "account": "reyhane002",
+          "name": "reyhane002",
+          "teamId": "darkonteams",
+          "score": 19
+        },
+        {
+          "account": "checkmate_best",
+          "name": "checkmate_best",
+          "teamId": "masterpiece-chess-club",
+          "score": 18
+        },
+        {
+          "account": "AayushmanAthithan",
+          "name": "AayushmanAthithan",
+          "teamId": "itachi-n-friends",
+          "score": 15
+        },
+        {
+          "account": "tdbangz",
+          "name": "tdbangz",
+          "teamId": "darkonteams",
+          "score": 14
+        },
+        {
+          "account": "Maahir050505",
+          "name": "Maahir050505",
+          "teamId": "darkonteams",
+          "score": 14
+        },
+        {
+          "account": "White_Tiger_1",
+          "name": "White_Tiger_1",
+          "teamId": "darkonteams",
+          "score": 12
+        },
+        {
+          "account": "elmundofuero",
+          "name": "elmundofuero",
+          "teamId": "darkonteams",
+          "score": 12
+        },
+        {
+          "account": "HarutyunHov",
+          "name": "HarutyunHov",
+          "teamId": "darkonteams",
+          "score": 12
+        },
+        {
+          "account": "CaturraggamX19",
+          "name": "CaturraggamX19",
+          "teamId": "ashamstvm",
+          "score": 11
+        },
+        {
+          "account": "Tharun_20",
+          "name": "Tharun_20",
+          "teamId": "bongclouds-believers",
+          "score": 11
+        },
+        {
+          "account": "SaMaR0407",
+          "name": "SaMaR0407",
+          "teamId": "darkonteams",
+          "score": 10
+        },
+        {
+          "account": "lichinut",
+          "name": "lichinut",
+          "teamId": "darkonteams",
+          "score": 10
+        },
+        {
+          "account": "Mohammad_mahrad",
+          "name": "Mohammad_mahrad",
+          "teamId": "darkonteams",
+          "score": 10
+        },
+        {
+          "account": "Adityanarayan2",
+          "name": "Adityanarayan2",
+          "teamId": "the-house-discord-server",
+          "score": 10
+        },
+        {
+          "account": "BigKoalas-061",
+          "name": "BigKoalas-061",
+          "teamId": "darkonteams",
+          "score": 9
+        },
+        {
+          "account": "Virat000",
+          "name": "Virat000",
+          "teamId": "itachi-n-friends",
+          "score": 9
+        },
+        {
+          "account": "Arjun-PCC",
+          "name": "Arjun-PCC",
+          "teamId": "the-house-discord-server",
+          "score": 8
+        },
+        {
+          "account": "pullmaster",
+          "name": "pullmaster",
+          "teamId": "itachi-n-friends",
+          "score": 8
+        },
+        {
+          "account": "Brandom2016",
+          "name": "Brandom2016",
+          "teamId": "darkonteams",
+          "score": 8
+        },
+        {
+          "account": "TorJo",
+          "name": "TorJo",
+          "teamId": "darkonteams",
+          "score": 8
+        },
+        {
+          "account": "SpaceExplorer23",
+          "name": "SpaceExplorer23",
+          "teamId": "the-house-discord-server",
+          "score": 8
+        },
+        {
+          "account": "ChessGuyOnYT10",
+          "name": "ChessGuyOnYT10",
+          "teamId": "the-house-discord-server",
+          "score": 6
+        },
+        {
+          "account": "THIS-USERNAME-IS-GOD",
+          "name": "THIS-USERNAME-IS-GOD",
+          "teamId": "masterpiece-chess-club",
+          "score": 5
+        },
+        {
+          "account": "GermaneParrot",
+          "name": "GermaneParrot",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 5
+        },
+        {
+          "account": "DarkOnCrack",
+          "name": "DarkOnCrack",
+          "teamId": "darkonteams",
+          "score": 4
+        },
+        {
+          "account": "An-IQ-Too-High",
+          "name": "An-IQ-Too-High",
+          "teamId": "masterpiece-chess-club",
+          "score": 4
+        },
+        {
+          "account": "Sergyn18",
+          "name": "Sergyn18",
+          "teamId": "darkonteams",
+          "score": 4
+        },
+        {
+          "account": "SANVARTA2012",
+          "name": "SANVARTA2012",
+          "teamId": "darkonteams",
+          "score": 4
+        },
+        {
+          "account": "emreberksahin",
+          "name": "emreberksahin",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 4
+        },
+        {
+          "account": "Arashz1994",
+          "name": "Arashz1994",
+          "teamId": "itachi-n-friends",
+          "score": 4
+        },
+        {
+          "account": "Voron111",
+          "name": "Voron111",
+          "teamId": "the-house-discord-server",
+          "score": 4
+        },
+        {
+          "account": "DmytroPozharskyi",
+          "name": "DmytroPozharskyi",
+          "teamId": "the-house-discord-server",
+          "score": 4
+        },
+        {
+          "account": "AlikhanTheGreat",
+          "name": "AlikhanTheGreat",
+          "teamId": "ashamstvm",
+          "score": 3
+        },
+        {
+          "account": "Daksh_ccs605",
+          "name": "Daksh_ccs605",
+          "teamId": "itachi-n-friends",
+          "score": 2
+        },
+        {
+          "account": "IAM_Dhanvi_OISBTM",
+          "name": "IAM_Dhanvi_OISBTM",
+          "teamId": "ashamstvm",
+          "score": 2
+        },
+        {
+          "account": "sigamguy8",
+          "name": "sigamguy8",
+          "teamId": "the-house-discord-server",
+          "score": 2
+        },
+        {
+          "account": "reyanshghante",
+          "name": "reyanshghante",
+          "teamId": "the-house-discord-server",
+          "score": 2
+        },
+        {
+          "account": "Jiranhikaru",
+          "name": "Jiranhikaru",
+          "teamId": "bongclouds-believers",
+          "score": 0
+        },
+        {
+          "account": "JasChess14",
+          "name": "JasChess14",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "Vlad20904",
+          "name": "Vlad20904",
+          "teamId": "invictus-elite",
+          "score": 0
+        },
+        {
+          "account": "sChAcH4",
+          "name": "sChAcH4",
+          "teamId": "bongclouds-believers",
+          "score": 0
+        },
+        {
+          "account": "FootyAddict",
+          "name": "FootyAddict",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 0
+        },
+        {
+          "account": "David13S",
+          "name": "David13S",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "AryanSrinivasan",
+          "name": "AryanSrinivasan",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "KeoniQ",
+          "name": "KeoniQ",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "ThousandMovePlayer",
+          "name": "ThousandMovePlayer",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "Selimbabapro",
+          "name": "Selimbabapro",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 0
+        },
+        {
+          "account": "amirbabapiro",
+          "name": "amirbabapiro",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "Sharvesh_Vijay",
+          "name": "Sharvesh_Vijay",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 0
+        },
+        {
+          "account": "Usausa7",
+          "name": "Usausa7",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "victory55_55",
+          "name": "victory55_55",
+          "teamId": "ashamstvm",
+          "score": 0
+        },
+        {
+          "account": "JuanMiguelSilva",
+          "name": "JuanMiguelSilva",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "IAKOVCHERNOV",
+          "name": "IAKOVCHERNOV",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "Mehrab_AlMAKSUD",
+          "name": "Mehrab_AlMAKSUD",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "Brettzauber",
+          "name": "Brettzauber",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "VSun001",
+          "name": "VSun001",
+          "teamId": "itachi-n-friends",
+          "score": 0
+        },
+        {
+          "account": "Theo_ChUnG",
+          "name": "Theo_ChUnG",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "moeritav05",
+          "name": "moeritav05",
+          "teamId": "darkonswiss-dos",
+          "score": 0
+        },
+        {
+          "account": "TacticalReaperX",
+          "name": "TacticalReaperX",
+          "teamId": "ashamstvm",
+          "score": 0
+        },
+        {
+          "account": "Gleb_Sorokin",
+          "name": "Gleb_Sorokin",
+          "teamId": "invictus-elite",
+          "score": 0
+        },
+        {
+          "account": "LEVELOPTAKE",
+          "name": "LEVELOPTAKE",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "Leonid_KT",
+          "name": "Leonid_KT",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "Bayastan2015",
+          "name": "Bayastan2015",
+          "teamId": "invictus-elite",
+          "score": 0
+        },
+        {
+          "account": "Riyan_111",
+          "name": "Riyan_111",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "viraatkv",
+          "name": "viraatkv",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "id": "jud0icfm",
+      "stage": "semifinals",
+      "teamResults": [
+        {
+          "teamId": "darkonteams",
+          "teamName": "darkonteams",
+          "placement": 1,
+          "score": 989
+        },
+        {
+          "teamId": "thejagdtiger--friends_new",
+          "teamName": "thejagdtiger--friends_new",
+          "placement": 2,
+          "score": 692
+        },
+        {
+          "teamId": "darkonswiss-dos",
+          "teamName": "darkonswiss-dos",
+          "placement": 3,
+          "score": 470
+        },
+        {
+          "teamId": "bongclouds-believers",
+          "teamName": "bongclouds-believers",
+          "placement": 4,
+          "score": 273
+        },
+        {
+          "teamId": "tonga_familie",
+          "teamName": "tonga_familie",
+          "placement": 5,
+          "score": 259
+        },
+        {
+          "teamId": "i-detest-pawns-and-friends",
+          "teamName": "i-detest-pawns-and-friends",
+          "placement": 6,
+          "score": 175
+        },
+        {
+          "teamId": "sampiyonlarn-kulubu",
+          "teamName": "sampiyonlarn-kulubu",
+          "placement": 7,
+          "score": 127
+        },
+        {
+          "teamId": "the-house-discord-server",
+          "teamName": "the-house-discord-server",
+          "placement": 8,
+          "score": 66
+        },
+        {
+          "teamId": "alex_denev-and-chessfriends",
+          "teamName": "alex_denev-and-chessfriends",
+          "placement": 9,
+          "score": 65
+        },
+        {
+          "teamId": "itachi-n-friends",
+          "teamName": "itachi-n-friends",
+          "placement": 10,
+          "score": 43
+        },
+        {
+          "teamId": "ashamstvm",
+          "teamName": "ashamstvm",
+          "placement": 11,
+          "score": 22
+        },
+        {
+          "teamId": "masterpiece-chess-club",
+          "teamName": "masterpiece-chess-club",
+          "placement": 12,
+          "score": 10
+        },
+        {
+          "teamId": "2k-zerk-only",
+          "teamName": "2k-zerk-only",
+          "placement": 13,
+          "score": 9
+        },
+        {
+          "teamId": "invictus-elite",
+          "teamName": "invictus-elite",
+          "placement": 14,
+          "score": 0
+        },
+        {
+          "teamId": "yH2nGvhZ",
+          "teamName": "yH2nGvhZ",
+          "placement": 15,
+          "score": 0
+        }
+      ],
+      "scores": [
+        {
+          "account": "AndiPeak",
+          "name": "AndiPeak",
+          "teamId": "darkonteams",
+          "score": 396
+        },
+        {
+          "account": "Chess_Master_1985",
+          "name": "Chess_Master_1985",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 213
+        },
+        {
+          "account": "YakovlevRuslan",
+          "name": "YakovlevRuslan",
+          "teamId": "darkonswiss-dos",
+          "score": 168
+        },
+        {
+          "account": "chessisgood72",
+          "name": "chessisgood72",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 157
+        },
+        {
+          "account": "GoodLuck121172",
+          "name": "GoodLuck121172",
+          "teamId": "darkonswiss-dos",
+          "score": 141
+        },
+        {
+          "account": "SchachBasti",
+          "name": "SchachBasti",
+          "teamId": "tonga_familie",
+          "score": 138
+        },
+        {
+          "account": "elena200408",
+          "name": "elena200408",
+          "teamId": "darkonswiss-dos",
+          "score": 131
+        },
+        {
+          "account": "EricCantona37",
+          "name": "EricCantona37",
+          "teamId": "bongclouds-believers",
+          "score": 123
+        },
+        {
+          "account": "jONAdI",
+          "name": "jONAdI",
+          "teamId": "tonga_familie",
+          "score": 121
+        },
+        {
+          "account": "useless_kid",
+          "name": "useless_kid",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 117
+        },
+        {
+          "account": "volevolepivole",
+          "name": "volevolepivole",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 113
+        },
+        {
+          "account": "sChAcH4",
+          "name": "sChAcH4",
+          "teamId": "bongclouds-believers",
+          "score": 104
+        },
+        {
+          "account": "Sharvesh_Vijay",
+          "name": "Sharvesh_Vijay",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 93
+        },
+        {
+          "account": "NURALIII",
+          "name": "NURALIII",
+          "teamId": "darkonteams",
+          "score": 90
+        },
+        {
+          "account": "I-adore-pawns",
+          "name": "I-adore-pawns",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 86
+        },
+        {
+          "account": "alphajet26",
+          "name": "alphajet26",
+          "teamId": "darkonteams",
+          "score": 66
+        },
+        {
+          "account": "jet88",
+          "name": "jet88",
+          "teamId": "alex_denev-and-chessfriends",
+          "score": 65
+        },
+        {
+          "account": "Elias_Rosine",
+          "name": "Elias_Rosine",
+          "teamId": "darkonteams",
+          "score": 64
+        },
+        {
+          "account": "kotlcfp",
+          "name": "kotlcfp",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 60
+        },
+        {
+          "account": "DarkOnCrack",
+          "name": "DarkOnCrack",
+          "teamId": "darkonteams",
+          "score": 58
+        },
+        {
+          "account": "ChessIsCool1001",
+          "name": "ChessIsCool1001",
+          "teamId": "darkonteams",
+          "score": 48
+        },
+        {
+          "account": "kwiwi_II",
+          "name": "kwiwi_II",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 42
+        },
+        {
+          "account": "affections",
+          "name": "affections",
+          "teamId": "darkonteams",
+          "score": 39
+        },
+        {
+          "account": "GoatedP",
+          "name": "GoatedP",
+          "teamId": "darkonteams",
+          "score": 38
+        },
+        {
+          "account": "Scion_Kin",
+          "name": "Scion_Kin",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 37
+        },
+        {
+          "account": "TimoBjornson",
+          "name": "TimoBjornson",
+          "teamId": "darkonteams",
+          "score": 35
+        },
+        {
+          "account": "lichinut",
+          "name": "lichinut",
+          "teamId": "darkonteams",
+          "score": 35
+        },
+        {
+          "account": "DDvineJoviality",
+          "name": "DDvineJoviality",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 33
+        },
+        {
+          "account": "Chrisxz33",
+          "name": "Chrisxz33",
+          "teamId": "darkonteams",
+          "score": 33
+        },
+        {
+          "account": "Flixbus3001",
+          "name": "Flixbus3001",
+          "teamId": "darkonteams",
+          "score": 33
+        },
+        {
+          "account": "TzurGavra",
+          "name": "TzurGavra",
+          "teamId": "the-house-discord-server",
+          "score": 26
+        },
+        {
+          "account": "jmjbless",
+          "name": "jmjbless",
+          "teamId": "itachi-n-friends",
+          "score": 26
+        },
+        {
+          "account": "maxwellssilvrhaMMer",
+          "name": "maxwellssilvrhaMMer",
+          "teamId": "the-house-discord-server",
+          "score": 22
+        },
+        {
+          "account": "jordanleechess",
+          "name": "jordanleechess",
+          "teamId": "darkonteams",
+          "score": 22
+        },
+        {
+          "account": "king_of_zerk",
+          "name": "king_of_zerk",
+          "teamId": "darkonswiss-dos",
+          "score": 20
+        },
+        {
+          "account": "YouJustLostToMe",
+          "name": "YouJustLostToMe",
+          "teamId": "bongclouds-believers",
+          "score": 20
+        },
+        {
+          "account": "vlad2303",
+          "name": "vlad2303",
+          "teamId": "darkonteams",
+          "score": 20
+        },
+        {
+          "account": "JL_Wong",
+          "name": "JL_Wong",
+          "teamId": "bongclouds-believers",
+          "score": 18
+        },
+        {
+          "account": "Inampudi",
+          "name": "Inampudi",
+          "teamId": "itachi-n-friends",
+          "score": 13
+        },
+        {
+          "account": "Mikuso-KB",
+          "name": "Mikuso-KB",
+          "teamId": "darkonteams",
+          "score": 12
+        },
+        {
+          "account": "test_acc123",
+          "name": "test_acc123",
+          "teamId": "ashamstvm",
+          "score": 12
+        },
+        {
+          "account": "ozgun10",
+          "name": "ozgun10",
+          "teamId": "masterpiece-chess-club",
+          "score": 10
+        },
+        {
+          "account": "checknight1",
+          "name": "checknight1",
+          "teamId": "darkonswiss-dos",
+          "score": 10
+        },
+        {
+          "account": "kingofchessa",
+          "name": "kingofchessa",
+          "teamId": "sampiyonlarn-kulubu",
+          "score": 10
+        },
+        {
+          "account": "I-detest-pawns",
+          "name": "I-detest-pawns",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 9
+        },
+        {
+          "account": "Nikitosik1708",
+          "name": "Nikitosik1708",
+          "teamId": "2k-zerk-only",
+          "score": 9
+        },
+        {
+          "account": "Pasebri",
+          "name": "Pasebri",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 8
+        },
+        {
+          "account": "Pirata1986",
+          "name": "Pirata1986",
+          "teamId": "the-house-discord-server",
+          "score": 8
+        },
+        {
+          "account": "arangupta12",
+          "name": "arangupta12",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 8
+        },
+        {
+          "account": "Kolliprasanthi",
+          "name": "Kolliprasanthi",
+          "teamId": "darkonteams",
+          "score": 7
+        },
+        {
+          "account": "reyhane002",
+          "name": "reyhane002",
+          "teamId": "darkonteams",
+          "score": 6
+        },
+        {
+          "account": "DemoOnTop",
+          "name": "DemoOnTop",
+          "teamId": "i-detest-pawns-and-friends",
+          "score": 5
+        },
+        {
+          "account": "schachzerker_4",
+          "name": "schachzerker_4",
+          "teamId": "bongclouds-believers",
+          "score": 4
+        },
+        {
+          "account": "salomynjr",
+          "name": "salomynjr",
+          "teamId": "darkonteams",
+          "score": 4
+        },
+        {
+          "account": "Tharun_20",
+          "name": "Tharun_20",
+          "teamId": "bongclouds-believers",
+          "score": 4
+        },
+        {
+          "account": "SilverUnicorn2014",
+          "name": "SilverUnicorn2014",
+          "teamId": "ashamstvm",
+          "score": 4
+        },
+        {
+          "account": "Veryhappy48",
+          "name": "Veryhappy48",
+          "teamId": "the-house-discord-server",
+          "score": 4
+        },
+        {
+          "account": "DmytroPozharskyi",
+          "name": "DmytroPozharskyi",
+          "teamId": "the-house-discord-server",
+          "score": 4
+        },
+        {
+          "account": "MourNINStar",
+          "name": "MourNINStar",
+          "teamId": "ashamstvm",
+          "score": 4
+        },
+        {
+          "account": "FootyAddict",
+          "name": "FootyAddict",
+          "teamId": "thejagdtiger--friends_new",
+          "score": 3
+        },
+        {
+          "account": "victory55_55",
+          "name": "victory55_55",
+          "teamId": "ashamstvm",
+          "score": 2
+        },
+        {
+          "account": "AwesomePlant",
+          "name": "AwesomePlant",
+          "teamId": "the-house-discord-server",
+          "score": 2
+        },
+        {
+          "account": "PraveenM2014",
+          "name": "PraveenM2014",
+          "teamId": "darkonteams",
+          "score": 2
+        },
+        {
+          "account": "Rithiktheog67",
+          "name": "Rithiktheog67",
+          "teamId": "itachi-n-friends",
+          "score": 2
+        },
+        {
+          "account": "VSun001",
+          "name": "VSun001",
+          "teamId": "itachi-n-friends",
+          "score": 2
+        },
+        {
+          "account": "juani30",
+          "name": "juani30",
+          "teamId": "darkonteams",
+          "score": 2
+        },
+        {
+          "account": "berserk0031",
+          "name": "berserk0031",
+          "teamId": "darkonteams",
+          "score": 2
+        },
+        {
+          "account": "alta34",
+          "name": "alta34",
+          "teamId": "darkonteams",
+          "score": 2
+        },
+        {
+          "account": "ItsmeNiranjan1",
+          "name": "ItsmeNiranjan1",
+          "teamId": "itachi-n-friends",
+          "score": 0
+        },
+        {
+          "account": "Nathanael01",
+          "name": "Nathanael01",
+          "teamId": "itachi-n-friends",
+          "score": 0
+        },
+        {
+          "account": "TheFinnisher",
+          "name": "TheFinnisher",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "alex_denev",
+          "name": "alex_denev",
+          "teamId": "alex_denev-and-chessfriends",
+          "score": 0
+        },
+        {
+          "account": "Prakulm0101",
+          "name": "Prakulm0101",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "ashamstvm",
+          "name": "ashamstvm",
+          "teamId": "ashamstvm",
+          "score": 0
+        },
+        {
+          "account": "UDBHAV18",
+          "name": "UDBHAV18",
+          "teamId": "the-house-discord-server",
+          "score": 0
+        },
+        {
+          "account": "BAttlEDax",
+          "name": "BAttlEDax",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "ManAaro",
+          "name": "ManAaro",
+          "teamId": "darkonteams",
+          "score": 0
+        },
+        {
+          "account": "EzzMateen",
+          "name": "EzzMateen",
+          "teamId": "itachi-n-friends",
+          "score": 0
+        },
+        {
+          "account": "Kostya_chernov",
+          "name": "Kostya_chernov",
+          "teamId": "darkonteams",
+          "score": 0
+        }
+      ]
     }
   ],
   "refreshRequestedAt": "2026-12-30T18:39:00Z",
